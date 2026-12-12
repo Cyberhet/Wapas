@@ -10,7 +10,7 @@ const t2 = { id: "UPI634100219104", occurredAt: IST("2026-12-12", "10:40"), amou
 const base: any = { bankCategory: "commercial", accountType: "savings", holderType: "individual", fault: "third_party" };
 const ack = "31511260012345";
 // Expected first action for each situation; urgent reporting always leads.
-const EXPECT: Record<string, string> = {"fresh debit, nothing reported": "report_1930", "1930 only, bank not told": "report_bank", "bank only, 1930 not told": "report_1930", "multiple debits, both reported": "find_alert", "1930 reported, ack missing": "record_ack", "conflicting bank times": "resolve:case:reportedToBankAt", "partial recovery": "ask_balance", "bank rejected": "request_reasons", "bank deadline near (old case, no reply)": "find_alert", "bank overdue (2017, reported 100 days ago)": "await_bank", "uncertain info (fault/bank unknown)": "report_1930"};
+const EXPECT: Record<string, string> = {"fresh debit, nothing reported": "report_1930", "1930 only, bank not told": "report_bank", "bank only, 1930 not told": "report_1930", "multiple debits, both reported": "find_alert", "1930 reported, ack missing": "record_ack", "conflicting bank times": "resolve:case:reportedToBankAt", "partial recovery": "ask_balance", "bank rejected": "request_reasons", "bank deadline near (old case, no reply)": "find_alert", "bank overdue (2017, reported 100 days ago)": "ombudsman", "uncertain info (fault/bank unknown)": "report_1930"};
 const cases: [string, any, any?][] = [
   ["fresh debit, nothing reported", { ...base, transactions: [t1] }],
   ["1930 only, bank not told", { ...base, transactions: [t1], reportedToNcrpAt: IST("2026-12-12", "10:30"), ncrpAckNumber: ack }],

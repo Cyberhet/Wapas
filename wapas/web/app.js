@@ -126,6 +126,7 @@ const I18N = {
     "footer.tests": "Rule tests",
     "footer.privacy": "Privacy",
     "footer.helpline": "Call 1930",
+    "emcard.link": "Save the offline emergency card",
     "footer.note": "Not a government service. For emergencies, contact your bank and the national helpline first.",
 
     "step.report": "Report",
@@ -539,6 +540,7 @@ const I18N = {
     "footer.tests": "नियम-परीक्षण",
     "footer.privacy": "गोपनीयता",
     "footer.helpline": "1930 पर कॉल करें",
+    "emcard.link": "ऑफ़लाइन आपातकालीन कार्ड सहेजें",
     "footer.note": "यह सरकारी सेवा नहीं है। आपात स्थिति में पहले अपने बैंक और राष्ट्रीय हेल्पलाइन से संपर्क करें।",
 
     "step.report": "रिपोर्ट",
@@ -1080,7 +1082,8 @@ function renderI18n() {
   document.body.classList.toggle("hi", ["hi", "mr"].includes(state.lang));
   $("#languageNotice").hidden = !["mr", "kn"].includes(state.lang);
   $("#languageNotice").textContent = state.lang === "mr" ? "पुढील मार्गदर्शन इंग्रजीत आहे. हिंदीसाठी भाषा बदला." : "ಮುಂದಿನ ಮಾರ್ಗದರ್ಶನ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿದೆ. ಹಿಂದಿಗಾಗಿ ಭಾಷೆಯನ್ನು ಬದಲಿಸಿ.";
-  $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  // Only touch text that changes: rewriting identical text repaints the page for nothing.
+  $$("[data-i18n]").forEach((el) => { const v = t(el.dataset.i18n); if (el.textContent !== v) el.textContent = v; });
   $$("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
   $("#langToggle").value = state.lang;
   $("#langToggle").setAttribute("aria-label", languageLabels[state.lang]);

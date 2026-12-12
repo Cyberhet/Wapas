@@ -214,13 +214,13 @@ test("informal Hinglish: amount before 'kat gaye', bank, how and number of debit
   assert.equal(g.proposals.amount, 2500000);
   assert.equal(g.proposals.when, "2026-11-28");
   assert.equal(g.proposals.bankName, "sbi");
-  assert.equal(g.proposals.how, "without_me", "a negated OTP is not 'shared OTP'");
+  assert.equal(g.proposals.how, undefined, "a negated OTP is not 'shared OTP', and alone it does not mean 'without me': ask");
   assert.equal(g.proposals.debits, 2);
   assert.equal(g.intent, "lost_money");
   const p = (t: string) => startGuide(t, AS_OF).proposals;
   assert.equal(p("I shared the OTP with a caller from HDFC").how, "shared_otp");
   assert.equal(p("maine OTP bata diya tha").how, "shared_otp");
-  assert.equal(p("I did not share any OTP, ICICI").how, "without_me");
+  assert.equal(p("I did not share any OTP, ICICI").how, undefined);
   assert.equal(p("I didn't share any OTP").bankName, undefined);
   assert.equal(p("Money was debited twice but the payment failed").how, "bank_error");
   assert.equal(p("Paytm se 5000 gaye").bankName, undefined, "an app is not a bank");
@@ -231,7 +231,7 @@ test("informal Hinglish: amount before 'kat gaye', bank, how and number of debit
 });
 
 test("hints only highlight a reply; they never answer a question", () => {
-  let g = startGuide("HDFC se 8000 kat gaye, OTP nahi diya", AS_OF);
+  let g = startGuide("HDFC se 8000 kat gaye, mere permission ke bina, bina bataye", AS_OF);
   g = must(g, "ncrp", { done: false }); g = must(g, "bank", { done: false });
   g = must(g, "amount", 800000); g = must(g, "when", WHEN);
   const how = nextQuestion(g)!;
@@ -353,7 +353,7 @@ test("a clock time from another event never becomes the payment time", () => {
 test("a denied OTP is never read as a shared one, and Hindi 'खारिज' reads as a rejection", () => {
   const asOf = "2026-12-12T12:00:00+05:30";
   assert.equal(startGuide("someone took 15000 from my sbi account, i never shared otp", asOf).proposals.how, "without_me");
-  assert.equal(startGuide("I have not shared my OTP with anyone", asOf).proposals.how, "without_me");
+  assert.equal(startGuide("I have not shared my OTP with anyone", asOf).proposals.how, undefined, "no OTP alone is not 'unauthorised'");
   assert.equal(startGuide("I shared the OTP with the caller", asOf).proposals.how, "shared_otp");
   assert.equal(startGuide("बैंक ने मेरी शिकायत खारिज कर दी, 6000 रुपये गए थे", asOf).intent, "bank_rejected");
 });
@@ -363,4 +363,26 @@ test("'day before yesterday', 'parso' and 'परसों' propose two days bac
   for (const t of ["lost 5000 the day before yesterday", "parso hdfc card se 4999 nikal gaye", "परसों 5000 रुपये कट गए"])
     assert.equal(startGuide(t, asOf).proposals.when, "2026-12-10", t);
   assert.equal(startGuide("lost 5000 yesterday", asOf).proposals.when, "2026-12-11");
+});
+
+test("a denied OTP never decides how the money went on its own", () => {
+  const asOf = "2026-12-12T12:00:00+05:30";
+  const g = (t: string) => startGuide(t, asOf);
+  assert.equal(g("I never shared OTP but transferred the money myself").proposals.how, "paid_myself");
+  assert.notEqual(g("I never shared OTP but transferred the money myself").intent, "unauthorised_debit");
+  assert.equal(g("I paid the scammer voluntarily without sharing OTP").proposals.how, "paid_myself");
+  assert.equal(g("I was threatened into transferring money and never shared OTP").proposals.how, "forced");
+  assert.equal(g("Someone debited my account without my permission and I never shared OTP").proposals.how, "without_me");
+  assert.equal(g("I paid 5000 but then someone debited more without my permission").proposals.how, undefined, "both plausible: ask");
+});
+
+test("counts are not amounts, and '10 ya 15 hazar' offers both", () => {
+  const asOf = "2026-12-12T12:00:00+05:30";
+  const p = (t: string) => startGuide(t, asOf).proposals;
+  assert.equal(p("3 debits of Rs 9999 each").amount, 999900);
+  assert.equal(p("3 debits of Rs 9999 each").amountChoices, undefined);
+  assert.equal(p("3 debits of Rs 9999 each").debits, 3);
+  assert.deepEqual(p("maybe 10 ya 15 hazar gaye, sure nahi hun").amountChoices, [1000000, 1500000]);
+  assert.equal(p("mere account se 25000 kat gaye").amount, 2500000);
+  assert.equal(p("Rs 25000 debited").amount, 2500000);
 });

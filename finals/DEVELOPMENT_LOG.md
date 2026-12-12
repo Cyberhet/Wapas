@@ -303,3 +303,62 @@ Left as they are (conservative; the user is asked):
 | Guide ready | 7.57 s |
 
 Adding `modulepreload` for all 12 modules made first paint 6.77 s and guide ready 8.24 s, because the preloads compete with `styles.css`. It was reverted. The real cost is `styles.css`: 368 KB raw, 68 KB gzip, and render-blocking.
+
+## Final performance and correctness sprint · 13 December 2026 (PR 16, tag `rc-2026-12-13`)
+
+**Correctness (each problem reproduced before fixing).**
+- **Negated OTP.** "I never shared OTP but transferred the money myself" and "I paid the scammer voluntarily without sharing OTP" were read as *without me*. A denied OTP now only rules out *shared OTP*:
+  - an explicit self-payment proposes *paid myself*;
+  - threats propose *forced*;
+  - "without my permission" or "someone debited" proposes *without me*;
+  - a denied OTP alone, or both payment and unauthorised signals together, proposes nothing, so the guide asks.
+  - Older tests that expected "OTP nahi diya" to mean *without me* were changed.
+- **Overdue complaint.** With the bank's 90-day deadline passed and no reply, the first action was "Wait for the bank's decision", marked urgent. This was wrong. Escalation to the RBI Ombudsman (already eligible, with its draft enabled) now leads, and the wait becomes "deadline passed". The matrix test now expects `ombudsman`.
+- **Amounts.**
+  - "3 debits of 9999" no longer offers ₹3.
+  - "10 ya 15 hazar" offers both ₹10,000 and ₹15,000 to choose from.
+
+**Stylesheet.** `styles.css` + `press.css` (390 KB) were split in original rule order, using a browser match against the landing as served:
+- `styles.css` holds every rule that can match the landing (185 KB, 35 KB gzip) and is the only stylesheet that blocks rendering.
+- `rest.css` (207 KB, 40 KB gzip) loads from the end of `<body>`. It blocks nothing painted before it; module scripts wait for it, so no script-rendered content is ever unstyled.
+- `tests/critical_css.py` (in `verify:all`) proves at 320/360/768/1440 px, scripts off, that the landing is pixel-identical with `styles.css` alone and with both, and that Call 1930 and the online report link are visible and tappable from the critical styles.
+- The i18n pass no longer rewrites unchanged text, which had repainted the page and pushed LCP to script time.
+- No new dependency. The CSP is unchanged: no inline script, and the card's inline style is already allowed.
+
+| Same profile, gzip, median of 5 | `d784c16` | `034f30d` |
+|---|---|---|
+| Bytes before first paint | 131 KB | **48 KB** |
+| Call 1930 painted (usable: plain `tel:` link, not covered) | 4.10 s | **2.94 s** |
+| First Contentful Paint | 4.10 s | **2.94 s** |
+| Largest Contentful Paint | 7.28 s | **2.94 s** |
+| Layout shift | 0 | 0 |
+| Guide ready | 7.99 s | 8.31 s (+0.3 s) |
+| Total bytes | 284 KB | 285 KB |
+
+- The 2.5 s target was not reached. What remains is HTML (12 KB) plus critical CSS (35 KB) over a 400 ms RTT, 50 KB/s link.
+- Guide readiness is 0.3 s later, because scripts wait for `rest.css`.
+- Rejected after measurement:
+  - `modulepreload` (first paint 6.8 s)
+  - `preload` of `rest.css` (first paint 3.3 s)
+
+**Offline emergency card.** `web/emergency.html` is a static English/Hindi card with no scripts and nothing personal. It is linked with `download` from the footer, which is visible without scripts, and from the emergency panel. No service worker.
+
+**Amazon Nova.** `finals/NOVA_TEST_PROPOSAL.md`, `finals/aws/nova_probe.py` and `finals/aws/nova-test-policy.json` are prepared. Nothing has been invoked.
+
+**Verified on an isolated export of `034f30d`:**
+
+| Check | Result |
+|---|---|
+| `verify:all` | exit 0 |
+| Node | 227/227 |
+| API | 64/64 |
+| Visual | 2,490 assertions, 0 issues |
+| Recovery path | 24 |
+| Critical CSS | 0 issues |
+| Guide | 64 |
+| Workspace | 83 |
+| Historical holdout | 27/28 (WH24 documented) |
+| WH24 compatibility | 1/1 |
+| Signature contradiction | OK |
+| Security red-team | 19/19 |
+| Mobile review, 320/360 px EN/HI | no overflow, no raw keys, no errors |
