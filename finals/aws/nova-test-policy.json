@@ -1,0 +1,12 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Sid": "ReadOnlyAvailability", "Effect": "Allow",
+      "Action": ["bedrock:GetFoundationModelAvailability", "bedrock:ListFoundationModels", "bedrock:GetInferenceProfile", "bedrock:ListInferenceProfiles"],
+      "Resource": "*" },
+    { "Sid": "InvokeNovaMicroOnly", "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel"],
+      "Resource": ["arn:aws:bedrock:ap-south-1:ACCOUNT_ID:inference-profile/apac.amazon.nova-micro-v1:0",
+                   "arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0"] }
+  ]
+}
