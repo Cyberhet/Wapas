@@ -154,8 +154,10 @@ test("strategy: ombudsman becomes available only after a bank rejection or a mis
   assert.equal(rejected.find(x => x.id === "request_reasons")!.cls, "now");
   const late = IST("2027-03-15");
   const overdue = buildStrategy(newModel(f, late), assess(f, late), { asOf: late });
-  assert.equal(overdue.find(x => x.id === "await_bank")!.cls, "now");
-  assert.equal(overdue.find(x => x.id === "ombudsman")!.cls, "parallel");
+  // Past the deadline with no reply: escalate now; "wait for the bank" is no longer the step.
+  assert.equal(overdue.find(x => x.id === "await_bank")!.cls, "waiting");
+  assert.equal(overdue.find(x => x.id === "await_bank")!.reason, "bank_overdue");
+  assert.equal(overdue.find(x => x.id === "ombudsman")!.cls, "now");
 });
 
 test("strategy property sweep: invariants hold over 400 generated cases", () => {

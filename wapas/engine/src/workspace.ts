@@ -632,7 +632,8 @@ export function buildStrategy(model: CaseModel, a: Assessment, input: StrategyIn
   const responded = Boolean(f.bankRespondedAt) || (reply !== null && reply !== "NO_REPLY_YET" && reply !== "SILENT_PAST_DEADLINE");
   const overdue = Boolean(respDeadline && !f.bankRespondedAt && today > respDeadline.dueDate);
   if (f.reportedToBankAt) {
-    actions.push({ id: "await_bank", cls: responded ? "done" : overdue ? "now" : "waiting", dependsOn: ["report_bank"],
+    // Past the deadline the bank is no longer something to wait for: escalation (below) leads.
+    actions.push({ id: "await_bank", cls: responded ? "done" : "waiting", dependsOn: ["report_bank"],
       deadline: respDeadline, module: "bank", reason: overdue ? "bank_overdue" : undefined });
     const sr = pickDeadline(a, ["R2027.cc_shadow_reversal", "R2017.shadow_reversal"]);
     if (sr && !responded) actions.push({ id: "shadow_reversal", cls: "waiting", dependsOn: ["report_bank"], deadline: sr, module: "deadlines" });
@@ -647,7 +648,10 @@ export function buildStrategy(model: CaseModel, a: Assessment, input: StrategyIn
   }
   // Ombudsman: only after the bank was approached and it replied unfavourably or its deadline passed.
   const ombudsmanReady = Boolean(f.reportedToBankAt) && (rejected || reply === "PARTIAL" || overdue || reply === "SILENT_PAST_DEADLINE");
-  actions.push({ id: "ombudsman", cls: done("ombudsman") ? "done" : ombudsmanReady ? "parallel" : f.reportedToBankAt ? "waiting" : "blocked",
+  // No reply by the deadline: escalating is the most useful step. After a rejection or partial
+  // credit, asking the bank for reasons / the balance comes first and escalation runs alongside.
+  const silent = !responded && (overdue || reply === "SILENT_PAST_DEADLINE");
+  actions.push({ id: "ombudsman", cls: done("ombudsman") ? "done" : ombudsmanReady ? (silent ? "now" : "parallel") : f.reportedToBankAt ? "waiting" : "blocked",
     dependsOn: ["report_bank", "await_bank"], reason: ombudsmanReady ? undefined : f.reportedToBankAt ? "after_bank_reply" : "needs_bank_report",
     module: "appeals", timingUnverified: true });
   return actions;

@@ -79,7 +79,7 @@ const INTENT_RULES: [Intent, RegExp][] = [
   ["bank_rejected", /\b(reject\w*|declin\w*|denied|refused)\b|\bmy (own )?(fault|mistake)\b|\b(bank|they) (says?|said|told me|is saying)\b.{0,30}\b(fault|mistake|negligen\w*)|अस्वीकार|रिजेक्ट|मना कर|खारिज|ख़ारिज|\bkharij\b|meri galti|मेरी गलती/i],
   ["partial_recovery", /\b(partial\w*|part of|only (got|received|returned|refunded)|some of (my|the) money)\b|\b(got|received|get|getting)\b.{0,30}\bback\b|\b(got|received|get|getting) (a |my |some )?(partial )?refund\b|\brefunded\b|\bpartial refund\b|आंशिक|कुछ ही पैसे|आधे पैसे|वापस (मिल|आ)|wapas (mil|aa)/i],
   ["unauthorised_debit", /\bhack(ed|er|ers)?\b|\b(maine|mene) (nahi|nhi|nahin) kiya\b|without (my )?(permission|knowledge|consent)|\bsomeone (took|debited|withdrew|stole)\b|\bunauthori[sz]ed\b|\bdid ?n[o']t (make|do|authori[sz]e)\b|(जानकारी|अनुमति) के बिना|किसी ने|bina bataye|bina puche/i],
-  ["paid_scammer", /\b(i|we) (paid|sent|transferred)\b|\bshared (my |the )?(otp|pin)\b|\bapproved (a |the )?(collect )?request\b|मैंने .{0,30}(भेजे|भुगतान|पे किया)|ओटीपी (बताया|दिया)|maine .{0,30}(bheje|bhej diye|pay kiya)/i],
+  ["paid_scammer", /\b(i|we) (paid|sent|transferred)\b|(?<!\b(?:never|not|n't|no)\s+)\bshared (my |the )?(otp|pin)\b|\b(paid|sent|transferred) (it |the money |the amount |money )?(myself|khud)\b|\bvoluntarily\b|\bapproved (a |the )?(collect )?request\b|मैंने .{0,30}(भेजे|भुगतान|पे किया)|ओटीपी (बताया|दिया)|maine .{0,30}(bheje|bhej diye|pay kiya)/i],
   ["lost_money", /\b(lost|scam\w*|fraud\w*|cheat\w*|thug\w*)\b|\bdigital(ly)? arrest\w*|डिजिटल अरेस्ट|ठगी|धोखा|फ्रॉड|गंवा|चले गए|कट गए|chale gaye|chala gaya|kat gaye|kat gaya|nikal gaye/i],
 ];
 /** Which reply the statement points to. A hint only: the user always confirms. */
@@ -167,6 +167,8 @@ const MONEY = /(₹|\brs\.?|\binr\b|\brupees?\b)?\s*(\d{1,3}(?:,\d{2,3})+(?:\.\d
 const MONEY_VERB = /\b(lost|paid|sent|took|taken|debited|transferred|stole|for|of|got|received|refunded|returned|invested|deposited|gaye|गए|गंवाए)\s*$/i;
 // A plain number right before "kat gaye", "debited", "gone"... is money too ("mere account se 25000 kat gaye").
 const MONEY_AFTER = /^\s*(?:(?:rs|rupees?|rupaye|rupay)\b\s*)?(?:(?:got|was|were|has been|have been|had been|ho|hogaye)\s+)?(kat\w*|cut|debit\w*|deduct\w*|gaye|gaya|gayi|gone|lost|chale|chala|nikal\w*|withdrawn|transferred|udd?\w*|कट|गए|गया|चले|निकल)/i;
+const COUNT_AFTER = /^\s*(debits?|times|transactions?|payments?|baar|bar|बार|किश्तों|ट्रांजैक्शन)(?![\w\u0900-\u097F])/i;
+const RANGE_UNIT = /^\s*(?:ya|or|to|se|या|से)\s+[\d,.]+\s*(k\b|thousand\b|hazaa?r\b|हज़ार|हजार|lakh\b|lac\b|लाख)/i;
 const BACK_AFTER = /^\s*(\w+\s+){0,2}(back|refund\w*|returned)\b|^\s*(वापस|wapas)/i;
 const BACK_BEFORE = /\b(got|received|refund(ed)?|returned|get)\s+(\w+\s+)?$/i;
 
@@ -179,11 +181,14 @@ export interface MoneyMention { paise: number; back: boolean; sure: boolean }
 export function moneyMentions(text: string): MoneyMention[] {
   const out: MoneyMention[] = [];
   for (const m of text.matchAll(MONEY)) {
-    const [whole, cur, num, unit, suffix] = m;
+    const [whole, cur, num, ownUnit, suffix] = m;
     const start = m.index ?? 0;
     const before = text.slice(Math.max(0, start - 30), start);
     const after = text.slice(start + whole.length, start + whole.length + 30);
     if (/[\d:/.-]$/.test(before) || /^[:/.-]\d/.test(after)) continue; // part of a date, time or longer number
+    if (COUNT_AFTER.test(after)) continue; // "3 debits", "do baar": a count, not money
+    // "10 ya 15 hazar": the unit after the second number applies to the first too.
+    const unit = ownUnit ?? after.match(RANGE_UNIT)?.[1];
     const digits = num.replaceAll(",", "");
     const sure = Boolean(cur || unit || suffix || MONEY_VERB.test(before) || MONEY_AFTER.test(after));
     if (!sure && (digits.length < 3 || digits.length > 8 || /^(19|20)\d\d$/.test(digits))) continue; // years, references
@@ -207,18 +212,20 @@ const BANK_HINTS: [BankName, RegExp][] = [
 // How the money went, from plain words. Negations are checked first: "OTP nahi diya" is not "shared OTP".
 const NO_OTP = /\b(otp|pin)\b.{0,12}\b(nahi|nahin|nhi|never|not)\b|\b(didn'?t|did not|never|not)\b.{0,10}\b(share[ds]?|sharing|give|given|gave|tell|told)\b.{0,15}\b(otp|pin)\b|\bno (otp|pin)\b|\bwithout (sharing |giving )?(an? |any |the )?(otp|pin)\b|(ओटीपी|otp|पिन).{0,8}नहीं/i;
 const SHARED_OTP = /\b(shared|gave|told|entered|share kiya|bata diya|de diya)\b.{0,15}\b(otp|pin)\b|\b(otp|pin)\b.{0,12}\b(de diya|diya|bata diya|bataya|share kiya|shared|gave|told)\b|ओटीपी (बताया|दिया|बता दिया|दे दिया)/i;
-const PAID_MYSELF = /\b(i|we|maine|mene) (paid|sent|transferred|approved|invested|deposited|bheje|bhej diye|pay kiya)\b|\bapproved (a |the )?(collect )?request\b|\bscanned (a |the )?qr\b|मैंने .{0,30}(भेजे|भुगतान|पे किया)/i;
+const PAID_MYSELF = /\b(i|we|maine|mene) (paid|sent|transferred|approved|invested|deposited|bheje|bhej diye|pay kiya)\b|\b(paid|sent|transferred) (it|the money|the amount|money)?\s*(myself|ourselves|khud)\b|\bvoluntarily\b|\bapproved (a |the )?(collect )?request\b|\bscanned (a |the )?qr\b|मैंने .{0,30}(भेजे|भुगतान|पे किया)/i;
 // Coercion / "digital arrest": threatened, fake police/CBI/customs, blackmail. Checked before OTP and payment hints.
 const COERCED = /\bdigital(ly)? arrest\w*|\b(threat\w*|blackmail\w*|dhamk\w*|darr?a(ya|ke|kar)|dara diya)\b|\b(fake |nakli )?(police|cbi|customs|ed|narcotics|ncb|trai)\b.{0,25}\b(bankar|ban ?ke|banke|posing|pretend\w*|officer|wala|wale)\b|\b(arrest|giraftar|girftar|jail)\b.{0,30}\b(karne|kar denge|threat|dhamki|warrant|bola|said|told)\b|डिजिटल अरेस्ट|धमकी|धमका|डराकर|डरा कर|गिरफ्तार/i;
 const BANK_ERROR = /\b(debited twice|double debit|deducted twice|failed (transaction|payment)|technical (error|glitch))\b|\bpaisa kat gaya (par|lekin) (payment )?(fail|nahi)\b/i;
-const NOT_ME = /\bhack(ed|er|ers)?\b|\b(maine|mene) (nahi|nhi|nahin) kiya\b|\bdid ?n[o']t (make|do|authori[sz]e)\b|without (my )?(permission|knowledge|consent)|\bunauthori[sz]ed\b|bina bataye|bina puche|(जानकारी|अनुमति) के बिना/i;
+const NOT_ME = /\bhack(ed|er|ers)?\b|\bsomeone (took|debited|withdrew|stole)\b|\b(maine|mene) (nahi|nhi|nahin) kiya\b|\bdid ?n[o']t (make|do|authori[sz]e)\b|without (my )?(permission|knowledge|consent)|\bunauthori[sz]ed\b|bina bataye|bina puche|(जानकारी|अनुमति) के बिना/i;
 function howHint(s: string): How | undefined {
   if (BANK_ERROR.test(s)) return "bank_error";
   if (COERCED.test(s)) return "forced";
-  if (NO_OTP.test(s)) return "without_me";
-  if (SHARED_OTP.test(s)) return "shared_otp";
-  if (PAID_MYSELF.test(s)) return "paid_myself";
-  if (NOT_ME.test(s)) return "without_me";
+  const paid = PAID_MYSELF.test(s), notMe = NOT_ME.test(s);
+  if (paid && notMe) return undefined; // both readings plausible: ask
+  if (paid) return "paid_myself";
+  if (notMe) return "without_me";
+  // "never shared OTP" only rules out one way; on its own it does not mean the debit was unauthorised.
+  if (!NO_OTP.test(s) && SHARED_OTP.test(s)) return "shared_otp";
   return undefined;
 }
 const COUNT_WORD: Record<string, number> = { two: 2, three: 3, four: 4, five: 5, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5 };
