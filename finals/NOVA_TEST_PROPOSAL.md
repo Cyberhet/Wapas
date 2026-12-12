@@ -1,5 +1,17 @@
 # Amazon Nova feasibility test · proposal · NOT EXECUTED
 
+> **Revised 13 Dec after review.** These replace the matching lines below:
+> - **Retries.** The client now uses `total_max_attempts=1` (one HTTP request, no retry). The probe counts real HTTP requests with a botocore `before-send` hook and refuses a 13th before it is sent.
+> - **Scoring.** Fields are scored as correct, incorrect, missing or unsupported. "Exact" needs every expected field right and nothing unsupported. A fallback never counts as a model result. There is no amount exception for empty expectations. Every expected field is justified by words in its statement, and this is checked in code.
+> - **Fallback.** Denied access and malformed replies are tested locally with mocks (`backend/test_understand.py`). No extra live call is made.
+> - **Timestamps.** Full timestamps are validated, both server-side and in the browser:
+>   - impossible clocks (24:00, :61, 30 Feb) are dropped;
+>   - a future clock keeps only the date.
+> - **Comparison.** Each statement is also run through the existing rules reader. On the dry run, the rules reader is exact on 8 of the 12 statements. The live run reports which correct fields Nova adds beyond the rules.
+> - **Identity.** No Identity Center: it needs AWS Organizations, which upgrades a Free-plan account. Instead, an IAM user with console sign-in and MFA and no access keys (`aws login`) assumes the 1-hour role `wapas-nova-eligibility` (`finals/aws/nova-role-trust.json`, `nova-operator-user-policy.json`, `nova-eligibility-readonly-policy.json`).
+> - **Invoke policy.** It is written only after Phase 0. It will name the APAC profile and the destination regions that `get-inference-profile` returns, nothing broader.
+> - **Pricing and eligibility.** The figures below are not yet verified. Confirm them on the AWS pricing page and the Billing console (credits, plan) before any invoke. Bedrock is listed as usable with credits on Free plans, but forum reports show some accounts blocked; the 30 Nov denial must be rechecked.
+
 **Status.** Nothing has been run. No Bedrock call has been made, no IAM has been changed, and the feature is still off (`UnderstandEnabled=0`). Every step below needs Kirtan's approval of this exact test.
 
 ## What it is for

@@ -177,3 +177,38 @@ class Redaction(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TimestampAndFallbackTests(unittest.TestCase):
+    AS = "2026-12-12T12:00:00+05:30"
+
+    def test_clock_ranges_and_future(self):
+        v = lambda w: understand.validate({"when": w}, self.AS).get("when")
+        self.assertIsNone(v("2026-12-11T25:00"))
+        self.assertIsNone(v("2026-12-11T10:61"))
+        self.assertIsNone(v("2026-02-30"))
+        self.assertEqual(v("2026-12-12T18:00"), "2026-12-12")   # later today: date only
+        self.assertEqual(v("2026-12-11T21:30"), "2026-12-11T21:30")
+        self.assertIsNone(v("2026-12-13"))
+
+    def test_malformed_reply_falls_back_to_rules(self):
+        for raw in ("not json at all", "[1, 2]", "", "{broken"):
+            r = understand.understand("lost 5000 yesterday", self.AS, call=lambda *a, **k: raw)
+            self.assertEqual(r["source"], "rules")
+            self.assertEqual(r["fields"], {})
+
+    def test_access_denied_falls_back_without_another_request(self):
+        calls = []
+        def denied(*a, **k):
+            calls.append(1)
+            raise PermissionError("AccessDeniedException")  # stands in for botocore ClientError
+        r = understand.understand("lost 5000 yesterday", self.AS, call=denied)
+        self.assertEqual((r["source"], r.get("note"), len(calls)), ("rules", "ai_unavailable", 1))
+
+    def test_client_makes_exactly_one_attempt(self):
+        try:
+            import botocore  # noqa: F401
+        except ImportError:
+            self.skipTest("botocore not installed")
+        c = understand.client("ap-south-1")
+        self.assertEqual(c.meta.config.retries.get("total_max_attempts"), 1)
