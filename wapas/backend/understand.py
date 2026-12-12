@@ -60,6 +60,14 @@ def _today(as_of: str | None) -> date:
         return datetime.now(IST).date()
 
 
+def _now(as_of: str | None) -> datetime:
+    try:
+        t = datetime.fromisoformat(str(as_of))
+        return t if t.tzinfo else t.replace(tzinfo=IST)
+    except (TypeError, ValueError):
+        return datetime.now(IST)
+
+
 def validate(raw: Any, as_of: str | None = None) -> dict[str, Any]:
     """Keep only allowlisted, in-range values. Anything else is dropped, never repaired."""
     out: dict[str, Any] = {}
@@ -74,7 +82,11 @@ def validate(raw: Any, as_of: str | None = None) -> dict[str, Any]:
     if isinstance(when, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?", when):
         try:
             day = date.fromisoformat(when[:10])
-            if date(2000, 1, 1) <= day <= _today(as_of):
+            ok = date(2000, 1, 1) <= day <= _today(as_of)
+            if ok and len(when) > 10:  # fromisoformat rejects 24:00, 12:60...; a future time keeps only the date
+                if datetime.fromisoformat(when).replace(tzinfo=IST) > _now(as_of):
+                    when = when[:10]
+            if ok:
                 out["when"] = when
         except ValueError:
             pass
@@ -98,18 +110,26 @@ def parse_model_text(text: str) -> Any:
         return None
 
 
-def _converse(text: str, today: date, *, region: str) -> str:
+def request(text: str, today: date) -> dict[str, Any]:
+    """The exact Converse request (also used by the bounded probe)."""
+    return {
+        "modelId": MODEL_ID,
+        "system": [{"text": SYSTEM}],
+        "messages": [{"role": "user", "content": [{"text": f"TODAY: {today.isoformat()}\nMESSAGE: <<<{text}>>>"}]}],
+        "inferenceConfig": {"maxTokens": 200, "temperature": 0.0},
+    }
+
+
+def client(region: str):
     import boto3
     from botocore.config import Config
+    # total_max_attempts=1: one HTTP request, no retries ("max_attempts": 1 would still allow one retry).
+    return boto3.client("bedrock-runtime", region_name=region,
+                        config=Config(connect_timeout=3, read_timeout=8, retries={"total_max_attempts": 1, "mode": "standard"}))
 
-    client = boto3.client("bedrock-runtime", region_name=region,
-                          config=Config(connect_timeout=3, read_timeout=8, retries={"max_attempts": 1}))
-    response = client.converse(
-        modelId=MODEL_ID,
-        system=[{"text": SYSTEM}],
-        messages=[{"role": "user", "content": [{"text": f"TODAY: {today.isoformat()}\nMESSAGE: <<<{text}>>>"}]}],
-        inferenceConfig={"maxTokens": 200, "temperature": 0.0},
-    )
+
+def _converse(text: str, today: date, *, region: str) -> str:
+    response = client(region).converse(**request(text, today))
     return response["output"]["message"]["content"][0]["text"]
 
 
@@ -127,4 +147,7 @@ def understand(text: str, as_of: str | None = None, *, call: Callable[..., str] 
         raw = (call or _converse)(text, _today(as_of), region=region)
     except Exception:  # access denied, throttled, timeout: the rules path still works
         return {"source": "rules", "fields": {}, "note": "ai_unavailable"}
-    return {"source": "bedrock", "model": MODEL_ID, "fields": validate(parse_model_text(raw), as_of)}
+    parsed = parse_model_text(raw)
+    if not isinstance(parsed, dict):  # malformed reply: the deterministic reader alone decides what to ask
+        return {"source": "rules", "fields": {}, "note": "ai_unparseable"}
+    return {"source": "bedrock", "model": MODEL_ID, "fields": validate(parsed, as_of)}

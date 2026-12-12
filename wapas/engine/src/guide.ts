@@ -522,8 +522,9 @@ export function mergeProposals(state: GuideState, reading: AiReading | null | un
   const today = istDate(asOf) ?? "0000";
   if (p.when === undefined && !p.whenUnknown && typeof when === "string" && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)?)?$/.test(when) && Number.isFinite(Date.parse(when.slice(0, 10))) && when.slice(0, 10) <= today && when >= "2000") {
     p.when = when.length === 10 ? when : (/([+-]\d{2}:\d{2}|Z)$/.test(when) ? when : `${when.slice(0, 16)}:00+05:30`);
-    if (p.when.length > 10 && Date.parse(p.when) > Date.parse(asOf)) p.when = p.when.slice(0, 10);
-    ai.push("when");
+    // A clock time must be real (00:00-23:59), or the proposal is dropped; a future time keeps only the date.
+    if (p.when.length > 10 && !(/T([01]\d|2[0-3]):[0-5]\d/.test(p.when) && Number.isFinite(Date.parse(p.when)))) p.when = undefined;
+    else { if (p.when.length > 10 && Date.parse(p.when) > Date.parse(asOf)) p.when = p.when.slice(0, 10); ai.push("when"); }
   }
   if (p.bankName === undefined && BANK_OPTIONS.includes(reading.bank as BankName) && reading.bank !== "other") { p.bankName = reading.bank as BankName; ai.push("bankName"); }
   if (p.how === undefined && HOW_OPTIONS.includes(reading.how as How) && reading.how !== "unsure") { p.how = reading.how as How; ai.push("how"); }

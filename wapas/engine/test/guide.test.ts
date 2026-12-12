@@ -386,3 +386,13 @@ test("counts are not amounts, and '10 ya 15 hazar' offers both", () => {
   assert.equal(p("mere account se 25000 kat gaye").amount, 2500000);
   assert.equal(p("Rs 25000 debited").amount, 2500000);
 });
+
+test("AI times: impossible clocks are dropped, future clocks keep only the date", async () => {
+  const { mergeProposals } = await import("../src/guide.ts");
+  const asOf = "2026-12-12T12:00:00+05:30";
+  const base = startGuide("lost money", asOf);
+  assert.equal(mergeProposals(base, { when: "2026-12-11T25:00" }, asOf).proposals.when, undefined);
+  assert.equal(mergeProposals(base, { when: "2026-12-11T10:61" }, asOf).proposals.when, undefined);
+  assert.equal(mergeProposals(base, { when: "2026-12-12T18:00" }, asOf).proposals.when, "2026-12-12");
+  assert.equal(mergeProposals(base, { when: "2026-12-11T21:30" }, asOf).proposals.when, "2026-12-11T21:30:00+05:30");
+});
