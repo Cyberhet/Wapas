@@ -23,9 +23,10 @@
     "stage:public": "python3 scripts/stage_public.py",
     "validate:infra": "python3 scripts/validate_infra.py",
     "verify": "npm run test && npm run test:bank-reply && npm run test:api && npm run build:engine && npm run stage:public && npm run validate:infra",
-    "verify:all": "npm run verify && npm run typecheck && npm run test:browser && npm run test:ui && npm run test:visual && npm run test:workspace-journey && npm run test:path && npm run test:simplicity && npm run test:guide && npm run test:bank-call && npm run test:eval",
+    "verify:all": "npm run verify && npm run typecheck && npm run test:browser && npm run test:ui && npm run test:visual && npm run test:workspace-journey && npm run test:path && npm run test:critical-css && npm run test:simplicity && npm run test:guide && npm run test:bank-call && npm run test:eval",
     "snapshots": "node --experimental-strip-types engine/test/dump_snapshots.ts",
-    "test:path": "python3 tests/recovery_path.py"
+    "test:path": "python3 tests/recovery_path.py",
+    "test:critical-css": "python3 tests/critical_css.py"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

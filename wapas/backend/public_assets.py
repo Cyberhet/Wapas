@@ -16,6 +16,7 @@ from typing import Any
 PUBLIC_FILES: dict[str, tuple[str, str]] = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
+    "/emergency.html": ("emergency.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/workspace.js": ("workspace.js", "text/javascript; charset=utf-8"),
     "/guide.js": ("guide.js", "text/javascript; charset=utf-8"),
@@ -24,7 +25,7 @@ PUBLIC_FILES: dict[str, tuple[str, str]] = {
     "/stage.js": ("stage.js", "text/javascript; charset=utf-8"),
     "/hero_fx.js": ("hero_fx.js", "text/javascript; charset=utf-8"),
     "/wapas-mark.svg": ("wapas-mark.svg", "image/svg+xml"),
-    "/press.css": ("press.css", "text/css; charset=utf-8"),
+    "/rest.css": ("rest.css", "text/css; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
     "/tests.html": ("tests.html", "text/html; charset=utf-8"),
     "/tests.js": ("tests.js", "text/javascript; charset=utf-8"),

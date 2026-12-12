@@ -76,7 +76,7 @@ const QUESTIONS               = ["ncrp", "bank", "amount", "when", "how", "recov
 // First match wins. Only these situations are recognised; anything else is "unknown"
 // and the user is simply asked the questions.
 const INTENT_RULES                     = [
-  ["bank_rejected", /\b(reject\w*|declin\w*|denied|refused)\b|\bmy (own )?(fault|mistake)\b|\b(bank|they) (says?|said|told me|is saying)\b.{0,30}\b(fault|mistake|negligen\w*)|अस्वीकार|रिजेक्ट|मना कर|meri galti|मेरी गलती/i],
+  ["bank_rejected", /\b(reject\w*|declin\w*|denied|refused)\b|\bmy (own )?(fault|mistake)\b|\b(bank|they) (says?|said|told me|is saying)\b.{0,30}\b(fault|mistake|negligen\w*)|अस्वीकार|रिजेक्ट|मना कर|खारिज|ख़ारिज|\bkharij\b|meri galti|मेरी गलती/i],
   ["partial_recovery", /\b(partial\w*|part of|only (got|received|returned|refunded)|some of (my|the) money)\b|\b(got|received|get|getting)\b.{0,30}\bback\b|\b(got|received|get|getting) (a |my |some )?(partial )?refund\b|\brefunded\b|\bpartial refund\b|आंशिक|कुछ ही पैसे|आधे पैसे|वापस (मिल|आ)|wapas (mil|aa)/i],
   ["unauthorised_debit", /\bhack(ed|er|ers)?\b|\b(maine|mene) (nahi|nhi|nahin) kiya\b|without (my )?(permission|knowledge|consent)|\bsomeone (took|debited|withdrew|stole)\b|\bunauthori[sz]ed\b|\bdid ?n[o']t (make|do|authori[sz]e)\b|(जानकारी|अनुमति) के बिना|किसी ने|bina bataye|bina puche/i],
   ["paid_scammer", /\b(i|we) (paid|sent|transferred)\b|\bshared (my |the )?(otp|pin)\b|\bapproved (a |the )?(collect )?request\b|मैंने .{0,30}(भेजे|भुगतान|पे किया)|ओटीपी (बताया|दिया)|maine .{0,30}(bheje|bhej diye|pay kiya)/i],
@@ -102,6 +102,8 @@ function relativeDate(text        , asOf        )                     {
   if (!today) return undefined;
   const rules                                              = [
     [/\b(\d{1,2}) days? ago\b|(\d{1,2}) दिन पहले|\b(\d{1,2}) din pehle\b/i, m => addDays(today, -Number(m[1] ?? m[2] ?? m[3]))],
+    // Checked before "yesterday", which it contains.
+    [/\bday before yesterday\b|(?<![\u0900-\u097F\w])परसों(?![\u0900-\u097F\w])|\bparso[n]?\b/i, () => addDays(today, -2)],
     [/\byesterday\b|(?<![\u0900-\u097F\w])कल(?![\u0900-\u097F\w])|\bkal\b/i, () => addDays(today, -1)],
     [/\btoday\b|(?<![\u0900-\u097F\w])आज(?![\u0900-\u097F\w])|\baaj\b/i, () => today],
     // "on 15 Dec" with no year: this year, or last year if that date is still to come.
@@ -203,7 +205,7 @@ const BANK_HINTS                       = [
   ["union", /\bunion bank\b|यूनियन बैंक/i],
 ];
 // How the money went, from plain words. Negations are checked first: "OTP nahi diya" is not "shared OTP".
-const NO_OTP = /\b(otp|pin)\b.{0,12}\b(nahi|nahin|nhi|never|not)\b|\b(didn'?t|did not|never|not)\b.{0,10}\b(share|give|gave|tell|told)\b.{0,15}\b(otp|pin)\b|\bno (otp|pin)\b|\bwithout (sharing |giving )?(an? |any |the )?(otp|pin)\b|(ओटीपी|otp|पिन).{0,8}नहीं/i;
+const NO_OTP = /\b(otp|pin)\b.{0,12}\b(nahi|nahin|nhi|never|not)\b|\b(didn'?t|did not|never|not)\b.{0,10}\b(share[ds]?|sharing|give|given|gave|tell|told)\b.{0,15}\b(otp|pin)\b|\bno (otp|pin)\b|\bwithout (sharing |giving )?(an? |any |the )?(otp|pin)\b|(ओटीपी|otp|पिन).{0,8}नहीं/i;
 const SHARED_OTP = /\b(shared|gave|told|entered|share kiya|bata diya|de diya)\b.{0,15}\b(otp|pin)\b|\b(otp|pin)\b.{0,12}\b(de diya|diya|bata diya|bataya|share kiya|shared|gave|told)\b|ओटीपी (बताया|दिया|बता दिया|दे दिया)/i;
 const PAID_MYSELF = /\b(i|we|maine|mene) (paid|sent|transferred|approved|invested|deposited|bheje|bhej diye|pay kiya)\b|\bapproved (a |the )?(collect )?request\b|\bscanned (a |the )?qr\b|मैंने .{0,30}(भेजे|भुगतान|पे किया)/i;
 // Coercion / "digital arrest": threatened, fake police/CBI/customs, blackmail. Checked before OTP and payment hints.

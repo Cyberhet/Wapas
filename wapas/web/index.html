@@ -6,8 +6,7 @@
   <meta name="theme-color" content="#f5f4ec">
   <meta name="description" content="Wapas — a rule-based recovery companion for unauthorised UPI and card transactions.">
   <title>Wapas — UPI and card fraud help</title>
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./press.css?v=desk3">
+  <link rel="stylesheet" href="./styles.css?v=split1">
   <link rel="icon" href="./wapas-mark.svg" type="image/svg+xml">
 </head>
 <body id="top" data-screen="act" data-view="landing">
@@ -60,13 +59,14 @@
       <!-- Report first. "Call 1930" is always one tap away; the button opens the rest. Never animated. -->
       <aside class="emergency-strip" aria-label="Emergency reporting">
         <div class="em-bar">
-          <a class="em-call" href="tel:1930"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4l2 5-2.5 1.5a15 15 0 0 0 6 6L15 14l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 3 5a1 1 0 0 1 1-1Z"/></svg><span data-i18n="landing.emergency.call">Call 1930</span></a>
+          <a class="em-call" href="tel:1930"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4l2 5-2.5 1.5a15 15 0 0 0 6 6L15 14l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 3 5a1 1 0 0 1 1-1Z"/></svg><span data-i18n="landing.emergency.call" elementtiming="call1930">Call 1930</span></a>
           <button class="em-more" id="emMore" type="button" aria-expanded="false" aria-controls="emPanel"><span data-i18n="landing.emergency.more">Report fraud</span><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         </div>
         <div class="em-panel" id="emPanel" hidden>
           <strong data-i18n="landing.emergency.title">Report the fraud now — before anything else</strong>
           <p data-i18n="landing.emergency.desc">Call 1930 or report online, and tell your bank immediately. Reporting quickly protects your rights. Wapas is not a government service.</p>
           <a class="em-report" href="https://cybercrime.gov.in" target="_blank" rel="noopener"><span data-i18n="landing.emergency.report">File online report</span></a>
+          <a class="em-card" href="./emergency.html" download="wapas-emergency-card.html" data-i18n="emcard.link">Save the offline emergency card</a>
         </div>
       </aside>
 
@@ -627,6 +627,7 @@
         <h2 id="footerHelp" data-i18n="desk.help">Report fraud</h2>
         <a href="tel:1930" data-i18n="footer.helpline">Call 1930</a>
         <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener" data-i18n="landing.emergency.report">File online report</a>
+        <a href="./emergency.html" download="wapas-emergency-card.html" data-i18n="emcard.link">Save the offline emergency card</a>
       </nav>
       <div class="footer-base">
         <p data-i18n="desk.independent">Wapas is an independent guide. Your bank handles your complaint.</p>
@@ -645,6 +646,9 @@
   <div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
   <div class="ws-toast" id="wsToast" role="status" aria-live="polite"></div>
   <pre class="print-area" id="printArea" aria-hidden="true"></pre>
+  <!-- Styles the landing page does not need. In <body> so they never delay first paint;
+       placed before the module so scripts only run once they have loaded. -->
+  <link rel="stylesheet" href="./rest.css?v=split1">
   <script type="module" src="./app.js?v=desk3"></script>
 </body>
 </html>
