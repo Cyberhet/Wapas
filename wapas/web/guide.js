@@ -730,7 +730,7 @@ function startHtml() {
       <label class="form-field"><span>${esc(s("g.label"))}</span>
         <textarea id="guideText" maxlength="${G.MAX_TEXT}" rows="3" placeholder="${esc(s("g.placeholder"))}"></textarea></label>
       <p class="hint">${esc(s("g.limits"))}</p>
-      <label class="guide-ai-consent"><input id="guideAiConsent" type="checkbox"> <span>${esc(s("g.aiOptIn"))}</span></label>
+      <label class="guide-ai-consent" hidden><input id="guideAiConsent" type="checkbox"> <span>${esc(s("g.aiOptIn"))}</span></label>
       <p class="hint guide-mic-hint" id="guideMicHint" role="status" hidden></p>
       <div class="guide-actions"><button type="button" class="btn btn-primary" id="guideStart">${esc(s("g.start"))}</button>
         ${Recognition ? `<button type="button" class="btn btn-secondary guide-mic" id="guideMic" aria-pressed="false"><span aria-hidden="true">🎙</span><span>${esc(s("g.mic"))}</span></button>` : ""}</div>
@@ -759,6 +759,8 @@ export function renderGuide(moveFocus = false) {
   if (!state) {
     root.innerHTML = startHtml();
     studyMark("t0");
+    // Offer the AI reader only where the server has it switched on.
+    health("understand").then((on) => { const box = $("#guideAiConsent"); if (on && box) box.closest("label").hidden = false; });
     const begin = (text) => {
       stopListening();
       if (!text.trim()) { $("#guideText").focus(); return; }

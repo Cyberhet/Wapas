@@ -37,6 +37,8 @@ Parameters:
 
 Conditions:
   WithCloudFront: !Equals [!Ref IncludeCloudFront, 'true']
+  WithUnderstand: !Equals [!Ref UnderstandEnabled, '1']
+  WithSpeak: !Equals [!Ref SpeakEnabled, '1']
   WithAlarmEmail: !Not [!Equals [!Ref AlarmEmail, '']]
 
 Globals:
@@ -54,6 +56,9 @@ Resources:
       # Gzip responses of 1 KB or more when the browser accepts it. Measured locally on 12 Dec
       # (finals/perf/measure_first_load.py, simulated): first load 1,097 KB -> 275 KB on slow 3G.
       MinimumCompressionSize: 1024
+      # API Gateway applies compression to a stage only after a new API deployment. The routes have not
+      # changed since Round 1, so without this SAM would reuse the old deployment and gzip would stay off.
+      AlwaysDeploy: true
       # Stage-wide throttle: one client cannot burn the Bedrock/Polly daily caps or
       # the Lambda concurrency. Legitimate use is a few requests per person per minute.
       MethodSettings:
@@ -123,23 +128,25 @@ Resources:
             - Effect: Allow
               Action: [ses:SendEmail]
               Resource: !Sub 'arn:aws:ses:ap-south-1:${AWS::AccountId}:identity/${SesSender}'
-            - Effect: Allow
-              Action: [bedrock:InvokeModel]
-              Resource:
-                - !Sub 'arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/apac.amazon.nova-lite-v1:0'
-                - !Sub 'arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/apac.amazon.nova-micro-v1:0'
-                # A cross-Region profile may route to any APAC Region that hosts the model.
-                - 'arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0'
-                - 'arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0'
-            - Effect: Allow
-              Action: [polly:SynthesizeSpeech]
-              Resource: '*'
+            # Optional AI. The competition release runs with both flags at 0, so the role gets neither permission.
+            - !If
+              - WithUnderstand
+              - Effect: Allow
+                Action: [bedrock:InvokeModel]
+                Resource:
+                  - !Sub 'arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/apac.amazon.nova-micro-v1:0'
+                  # A cross-Region profile may route to any APAC Region that hosts the model.
+                  - 'arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0'
+              - !Ref AWS::NoValue
+            - !If
+              - WithSpeak
+              - Effect: Allow
+                Action: [polly:SynthesizeSpeech]
+                Resource: '*'
+              - !Ref AWS::NoValue
             - Effect: Allow
               Action: [scheduler:CreateSchedule, scheduler:DeleteSchedule, scheduler:GetSchedule, scheduler:ListSchedules]
               Resource: !Sub 'arn:aws:scheduler:ap-south-1:${AWS::AccountId}:schedule/default/wapas-*'
-            - Effect: Allow
-              Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob]
-              Resource: !Sub 'arn:aws:transcribe:ap-south-1:${AWS::AccountId}:transcription-job/wapas-*'
             - Effect: Allow
               Action: [iam:PassRole]
               Resource: !GetAtt SchedulerRole.Arn
@@ -350,7 +357,7 @@ Resources:
       DashboardName: !Sub 'wapas-${Stage}'
       DashboardBody: !Sub |
         {"widgets":[
-          {"type":"text","x":0,"y":0,"width":24,"height":2,"properties":{"markdown":"## Wapas (${Stage}) live health\nAPI Gateway, Lambda and DynamoDB in ap-south-1. Bedrock and Polly calls are capped per day in the app and fall back to rules or browser voice."}},
+          {"type":"text","x":0,"y":0,"width":24,"height":2,"properties":{"markdown":"## Wapas (${Stage}) live health\nAPI Gateway, Lambda and DynamoDB in ap-south-1. The rules engine makes every decision; optional AI is off unless its deploy flag is 1."}},
           {"type":"metric","x":0,"y":2,"width":8,"height":6,"properties":{"title":"API requests and errors","region":"${AWS::Region}","stat":"Sum","period":300,"metrics":[["AWS/ApiGateway","Count","ApiName","wapas-${Stage}","Stage","${Stage}"],[".","4XXError",".",".",".","."],[".","5XXError",".",".",".","."]]}},
           {"type":"metric","x":8,"y":2,"width":8,"height":6,"properties":{"title":"API latency (p50 / p95, ms)","region":"${AWS::Region}","period":300,"metrics":[["AWS/ApiGateway","Latency","ApiName","wapas-${Stage}","Stage","${Stage}",{"stat":"p50"}],["...",{"stat":"p95"}]]}},
           {"type":"metric","x":16,"y":2,"width":8,"height":6,"properties":{"title":"Lambda invocations, errors, throttles","region":"${AWS::Region}","stat":"Sum","period":300,"metrics":[["AWS/Lambda","Invocations","FunctionName","wapas-${Stage}"],[".","Errors",".","."],[".","Throttles",".","."]]}},

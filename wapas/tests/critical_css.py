@@ -1,10 +1,18 @@
 """The landing page must render identically from styles.css alone (what is painted before
 rest.css arrives) and with both stylesheets. Scripts are off, as they are before first paint.
 Also checks the emergency controls are visible and usable from the critical styles alone."""
-import os, sys
+import os, sys, threading
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("WAPAS_PREVIEW_URL", "http://127.0.0.1:8765/").rstrip("/") + "/"
+BASE = os.environ.get("WAPAS_PREVIEW_URL")
+if not BASE:   # like the other browser suites, test this checkout, not whatever is running on 8765
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from dev_server import serve
+    server = serve(0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    BASE = f"http://127.0.0.1:{server.server_port}"
+BASE = BASE.rstrip("/") + "/"
 issues = []
 with sync_playwright() as p:
     b = p.chromium.launch()

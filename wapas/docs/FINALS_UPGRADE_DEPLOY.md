@@ -1,5 +1,7 @@
 # Finals upgrade: what changed and how to deploy it
 
+> **History only.** Deploy with `finals/AWS_DEPLOY_PLAN.md`. Nova and Polly are off and are not part of the competition build.
+
 Branch `finals-upgrade` on top of the verified submission (`e229332`). Everything is additive. The deterministic engine's decisions are unchanged, and the AI reader stays off until you switch it on.
 
 ## What changed

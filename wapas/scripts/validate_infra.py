@@ -149,6 +149,8 @@ def main() -> int:
         raise SystemExit("IncludeCloudFront must default to false until Authorization forwarding is verified through a test distribution")
     if api.get("MinimumCompressionSize") != 1024:
         raise SystemExit("WapasApi must compress responses of 1 KB or more (MinimumCompressionSize: 1024)")
+    if api.get("AlwaysDeploy") is not True:
+        raise SystemExit("WapasApi needs AlwaysDeploy: true, or compression is configured but never reaches the stage")
     cache = resources["ApiCachePolicy"]["Properties"]["CachePolicyConfig"]
     if any(cache.get(key) != 0 for key in ("DefaultTTL", "MaxTTL", "MinTTL")):
         raise SystemExit("API cache policy must keep TTL at zero for case data")
@@ -174,6 +176,16 @@ def main() -> int:
         raise SystemExit(f"CloudFront is missing API paths: {sorted(needed - behaviours)}")
     if "ResponseHeadersPolicyId" not in distribution["DefaultCacheBehavior"]:
         raise SystemExit("static CloudFront responses need a security headers policy")
+
+    # Optional AI permissions exist only behind their deploy flags, and both flags default to off.
+    for flag in ("UnderstandEnabled", "SpeakEnabled"):
+        if str(template["Parameters"][flag]["Default"]) != "0":
+            raise SystemExit(f"{flag} must default to 0")
+    for policy in function["Policies"]:
+        for statement in policy.get("Statement", []):
+            if not isinstance(statement, Intrinsic) and any(
+                    str(a).split(":")[0] in ("bedrock", "polly", "transcribe") for a in statement["Action"]):
+                raise SystemExit(f"AI permission must be conditional on its flag: {statement['Action']}")
 
     env = function["Environment"]["Variables"]
     for name in ("CASES_TABLE", "EVIDENCE_BUCKET", "BEDROCK_MODEL_ID", "SES_SENDER",
