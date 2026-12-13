@@ -11,6 +11,7 @@ Three minutes live, two minutes of questions. Finish at **2:45**. One person spe
 - Laptop at 1280 × 720, zoom 100%, English, private window, notifications off.
 - **Tab 1:** the landing page.
 - **Tab 2:** the same site, already opened with **Compare two versions of a payment** and scrolled until both report times show.
+- Press **Delete saved case** after every rehearsal, so no old case is waiting on the landing page.
 - **The dates on screen move with the calendar.** On 17 December the case shows 14 and 15 December. Say "that evening" and "the next day", and read the times, never the dates.
 
 ## Script
@@ -23,10 +24,10 @@ Three minutes live, two minutes of questions. Finish at **2:45**. One person spe
 | 1:00–1:22 | Click **Use … 14:00**. Point at the first line of **What changed** | "Suppose she accepts the bank's time. Wapas shows what that costs her before she signs anything: the ₹6,000 claim no longer applies, and two dates move." |
 | 1:22–1:44 | Switch to tab 2. Click **Use … 21:20**, then **Open my complaint** | "Now suppose she checks her phone and finds the bank's own receipt. It says 9:20 pm. Same case, one different fact. She chooses. We never choose for her." |
 | 1:44–2:08 | Scroll to the line **Debited after I reported to the bank** | "Now the complaint asks the bank to bear the ₹6,000, and names the RBI paragraph. It also lists an amount that still disagrees and tells her to settle it first. She sends this herself." |
-| 2:08–2:30 | Click **Save case securely**, wait for the saved message, then switch to **हिन्दी** | "That save went through API Gateway and Lambda into DynamoDB in Mumbai, and it expires after 30 days. The decision comes from tested rules, so the same facts always give the same answer. And all of it works in Hindi." |
-| 2:30–2:45 | Stay still | "Wapas does not promise a refund. The bank decides. Wapas makes sure Riya does not give up ₹6,000 over one wrong timestamp. *Wapas* means *back*." |
+| 2:08–2:32 | Click **Save case securely** and wait for **Saved**. Refresh the page, click **Resume my case**, then switch to **हिन्दी** | "Watch: I save, I refresh, and her case comes back. It went through API Gateway and Lambda into DynamoDB in Mumbai, and it expires after 30 days. Tested rules decide, so the same facts always give the same answer. And it all works in Hindi." |
+| 2:32–2:45 | Stay still | "Wapas does not promise a refund. The bank decides. Wapas makes sure Riya does not give up ₹6,000 over one wrong timestamp. *Wapas* means *back*." |
 
-Say the AWS sentence only after the saved message appears, and only on the live URL. On the laptop copy say: "On the live site this save goes to DynamoDB in Mumbai."
+The refresh is the AWS proof: **Resume my case** reads the case back from the server. Make that claim only on the live URL. On the laptop copy say: "On the live site this comes back from DynamoDB in Mumbai." If the save fails, skip the refresh.
 
 **If you are cut short.** One minute left: tab 2, choose 21:20, show the complaint line, close. Thirty seconds left: point at both times and say "Only the earlier time makes this ₹6,000 the bank's to bear. She needs that receipt."
 

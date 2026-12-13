@@ -5,7 +5,7 @@ Have three things open before going on stage: **tab 1** and **tab 2** as in the 
 | Failure | Do | Say |
 |---|---|---|
 | Wi-Fi drops | Phone hotspot. Meanwhile stay in the open tabs; the comparison and letter run in the browser | "The rules run in the browser, so this keeps working." |
-| Save fails | Move on. The case stays in the tab | "It tells her the save failed and keeps her work." |
+| Save fails | **Do not refresh.** Go straight to Hindi. The case stays in the tab | "It tells her the save failed and keeps her work." |
 | Live URL is down | Tab 3 | "The live site is not reachable, so this is the same idea on our laptop." |
 | Wrong button clicked | Landing page, **Compare two versions of a payment** again. It resets the case | Keep talking |
 | Laptop dies | Second laptop, same three tabs | Continue from the comparison |

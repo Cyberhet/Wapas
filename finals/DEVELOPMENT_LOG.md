@@ -410,3 +410,22 @@ Nothing was deployed. Candidate tag: `rc-2026-12-13-final`.
 - The sample case moves with the calendar, so on 17 December it shows 14 and 15 December. The script says times, not dates.
 
 **Compression, what is and is not proven.** AWS requires a new API deployment after compression is enabled on an existing API ([docs](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-enable-compression.html)), which `AlwaysDeploy` forces; `validate_infra.py` fails without it. The packaged Lambda returns text bodies unencoded, which is what the gateway compresses. The header on the real gateway can only be checked after a deployment; that check is in `AWS_DEPLOY_PLAN.md` section 7.
+
+## Release verification · commit `a030659` · 13 December 2026
+
+Run on a clean `git archive` of the commit. Later commits in the release change only `finals/`, so `wapas/` in the tag is identical.
+
+| Check | Result |
+|---|---|
+| `npm run verify:all` | exit 0 |
+| Rule, bank-reply (JS, Python), Python engine and API tests | 228, 17, 6, 12, 64. All 327 pass |
+| Workspace, recovery path and guide journeys | 83, 24, 68 checks, 0 issues |
+| Visual regression, UI audit, browser journey, critical CSS | 0 issues (2,490 visual assertions) |
+| Holdout | 26 of 27 cases, plus the compatibility test. Only WH24 fails, as documented |
+| Signature contradiction; security red-team | pass; 19/19 |
+| `live_features.py` on the local server | 16/16 |
+| `verify_live.py` on the local server | 63/64. Only `stage_base_href` fails, which needs API Gateway's `/dev/` path |
+| `sam build` and the packaged Lambda called directly | pass; AI routes return the fallback |
+| `gitleaks` over all history and the new files | nothing found |
+
+**Demo ending.** Save, refresh, **Resume my case**: the case is read back from the server with `GET /cases/…`. Checked on the release and on a local copy of the Round 1 build, not yet on the live site.
