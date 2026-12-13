@@ -22,6 +22,8 @@ cd wapas && npm ci && npm run build:engine && npm run stage:public
 python3 scripts/dev_server.py 8765
 ```
 
+On Kirtan's Mac this copy is already set up in `~/Hackathons/wapas-demo`.
+
 Open http://127.0.0.1:8765/. Test it with Wi-Fi off before the day.
 
 ## Video

@@ -8,7 +8,7 @@ After the call to 1930, a person still has to show the bank what happened and wh
 
 Our example is made up. Two payments leave Riya's account: ₹18,400 in the evening and ₹6,000 at 11:05 the next morning. Riya remembers telling the bank at 21:20 that evening. The bank's reply says 14:00 the next day.
 
-- If 21:20 is right, the ₹6,000 left after the report. Under RBI's 2017 circular that loss is the bank's to bear.
+- If 21:20 is right, the ₹6,000 left after the report. RBI's 2017 circular, paragraph 7(i), then supports a claim that the bank should bear that loss. The bank still decides.
 - If 14:00 is right, that claim falls away and two bank deadlines move.
 - A disagreement about the first amount (₹18,400 or ₹20,000) changes neither, so Wapas marks it as something to correct in the letter, not as a risk to the claim.
 

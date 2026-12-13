@@ -1,11 +1,31 @@
 # 12 · Checklist
 
-## By 15 December, the freeze
-- [ ] Ask in the Techfest portal's Doubt section: may we redeploy after submission? Are slides, a second laptop and a recording allowed? Email queries are not answered.
+## 13 December
+- [ ] Kirtan: send the organizer questions below.
+- [ ] Everyone: invite three people each to the study. Book 8 to 12 for tomorrow.
+- [ ] Everyone: confirm the roles in [11-team.md](11-team.md).
+
+**Post in the Techfest portal's Doubt section.** Email queries are not answered.
+
+> Team Caffeine, AWS Campus to Cloud. Four questions about the finale on 17 December: (1) May we update our deployed prototype on the same URL after submission? (2) May we use slides? (3) May we bring a second laptop as backup? (4) May we play a recording if the network fails? Please reply in writing. Thank you.
+
+**Study invitation**
+
+> Hi, could you spare 25 minutes on 14 December to try a tool our team built for people hit by payment fraud? The cases are made up. We won't ask for your name in the results, or for any bank details, and you can stop at any time. Hindi or English, your choice.
+
+Do not explain how Wapas works in the invitation. People who already know the answer cannot be counted.
+
+## 14 December
+- [ ] 8 to 12 sessions, following [08-study-protocol.md](08-study-protocol.md). One at a time takes about 5 hours for 12, so split them between two laptops.
+- [ ] Run the analysis and write down the result, whatever it is. Fewer than 8 finished people means we report no result.
+- [ ] **Only with a written yes from the organizers and Kirtan's approval of the change set:** deploy and verify with [AWS_DEPLOY_PLAN.md](../AWS_DEPLOY_PLAN.md) sections 3 to 7.
+
+## 15 December, the freeze
 - [ ] Decide which build is shown. If there is no written yes, it is the Round 1 live site.
-- [ ] Five timed runs of the script, times written down.
-- [ ] Run the study sessions. Fewer than 8 finished people means we report no result.
+- [ ] Five timed runs, written in [01-demo-script.md](01-demo-script.md).
+- [ ] Each person answers the first 12 questions in [03-judge-qa.md](03-judge-qa.md) without notes.
 - [ ] Every member has signed up for AWS Builder Center and verified as a student. The rules require it to win.
+- [ ] Freeze this folder.
 
 ## 16 December
 - [ ] Laptop copy works on both laptops with Wi-Fi off.

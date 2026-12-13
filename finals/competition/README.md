@@ -5,7 +5,7 @@
 | # | Need | File |
 |---|---|---|
 | 1 | What to say and click | [01-demo-script.md](01-demo-script.md) |
-| 2 | Slides, for questions only | [02-presentation.pdf](02-presentation.pdf) |
+| 2 | Slides, for questions only | [02-presentation.pdf](02-presentation.pdf), also `wapas-presentation-v2.pdf` on the GitHub release |
 | 3 | Judge questions and answers | [03-judge-qa.md](03-judge-qa.md) |
 | 4 | Engineering dossier | [04-engineering-dossier.md](04-engineering-dossier.md) |
 | 5 | What we may and may not claim | [05-claims-register.md](05-claims-register.md) |
@@ -21,6 +21,6 @@
 
 ## Which build this describes
 
-- **Release candidate:** tag `rc-2026-12-13-final`. Tested, **not deployed**.
+- **Release candidate:** tag `rc-2026-12-13-final`. Tested, **not deployed**. These documents were corrected after the tag, so read them on `main`.
 - **Live site:** the Round 1 build, tag `round1-production`. The script lists what is different on it.
 - **Off in both:** Amazon Nova, Amazon Polly and CloudFront. Do not present them as part of the product.

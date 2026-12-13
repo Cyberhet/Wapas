@@ -5,7 +5,7 @@ Answer in one or two sentences, then stop. If you do not know, say so and say ho
 ## Rehearse these first
 
 1. **Why use this after calling 1930?** 1930 can act on the payment. The person still has to show the bank what happened and when. Wapas helps with that second part.
-2. **Which fact changes the ₹6,000?** The time the bank first heard from her. The payment left between the two possible times, so one time keeps the claim and the other removes it.
+2. **Which fact changes the ₹6,000?** The time the bank first heard from her. The payment left between the two possible times, so the earlier time supports a claim for it and the later one does not. Neither time guarantees the money back.
 3. **Where is the AI?** There is none in this product. The same facts must always give the same answer, so tested rules decide. We built an optional reader for typed statements, and it is switched off.
 4. **Why not just ask ChatGPT?** It can write a good letter. We add a check that runs the same way every time: it shows which disputed fact changes the claim, and ties each point to the rule and the record behind it.
 5. **What is really on AWS?** API Gateway, Lambda and DynamoDB in Mumbai serve the app and save cases, with CloudWatch logs. A private S3 bucket is deployed too, but the app's screens do not upload to it.
@@ -14,7 +14,7 @@ Answer in one or two sentences, then stop. If you do not know, say so and say ho
 8. **Can someone get ₹25,000 back with this?** Not in this case. That rule starts on 1 January 2027. It pays 85% of the net loss up to ₹25,000, once in a lifetime, under conditions.
 9. **What if the bank disagrees?** The bank decides. Wapas helps the person ask for the bank's record and its reasons in writing.
 10. **Did you build this yourselves?** Each person describes their own work, matching what the Git history shows.
-11. **Why did you use two tabs?** They are the same case with two possible answers. One shows what she loses if the bank's time is right, the other what she can ask for if hers is.
+11. **Why did you use two tabs?** They are the same case with two possible answers. One shows which claim no longer applies if the bank's time is right, the other what she can ask for if hers is.
 12. **So the product told her to pick the better time?** No. It asks for the bank's receipt, and the letter uses only the time she confirms. If the receipt says 2 pm, the ₹6,000 line is not in the letter.
 
 ## Technical defence
@@ -35,7 +35,7 @@ Answer in one or two sentences, then stop. If you do not know, say so and say ho
 ## Law and impact
 
 - **Which rules apply today?** RBI's 2017 circular. New directions apply to payments made on or after 1 January 2027. Each payment is judged by its own date.
-- **What if she shared her OTP?** She may bear the loss up to the time she reported. Loss after the report is the bank's to bear under paragraph 7 of the circular.
+- **What if she shared her OTP?** She may bear the loss up to the time she reported. Paragraph 7 of the circular supports a claim for loss after the report. The bank still assesses the case.
 - **Who has to prove it?** The bank has to prove the customer is liable, under paragraph 12.
 - **Is this legal advice?** No. It shows the rule and the facts, and says the bank decides.
 - **Are the dates exact?** Working-day dates are marked approximate, because regional bank holidays differ. Check with the branch when a date is close.
@@ -49,6 +49,8 @@ Answer in one or two sentences, then stop. If you do not know, say so and say ho
 | Do not say | Say |
 |---|---|
 | "You will get your money back" | "She can ask for it back" |
+| "The bank must pay the ₹6,000" | "The earlier report time supports a claim for it" |
+| "Wapas recovered ₹6,000" | "The complaint asks the bank to bear the ₹6,000. The bank decides" |
 | "AI reads, rules decide" | "Tested rules decide" |
 | "The only tool that does this" | "This is what we focus on" |
 | "Validated by 20 users" | "Twenty friends liked the idea" |
