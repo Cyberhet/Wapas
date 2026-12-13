@@ -33,7 +33,7 @@ Stop if the real change set shows anything else, any `Replacement: True`, or a `
 
 ## 2. Identities (prepared, not created)
 
-No Identity Center, because it needs AWS Organizations, which would upgrade the Free plan. The sign-in already proven on 13 December is reused: IAM user, passkey, `aws login`, then a one-hour role that requires MFA. No access keys. Root is used only by Kirtan in the console to create these.
+No Identity Center, because it needs AWS Organizations, which would upgrade the Free plan. The existing non-root sign-in is reused, then a one-hour role that requires MFA. No access keys. Root is used only by Kirtan in the console to create these.
 
 | Object | Files in `finals/aws/` | Purpose |
 |---|---|---|
@@ -56,7 +56,7 @@ Replace `ACCOUNT_ID` and `SAM_ARTIFACT_BUCKET` in the console only; never commit
 
 ## 4. Prepare and save the rollback
 
-Use one terminal for sections 4 to 8. Every AWS command names the profile and region, so it cannot fall back to the default root session.
+Use one terminal for sections 4 to 8. Every AWS command names the profile and region, so it cannot use any other sign-in on the computer.
 
 ```sh
 aws login --profile wapas-op --region ap-south-1
