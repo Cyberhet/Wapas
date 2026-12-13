@@ -53,6 +53,12 @@ To show the newer build as well, open the laptop copy and say "this is our newer
 
 Run it five times with a stopwatch and write the times here. No timed run has been recorded yet.
 
-| Run | Time | What went wrong |
-|---|---|---|
-| | | |
+| Run | How | Pass when | Time | What went wrong |
+|---|---|---|---|---|
+| 1 | Live site, reading from the script | Every click lands | | |
+| 2 | Live site, script closed | Under 2:50 | | |
+| 3 | Laptop copy, Wi-Fi turned off at 1:30 | Nobody stops talking | | |
+| 4 | Ishan speaks, Het drives | Under 2:50 | | |
+| 5 | Live site, then two minutes of questions from a friend | Under 2:45, and each answer under 20 seconds | | |
+
+Write the real time even when a run fails. If run 5 is over 2:45, cut the sentence about the second amount first.
