@@ -52,7 +52,7 @@ Run `python3 analyze_study.py` after each session day; it prints counts, correct
 
 ## A/B comparison: usual view vs recovery path (revised 12 Dec)
 
-Run it with `finals/STUDY_FACILITATOR_SHEET.md`; that sheet is the operational version. The design is summarised here.
+Run it with `finals/competition/08-study-protocol.md`; that sheet is the operational version. The design is summarised here.
 
 - **Build.** Tag `study-v2` (`a9524ad`), unchanged for the whole study. Variant A is `?preview=off` (usual view) and variant B is `?preview=path` (recovery path).
 - **Cases.** Both are synthetic and built in:

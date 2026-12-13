@@ -227,7 +227,7 @@ These checks held with no change:
 - The API integration targets the function's unqualified ARN (`$LATEST`). Rollback is therefore `update-function-code` with the pre-deploy package, or a full redeploy of `round1-production`. A published version alone serves no traffic; the earlier proposal was corrected.
 - Exact commands and least-privilege policies: `finals/AWS_DEPLOY_PLAN.md` and `finals/aws/`.
 
-**Study.** Four groups balance interface order and case independently. Scoring is per case and per task. `finals/STUDY_FACILITATOR_SHEET.md` is the one-page guide. `study-v2` is unchanged; it predates the report-time guard, which does not affect the scripted tasks.
+**Study.** Four groups balance interface order and case independently. Scoring is per case and per task. `finals/competition/08-study-protocol.md` is the one-page guide. `study-v2` is unchanged; it predates the report-time guard, which does not affect the scripted tasks.
 
 **Browser review** at 320 and 360 px, English and Hindi, both cases: no overflow, no untranslated keys, no page errors. Resume after refresh works. A save failure shows "Could not save. Your work is still here."
 
@@ -362,3 +362,51 @@ Adding `modulepreload` for all 12 modules made first paint 6.77 s and guide read
 | Signature contradiction | OK |
 | Security red-team | 19/19 |
 | Mobile review, 320/360 px EN/HI | no overflow, no raw keys, no errors |
+
+## Nova eligibility check, Phase 0 · 13 December 2026 (read-only, nothing invoked)
+
+- Signed in without root or access keys, through a one-hour read-only role that requires MFA.
+- **Result: not eligible right now.** Nova Micro shows agreement, entitlement and region `AVAILABLE` but `authorizationStatus: NOT_AUTHORIZED`. Nova Lite, Nova Pro and Titan Embed v2 return the same. The APAC profile is `ACTIVE`.
+- The evidence points to the account, not IAM; AWS does not document the reason.
+- Nova stays off (`UnderstandEnabled=0`).
+
+**Final decision (Kirtan, 13 Dec):** Wapas competes without Nova or Polly. The eligibility check is closed, nothing was invoked, and AWS has not stated the cause. Exact results: agreement, entitlement and region `AVAILABLE`, `authorizationStatus: NOT_AUTHORIZED` for Nova Micro, Lite, Pro and Titan Embed v2; APAC Nova Micro profile `ACTIVE`, routing to ap-south-1, ap-southeast-1, ap-southeast-2, ap-northeast-1, ap-northeast-2 and ap-northeast-3; the MFA-gated one-hour role worked as designed.
+
+## Final release preparation · 13 December 2026 (branch `release/final-2026-12-13`)
+
+Nothing was deployed. Candidate tag: `rc-2026-12-13-final`.
+
+**Changes to the candidate (on top of `99c109e`)**
+- Bedrock and Polly permissions exist only when their flags are 1; Transcribe and Nova Lite permissions removed. `validate_infra.py` enforces this.
+- `AlwaysDeploy: true`, so the compression setting reaches the live stage. Without it SAM reuses the Round 1 API deployment and gzip stays off.
+- The "let Amazon Nova read this" tick box is hidden unless `/health` reports the reader is on.
+- `tests/critical_css.py` starts its own server. It needed one already running on 8765, so `verify:all` failed on a clean machine.
+- `tests/live_features.py` no longer crashes when screenshots are saved outside the repo, which is how the deploy plan runs it.
+
+**First verification**, on a clean export of `99c109e` plus those changes (the committed release was run again, see the next section):
+
+| Check | Result |
+|---|---|
+| `npm run verify:all` | exit 0 |
+| Node / bank reply (JS, Python) / Python engine / API | 228 / 17, 6 / 12 / 64, all pass |
+| Browser journey, UI audit, critical CSS | 0 issues |
+| Visual regression | 2,490 assertions, 0 issues |
+| Workspace / recovery path / guide | 83 / 24 / 68 checks, 0 issues |
+| Simplicity | 33/33 |
+| Holdout | 27/28 tests: 26 of the 27 frozen cases plus the WH24 compatibility test. Publicly, say "26 of 27" |
+| Signature contradiction | pass |
+| Security red-team | 19/19 |
+| `verify_live.py` on the local server | 63/64. The one failure checks the `/dev/` base path, which only exists behind API Gateway; the packaged Lambda returns it correctly |
+| `live_features.py` on the local server | 16/16, after the crash fix (the fix was made after the main run, and only this script was rerun) |
+| `cfn-lint`, `sam validate --lint`, `sam build` | pass |
+| Packaged Lambda, called directly | `/`, `/health`, assets 200; source file 404; `understand` and `speak` false; both AI routes return the fallback |
+
+**Demo rehearsal by script:** the ₹6,000 comparison works on the candidate and on the live Round 1 site, with no page errors. Differences are listed in `competition/01-demo-script.md`.
+
+**Not verified:** the deployment policies against real AWS, the venue device and projector, and everything that needs people. Study: 0 participants.
+
+**Finale package.** `competition/README.md` is the only index for the finale. Older finals documents are marked superseded.
+- The demo script changed after a skeptical review. It used to end with the ₹6,000 claim being lost. It now shows the loss first, then the same case with the bank's receipt, ending on the complaint that asks for the ₹6,000. Checked in a browser on the candidate and, read-only, on the live Round 1 site.
+- The sample case moves with the calendar, so on 17 December it shows 14 and 15 December. The script says times, not dates.
+
+**Compression, what is and is not proven.** AWS requires a new API deployment after compression is enabled on an existing API ([docs](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-enable-compression.html)), which `AlwaysDeploy` forces; `validate_infra.py` fails without it. The packaged Lambda returns text bodies unencoded, which is what the gateway compresses. The header on the real gateway can only be checked after a deployment; that check is in `AWS_DEPLOY_PLAN.md` section 7.

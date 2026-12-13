@@ -1,0 +1,57 @@
+# 1 · Demo script
+
+Three minutes live, two minutes of questions. Finish at **2:45**. One person speaks, one drives. The case is made up and the screen says so.
+
+## The one idea
+
+> **One timestamp decides who bears ₹6,000. Wapas finds it, shows what each answer means, and writes the complaint around the one she can prove.**
+
+## Set up
+
+- Laptop at 1280 × 720, zoom 100%, English, private window, notifications off.
+- **Tab 1:** the landing page.
+- **Tab 2:** the same site, already opened with **Compare two versions of a payment** and scrolled until both report times show.
+- **The dates on screen move with the calendar.** On 17 December the case shows 14 and 15 December. Say "that evening" and "the next day", and read the times, never the dates.
+
+## Script
+
+| Time | Driver | Speaker |
+|---|---|---|
+| 0:00–0:18 | Tab 1, landing page. Point at **Call 1930**, do not click | "Money disappears from your account. You call 1930, then your bank. Wapas puts both first. But then the bank writes back, and its version of what happened is not the same as yours." |
+| 0:18–0:36 | Click **Compare two versions of a payment** | "This is Riya, a made-up case. One evening ₹18,400 leaves her account by UPI. The next morning, at 11:05, another ₹6,000." |
+| 0:36–1:00 | Scroll until both times show. Point at 21:20, then 14:00 | "Riya remembers telling her bank at 9:20 that evening. The bank's reply says 2 pm the next day. Under RBI's rules, loss after you report is the bank's to bear. So this one time decides the ₹6,000." |
+| 1:00–1:22 | Click **Use … 14:00**. Point at the first line of **What changed** | "Suppose she accepts the bank's time. Wapas shows what that costs her before she signs anything: the ₹6,000 claim no longer applies, and two dates move." |
+| 1:22–1:44 | Switch to tab 2. Click **Use … 21:20**, then **Open my complaint** | "Now suppose she checks her phone and finds the bank's own receipt. It says 9:20 pm. Same case, one different fact. She chooses. We never choose for her." |
+| 1:44–2:08 | Scroll to the line **Debited after I reported to the bank** | "Now the complaint asks the bank to bear the ₹6,000, and names the RBI paragraph. It also lists an amount that still disagrees and tells her to settle it first. She sends this herself." |
+| 2:08–2:30 | Click **Save case securely**, wait for the saved message, then switch to **हिन्दी** | "That save went through API Gateway and Lambda into DynamoDB in Mumbai, and it expires after 30 days. The decision comes from tested rules, so the same facts always give the same answer. And all of it works in Hindi." |
+| 2:30–2:45 | Stay still | "Wapas does not promise a refund. The bank decides. Wapas makes sure Riya does not give up ₹6,000 over one wrong timestamp. *Wapas* means *back*." |
+
+Say the AWS sentence only after the saved message appears, and only on the live URL. On the laptop copy say: "On the live site this save goes to DynamoDB in Mumbai."
+
+**If you are cut short.** One minute left: tab 2, choose 21:20, show the complaint line, close. Thirty seconds left: point at both times and say "Only the earlier time makes this ₹6,000 the bank's to bear. She needs that receipt."
+
+**Never say:** guaranteed refund, recovered money, AI decides, the only tool, real users, or any study result we do not have.
+
+## Which build to show
+
+| Situation | Show | Say |
+|---|---|---|
+| New release deployed and verified | Live URL | "This is live on AWS in Mumbai." |
+| Not deployed | Live URL, which is the Round 1 build | The same script, with the changes below |
+
+**On the Round 1 build** (read-only check on the live site, 13 December):
+- The landing link is called **See a conflict change the plan**.
+- There is no **What changed** box. At 1:00, do not click. Point at the line under each time: the earlier one says **Money taken after you reported is the bank's · ₹6,000**, the later one does not.
+- At 1:22, stay in tab 1, click **Use … 21:20**, then open **Write a complaint** from the menu.
+- Stop scrolling at the ₹6,000 line. The end of that letter prints the internal name `amountPaise`, fixed in the new release.
+- The language button in the header switches straight to Hindi.
+
+To show the newer build as well, open the laptop copy and say "this is our newer build running on this laptop, not deployed".
+
+## Practise
+
+Run it five times with a stopwatch and write the times here. No timed run has been recorded yet.
+
+| Run | Time | What went wrong |
+|---|---|---|
+| | | |

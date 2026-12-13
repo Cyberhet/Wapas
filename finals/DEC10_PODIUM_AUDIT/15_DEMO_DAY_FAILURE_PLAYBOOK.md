@@ -1,5 +1,7 @@
 # Stage recovery
 
+> **Replaced by `../competition/10-offline-contingency.md` on 13 Dec 2026.**
+
 |Failure|Immediate response|Backup|Say|
 |---|---|---|---|
 |Venue Wi-Fi drops|Keep current tab open|Approved hotspot then preloaded client flow|“This comparison is running in the browser using synthetic data.”|

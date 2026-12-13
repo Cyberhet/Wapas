@@ -1,5 +1,7 @@
 # Two-minute Q&A · rehearse the first 15 first
 
+> **Replaced by `../competition/03-judge-qa.md` on 13 Dec 2026. Answers 6, 8, 9, 11, 29, 35, 46 and 50 here are out of date.**
+
 Owners are rehearsal proposals pending confirmation. The deeper answer extends the short answer. Use the linked audit evidence to rehearse in your own words.
 
 **1. Why use this after calling 1930?** · Kirtan

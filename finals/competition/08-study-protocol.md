@@ -1,17 +1,26 @@
-# Wapas usability study · facilitator sheet
+# 8 · Human study protocol and results
+
+> **Results: none. 0 participants as of 13 December 2026.** Results go here only after at least 8 people have completed both parts.
+
+## Facilitator sheet
 
 This is everything you need to run one session; you do not need to know the code. Each participant uses both versions of Wapas, one case each, and a session takes about 25 minutes. All data in the app is synthetic. Never use anyone's real bank details.
 
 ## Before the session day (once)
 
+The study build is already set up on Kirtan's Mac, in `~/Hackathons/wapas-study`. It is an exact copy of tag `study-v2`; do not update it during the study. On 13 December both versions and both cases opened correctly at 360 × 740 in English and Hindi.
+
 ```sh
-cd ~/Hackathons/AWS-IITB && git fetch submission --tags
-git worktree add ~/wapas-study study-v2          # fixed study build; do not update it during the study
-cd ~/wapas-study/wapas && npm ci && npm run build:engine && npm run stage:public
-python3 scripts/dev_server.py 8790               # leave running; open http://127.0.0.1:8790/
+cd ~/Hackathons/wapas-study/wapas && python3 scripts/dev_server.py 8790
 ```
 
-- Use Chrome on a phone-sized window: open DevTools, turn on device mode and choose 360 × 740. A real phone on the same Wi-Fi also works.
+Leave it running and open http://127.0.0.1:8790/. On another computer, build it once from the repository folder:
+
+```sh
+git fetch submission --tags && mkdir -p ../wapas-study && git archive study-v2 | tar x -C ../wapas-study && cd ../wapas-study/wapas && npm ci && npm run build:engine && npm run stage:public
+```
+
+- Use Chrome on a phone-sized window: open DevTools, turn on device mode and choose 360 × 740. The server listens only on this computer, so a separate phone cannot open it.
 - Print the two case cards below, and use this sheet to score.
 
 ## Assign the group

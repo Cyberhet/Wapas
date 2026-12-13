@@ -1,5 +1,7 @@
 # Wapas — Team Caffeine · one laptop, one synthetic case · target 2:45
 
+> **Replaced by `../competition/01-demo-script.md` on 13 Dec 2026.**
+
 Proposed speaker Kirtan and operator Aryan. Confirm both at rehearsal. Rehearse pauses while pointing. Times are targets, not measurements.
 
 |Time|Operator / expected screen|Speaker, verbatim|
