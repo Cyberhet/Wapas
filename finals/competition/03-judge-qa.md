@@ -14,7 +14,7 @@ Answer in one or two sentences, then stop. If you do not know, say so and say ho
 8. **Can someone get ₹25,000 back with this?** Not in this case. That rule starts on 1 January 2027. It pays 85% of the net loss up to ₹25,000, once in a lifetime, under conditions.
 9. **What if the bank disagrees?** The bank decides. Wapas helps the person ask for the bank's record and its reasons in writing.
 10. **Did you build this yourselves?** Each person describes their own work, matching what the Git history shows.
-11. **Why did you use two tabs?** They are the same case with two possible answers. One shows what she loses if the bank's time is right, the other what she can ask for if hers is.
+11. **Why did you use two tabs?** They are the same case with two possible answers. One shows which claim no longer applies if the bank's time is right, the other what she can ask for if hers is.
 12. **So the product told her to pick the better time?** No. It asks for the bank's receipt, and the letter uses only the time she confirms. If the receipt says 2 pm, the ₹6,000 line is not in the letter.
 
 ## Technical defence
@@ -49,6 +49,7 @@ Answer in one or two sentences, then stop. If you do not know, say so and say ho
 | Do not say | Say |
 |---|---|
 | "You will get your money back" | "She can ask for it back" |
+| "Wapas recovered ₹6,000" | "The complaint asks the bank to bear the ₹6,000. The bank decides" |
 | "AI reads, rules decide" | "Tested rules decide" |
 | "The only tool that does this" | "This is what we focus on" |
 | "Validated by 20 users" | "Twenty friends liked the idea" |

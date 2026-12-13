@@ -4,7 +4,7 @@ Three minutes live, two minutes of questions. Finish at **2:45**. One person spe
 
 ## The one idea
 
-> **One timestamp decides who bears ₹6,000. Wapas finds it, shows what each answer means, and writes the complaint around the one she can prove.**
+> **One disputed timestamp can change a victim's potential liability by ₹6,000. Wapas identifies the evidence that matters, explains both outcomes and prepares a complaint based on the facts the victim can establish.**
 
 ## Set up
 
@@ -20,18 +20,18 @@ Three minutes live, two minutes of questions. Finish at **2:45**. One person spe
 |---|---|---|
 | 0:00–0:18 | Tab 1, landing page. Point at **Call 1930**, do not click | "Money disappears from your account. You call 1930, then your bank. Wapas puts both first. But then the bank writes back, and its version of what happened is not the same as yours." |
 | 0:18–0:36 | Click **Compare two versions of a payment** | "This is Riya, a made-up case. One evening ₹18,400 leaves her account by UPI. The next morning, at 11:05, another ₹6,000." |
-| 0:36–1:00 | Scroll until both times show. Point at 21:20, then 14:00 | "Riya remembers telling her bank at 9:20 that evening. The bank's reply says 2 pm the next day. Under RBI's rules, loss after you report is the bank's to bear. So this one time decides the ₹6,000." |
-| 1:00–1:22 | Click **Use … 14:00**. Point at the first line of **What changed** | "Suppose she accepts the bank's time. Wapas shows what that costs her before she signs anything: the ₹6,000 claim no longer applies, and two dates move." |
+| 0:36–1:00 | Scroll until both times show. Point at 21:20, then 14:00 | "Riya remembers telling her bank at 9:20 that evening. The bank's reply says 2 pm the next day. Under RBI's rules, loss after you report is the bank's to bear. So this one time can change who bears the ₹6,000." |
+| 1:00–1:22 | Click **Use … 14:00**. Point at the first line of **What changed** | "Suppose she accepts the bank's time. Wapas shows what that changes before she signs anything: the ₹6,000 claim no longer applies, and two dates move." |
 | 1:22–1:44 | Switch to tab 2. Click **Use … 21:20**, then **Open my complaint** | "Now suppose she checks her phone and finds the bank's own receipt. It says 9:20 pm. Same case, one different fact. She chooses. We never choose for her." |
 | 1:44–2:08 | Scroll to the line **Debited after I reported to the bank** | "Now the complaint asks the bank to bear the ₹6,000, and names the RBI paragraph. It also lists an amount that still disagrees and tells her to settle it first. She sends this herself." |
 | 2:08–2:32 | Click **Save case securely** and wait for **Saved**. Refresh the page, click **Resume my case**, then switch to **हिन्दी** | "Watch: I save, I refresh, and her case comes back. It went through API Gateway and Lambda into DynamoDB in Mumbai, and it expires after 30 days. Tested rules decide, so the same facts always give the same answer. And it all works in Hindi." |
-| 2:32–2:45 | Stay still | "Wapas does not promise a refund. The bank decides. Wapas makes sure Riya does not give up ₹6,000 over one wrong timestamp. *Wapas* means *back*." |
+| 2:32–2:45 | Stay still | "Wapas does not promise a refund. The bank decides. Wapas shows Riya which record matters, and helps her ask the bank to bear the ₹6,000 if that record supports her. *Wapas* means *back*." |
 
 The refresh is the AWS proof: **Resume my case** reads the case back from the server. Make that claim only on the live URL. On the laptop copy say: "On the live site this comes back from DynamoDB in Mumbai." If the save fails, skip the refresh.
 
 **If you are cut short.** One minute left: tab 2, choose 21:20, show the complaint line, close. Thirty seconds left: point at both times and say "Only the earlier time makes this ₹6,000 the bank's to bear. She needs that receipt."
 
-**Never say:** guaranteed refund, recovered money, AI decides, the only tool, real users, or any study result we do not have.
+**Never say:** guaranteed refund, recovered money, won back ₹6,000, AI decides, the only tool, real users, or any study result we do not have.
 
 ## Which build to show
 
