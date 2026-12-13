@@ -1,6 +1,6 @@
 # AWS release readiness · final proposal · 12 December 2026
 
-> **Superseded for execution by `finals/AWS_DEPLOY_PLAN.md`.** That file has the exact commands, the alarm topic, least-privilege policies and the corrected rollback. Publishing a Lambda version is not a rollback, because the API targets `$LATEST`.
+> **Superseded for execution by `finals/AWS_DEPLOY_PLAN.md`.** That file has the exact commands, the alarm topic, least-privilege policies and the corrected rollback. Publishing a Lambda version is not a rollback, because the API targets `$LATEST`. The optional AI and Identity Center steps below are dropped: Nova and Polly stay off, and Identity Center would upgrade the Free plan.
 
 Nothing here has been applied. No deployment, resource, IAM, budget or plan change is authorised. Organizer approval for a post-submission redeploy is still unresolved; ask the organizers before step 3.
 

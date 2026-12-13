@@ -1,5 +1,7 @@
 # Wapas: finals playbook · Team Caffeine (Campus to Cloud × Techfest, IIT Bombay, 17 Dec 2026)
 
+> **SUPERSEDED on 13 Dec 2026. Do not use.** The finale package is [`competition/`](competition/README.md). This file wrongly describes Nova and Polly as working, promises "₹25,000 back" and claims no competitor does this. It is kept only as history.
+
 Top 35 finalist. Reporting at 8:30 AM IST on 17 December. All four entry passes and student verifications are complete. For the stage run, use the [live demo storyboard](DEC10_PODIUM_AUDIT/13_LIVE_DEMO_STORYBOARD.md) and refresh it once the release is selected. The 8 December notes below are kept for reference; numbers in them (test counts, dates) predate the 12 December release.
 
 ## December 8 planning notes

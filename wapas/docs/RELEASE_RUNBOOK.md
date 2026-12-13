@@ -1,5 +1,7 @@
 # Release runbook — final submission build
 
+> **Superseded.** This describes the Round 1 release. For any new deployment use `finals/AWS_DEPLOY_PLAN.md`.
+
 **Status: executed and verified 30 Nov 2026.** Commit `6757d535e39544243c43b3e3aecafc22f44a478a` is live. The existing `wapas` stack was updated in place; the URL, table, bucket and stored data were preserved. Live API verification passed 56/56 and live browser features passed 16/16.
 
 | Item | Value |

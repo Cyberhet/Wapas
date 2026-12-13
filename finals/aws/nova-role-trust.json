@@ -6,7 +6,12 @@
       "Principal": {
         "AWS": "arn:aws:iam::ACCOUNT_ID:user/wapas-nova-operator"
       },
-      "Action": "sts:AssumeRole"
+      "Action": "sts:AssumeRole",
+      "Condition": {
+        "Bool": {
+          "aws:MultiFactorAuthPresent": "true"
+        }
+      }
     }
   ]
 }

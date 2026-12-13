@@ -1,5 +1,7 @@
 # Amazon Nova feasibility test · proposal · NOT EXECUTED
 
+> **Closed 13 Dec 2026.** Kirtan decided that Wapas competes without Nova or Polly. This test was never run. Kept for later development only.
+
 > **Revised 13 Dec after review.** These replace the matching lines below:
 > - **Retries.** The client now uses `total_max_attempts=1` (one HTTP request, no retry). The probe counts real HTTP requests with a botocore `before-send` hook and refuses a 13th before it is sent.
 > - **Scoring.** Fields are scored as correct, incorrect, missing or unsupported. "Exact" needs every expected field right and nothing unsupported. A fallback never counts as a model result. There is no amount exception for empty expectations. Every expected field is justified by words in its statement, and this is checked in code.

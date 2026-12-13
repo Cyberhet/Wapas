@@ -2992,6 +2992,7 @@ html[lang="hi"] .scene-heading h2 { font-family: "Kohinoor Devanagari", sans-ser
   html[lang="hi"] #screen-act .hero h1 { font-size: clamp(2.7rem,10.5vw,4.4rem) !important; }
 }
 .guide-ai-consent { display: flex; align-items: flex-start; gap: 9px; margin: 12px 0 0; color: var(--c-ink-3); font-size: .82rem; line-height: 1.42; cursor: pointer; }
+.guide-ai-consent[hidden] { display: none; }
 .guide-ai-consent input { flex: 0 0 auto; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--c-ink); }
 
 body[data-view="landing"] #languageNotice { display: none; }

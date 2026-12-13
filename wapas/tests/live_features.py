@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     def shot(page: Any, name: str) -> str:
         path = shots / f"{name}.png"
         page.screenshot(path=str(path), full_page=True)
-        return str(path.relative_to(ROOT))
+        return str(path)
 
     def hook(page: Any, label: str) -> None:
         page.on("console", lambda msg: report["console_errors"].append(f"{label}: {msg.text}")
