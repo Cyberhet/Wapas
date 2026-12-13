@@ -8,7 +8,7 @@ What we may say to judges, checked against the code, the test run and the live s
 
 | Claim | Evidence | Where it is true |
 |---|---|---|
-| One report time decides whether the ₹6,000 claim applies | `tests/signature_contradiction.py`; rerun in a browser on 13 Dec | Live and new release |
+| The earlier report time supports a claim for the ₹6,000 and the later one does not. This is not a finding that the bank is liable | `tests/signature_contradiction.py`; rerun in a browser on 13 Dec | Live and new release |
 | Wapas separates a disagreement that changes the outcome from one that does not | Same test: ₹18,400 / ₹20,000 changes no route | Live and new release |
 | After a choice, it lists what changed and rebuilds the complaint | `workspace_journey.py` | New release only |
 | The rules engine decides; no AI does | `engine/src`, Python copy in `backend/engine.py`, shared fixtures | Live and new release |
