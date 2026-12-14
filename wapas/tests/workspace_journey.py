@@ -197,6 +197,8 @@ def main() -> int:
         page.wait_for_timeout(350); page.screenshot(path=str(ART / "desktop-appeals.png"), full_page=True)
         page.locator("#langToggle").select_option("hi")
         check("आपके पुष्ट केस के मुख्य तथ्य और अनुरोध" in page.inner_text("#claimTraceability"), "claim traceability translated in Hindi")
+        hindi_letter = page.locator("#wsPanel textarea").first.input_value()
+        check("बैंक को रिपोर्ट (उसके अलर्ट से 3 कार्यदिवस)" in hindi_letter and "Report to the bank" not in hindi_letter and "resolution deadline" not in hindi_letter, "Hindi complaint lists its deadlines in Hindi")
         page.wait_for_timeout(250); page.screenshot(path=str(ART / "desktop-appeals-hi.png"), full_page=True)
         page.locator("#langToggle").select_option("en")
         # User custom complaint edits are preserved when facts change and marked outdated with compare/rebuild.
