@@ -32,7 +32,7 @@ Read the answer aloud. The other columns are for you.
 | She approved the payment herself. Now what? | Approving freely is different from being forced or tricked out of credentials. We say the rule may not cover it, show no amount, and still send her to 1930 | `VOLUNTARY_NOTE` and the coercion case in the engine | That coercion guarantees cover | Who decides it was coercion? The bank classifies it |
 | Why trust your reading of the rules? | Each result names the RBI paragraph, and tests fix the expected answers. No lawyer has reviewed it | 327 tests; 26 of 27 holdout cases | Legal approval | Which one fails? WH24, an old file format, kept on purpose |
 | Can people actually recover money? | They can ask, with a better record. We have no recoveries to report | Claims register | Any recovery rate | Then what is the impact? The study, with its real number, or none yet |
-| How do you avoid lost writes? | Each save says which version it started from. DynamoDB refuses it if that is old | 16 of 16 simultaneous edits kept, live, 29 November | No bug is possible | What does the user see? A message to reload |
+| How do you avoid lost writes? | Two saves at the same moment cannot wipe each other out. DynamoDB refuses the one based on an old copy, and the server rereads the case and adds that change | 16 of 16 simultaneous edits to different fields kept, live, 29 November | That two people can edit the same detail safely | And the same detail in two tabs? The last save wins, with no warning. One person edits a case, and helpers can only view |
 | What is on AWS, and what stays here? | The rules run in the browser. Only when she saves does the case go to DynamoDB in Mumbai. Screenshots stay on the device | Network tab while saving | That nothing is ever stored | Who can read it? Whoever holds the link token |
 | How do helper links work? | One use, valid 15 minutes, then a 30-minute view-only session. She can revoke it | `backend/app.py`, security tests | That the Round 1 site enforces view-only | Can a scammer ask for the link? Yes, so it is view-only and short |
 | What happens at 30 days? | The app stops serving the case. DynamoDB deletes it later, usually within days | TTL setting, API test | Instant deletion | Can she delete now? Yes |
@@ -44,7 +44,7 @@ When the new release is live, "in the new release" becomes "live", but only for 
 
 ## Technical defence
 
-- **Why DynamoDB?** Each case is one record read by its ID. It refuses a save based on an old copy, so two open tabs cannot silently overwrite each other. On the live service, 16 of 16 simultaneous edits were kept.
+- **Why DynamoDB?** Each case is one record read by its ID. Conditional writes stop two saves at the same moment from wiping each other out. On the live service, 16 of 16 simultaneous edits to different fields were kept. If the same detail is changed in two tabs, the last save wins.
 - **Why run rules in the browser?** The comparison keeps working when the network drops, and nothing is uploaded until the person saves.
 - **Then why a second copy in Python?** The server does not trust what a browser sends. Both versions are checked against the same cases.
 - **How is a saved case protected?** By a random token. We store only its hash, so a copy of the database would not open any case.
