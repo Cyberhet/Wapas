@@ -429,3 +429,30 @@ Run on a clean `git archive` of the commit. Later commits in the release change 
 | `gitleaks` over all history and the new files | nothing found |
 
 **Demo ending.** Save, refresh, **Resume my case**: the case is read back from the server with `GET /cases/…`. Checked on the release and on a local copy of the Round 1 build, not yet on the live site.
+
+## Release audit and candidate `rc-2026-12-14` · 14 December 2026
+
+**Why a new candidate.** Kirtan asked for an audit of `rc-2026-12-13-final` at 320, 360, 390, 768, 1280 and 1440 pixels, in English and Hindi, with screenshots and axe-core 4.10.2 (WCAG A and AA rules). No horizontal overflow and no page errors. Three defects were reproduced and fixed in commit `6212bb3`:
+
+| Defect | Fix |
+|---|---|
+| The Hindi complaint listed its deadlines in English | The letter now uses the Hindi labels the rest of the app already had. New check in `workspace_journey.py` |
+| Secondary text on the green landing sections was 4.22:1 and the active menu number 1.53:1. AA needs 4.5:1 | Darker text |
+| The evidence table could not be scrolled by keyboard on a phone width | The table area can take focus and has a name |
+
+After the fix, axe reported no violations on the landing, evidence and complaint screens at all six widths in both languages. This covers automated rules only. It is not a full accessibility audit, and no one using a screen reader has tested it.
+
+**Verification**, on a clean `git archive` of `6212bb3`:
+
+| Check | Result |
+|---|---|
+| `npm run verify:all` | exit 0 |
+| Rule, bank-reply and API tests | 327 of 327 |
+| Workspace, recovery path, guide journeys | 84, 24, 68 checks, 0 issues |
+| Visual regression, UI audit, browser journey, critical CSS | 0 issues (2,490 visual assertions) |
+| Holdout | 26 of 27 plus the compatibility test. Only WH24 fails, as documented |
+| Signature contradiction; security red-team | pass; 19/19 |
+| `live_features.py`, `verify_live.py` on the local server | 16/16; 63/64. Only `stage_base_href` fails, which needs API Gateway's `/dev/` path |
+| `sam build` and the packaged Lambda called directly | pass; AI routes return the fallback |
+
+**Deployment policies.** Reviewed line by line and with a policy linter. The execution role lacked permission to expand the SAM template, and the deployer could not read the dashboard, alarm topic, table settings or plan balance needed for verification. Both fixed. Still never used on AWS. Nothing was deployed and no IAM object was created.

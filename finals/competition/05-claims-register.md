@@ -1,6 +1,6 @@
 # 5 · Verified claims register
 
-13 December 2026.
+14 December 2026.
 
 What we may say to judges, checked against the code, the test run and the live site. If a claim is not here, do not make it. This replaces the claims in `../FINALS_PLAYBOOK.md` and the 10 December documents.
 
