@@ -2,6 +2,18 @@ package app.wapas.android.ui
 
 import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,7 +66,7 @@ import java.time.format.FormatStyle
 /** Large title at the top of each tab. */
 @Composable
 fun ScreenHeader(title: String, subtitle: String? = null) {
-    Column(Modifier.padding(start = Space.s1, top = Space.s3, bottom = Space.s1), verticalArrangement = Arrangement.spacedBy(Space.s1)) {
+    Column(Modifier.appear(0).padding(start = Space.s1, top = Space.s3, bottom = Space.s1), verticalArrangement = Arrangement.spacedBy(Space.s1)) {
         Text(title, style = MaterialTheme.typography.displaySmall)
         subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     }
@@ -62,9 +74,9 @@ fun ScreenHeader(title: String, subtitle: String? = null) {
 
 /** Grouped section: small grey header, white rounded body, optional grey footer. */
 @Composable
-fun Section(header: String? = null, footer: String? = null, content: @Composable ColumnScope.() -> Unit) {
+fun Section(header: String? = null, footer: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalPalette.current
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         header?.let {
             Text(it.uppercase(), style = MaterialTheme.typography.bodySmall, color = p.ink3, modifier = Modifier.padding(start = Space.s4))
         }
@@ -83,8 +95,8 @@ fun Section(header: String? = null, footer: String? = null, content: @Composable
 
 /** A section whose body is padded free-form content. */
 @Composable
-fun SectionCard(header: String? = null, footer: String? = null, content: @Composable ColumnScope.() -> Unit) =
-    Section(header, footer) {
+fun SectionCard(header: String? = null, footer: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
+    Section(header, footer, modifier) {
         Column(Modifier.padding(Space.s4), verticalArrangement = Arrangement.spacedBy(Space.s3), content = content)
     }
 
@@ -106,11 +118,12 @@ fun ListRow(
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val p = LocalPalette.current
+    val src = remember { MutableInteractionSource() }
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.pressScale(src, 0.98f).clickable(src, LocalIndication.current, role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = Space.s4, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.s3),
@@ -165,9 +178,10 @@ fun CheckLine(ok: Boolean, text: String) {
 fun PrimaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true, modifier: Modifier = Modifier.fillMaxWidth(),
                   color: Color = LocalPalette.current.primary, busy: Boolean = false) {
     val p = LocalPalette.current
+    val src = remember { MutableInteractionSource() }
     Button(
-        onClick = onClick, enabled = enabled && !busy,
-        modifier = modifier.height(50.dp),
+        onClick = onClick, enabled = enabled && !busy, interactionSource = src,
+        modifier = modifier.height(50.dp).pressScale(src),
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = p.onPrimary,
             disabledContainerColor = color.copy(alpha = 0.35f), disabledContentColor = p.onPrimary),
@@ -182,9 +196,10 @@ fun PrimaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true, mo
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true, modifier: Modifier = Modifier.fillMaxWidth(),
                     color: Color = LocalPalette.current.primary, bg: Color = LocalPalette.current.primarySoft) {
+    val src = remember { MutableInteractionSource() }
     Button(
-        onClick = onClick, enabled = enabled,
-        modifier = modifier.height(50.dp),
+        onClick = onClick, enabled = enabled, interactionSource = src,
+        modifier = modifier.height(50.dp).pressScale(src),
         shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = color,
             disabledContainerColor = bg.copy(alpha = 0.5f), disabledContentColor = color.copy(alpha = 0.4f)),
@@ -197,9 +212,10 @@ fun SecondaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true, 
 @Composable
 fun PillButton(text: String, onClick: () -> Unit, enabled: Boolean = true, busy: Boolean = false,
                color: Color = LocalPalette.current.primary, bg: Color = LocalPalette.current.primarySoft) {
+    val src = remember { MutableInteractionSource() }
     Button(
-        onClick = onClick, enabled = enabled && !busy,
-        modifier = Modifier.heightIn(min = 34.dp),
+        onClick = onClick, enabled = enabled && !busy, interactionSource = src,
+        modifier = Modifier.heightIn(min = 34.dp).pressScale(src, 0.92f),
         shape = RoundedCornerShape(999.dp),
         colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = color,
             disabledContainerColor = bg.copy(alpha = 0.5f), disabledContentColor = color.copy(alpha = 0.4f)),
@@ -241,28 +257,41 @@ fun WapasField(
     )
 }
 
-/** iOS-style segmented control. */
+/** iOS-style segmented control; the white pill slides to the selected option. */
 @Composable
 fun Segmented(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
     val p = LocalPalette.current
-    Row(
+    val idx = options.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+    BoxWithConstraints(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(p.fill).padding(2.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        options.forEach { (key, label) ->
-            val on = key == selected
-            Box(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = 36.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (on) p.surface else Color.Transparent)
-                    .clickable(role = Role.Tab) { onSelect(key) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(label, style = MaterialTheme.typography.labelMedium.copy(fontSize = MaterialTheme.typography.bodyMedium.fontSize),
-                    color = if (on) p.ink else p.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 4.dp))
+        val segW = maxWidth / options.size
+        val x by animateDpAsState(segW * idx, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow), label = "seg")
+        Box(
+            Modifier
+                .offset(x = x)
+                .width(segW)
+                .heightIn(min = 36.dp)
+                .shadow(2.dp, RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(8.dp))
+                .background(p.surface),
+        )
+        Row(Modifier.fillMaxWidth()) {
+            options.forEachIndexed { i, (key, label) ->
+                val on = i == idx
+                val color by animateColorAsState(if (on) p.ink else p.ink2, label = "segc")
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 36.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(role = Role.Tab) { onSelect(key) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(label, style = MaterialTheme.typography.labelMedium.copy(fontSize = MaterialTheme.typography.bodyMedium.fontSize),
+                        color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 4.dp))
+                }
             }
         }
     }

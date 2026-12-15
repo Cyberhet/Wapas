@@ -138,6 +138,20 @@
     <string name="web_base">वेबसाइट पता (खाली = डिफ़ॉल्ट)</string>
     <string name="save">सहेजें</string>
     <string name="app_version">W.A.P.A.S. Android · संस्करण %1$s</string>
+    <string name="hero_stat_saved">सहेजी सूची</string>
+    <string name="hero_stat_account">खाता</string>
+    <string name="hero_stat_sync">आख़िरी सिंक</string>
+    <string name="state_linked">जुड़ा है</string>
+    <string name="state_not_linked">नहीं जुड़ा</string>
+    <string name="never_short">कभी नहीं</string>
+    <string name="scanning">नियमों से जाँच हो रही है…</string>
+    <string name="risk_score_caption">नियमों का भार, संभावना नहीं</string>
+    <string name="conn_title">कनेक्शन</string>
+    <string name="conn_test">जाँचें</string>
+    <string name="conn_testing">सर्वर से संपर्क हो रहा है…</string>
+    <string name="conn_ok">जुड़ गया · इंजन %1$s</string>
+    <string name="conn_fail">सर्वर तक नहीं पहुँच पा रहे। नीचे का पता जाँचें, और कि यह फ़ोन सर्वर वाले Wi-Fi पर ही है।</string>
+    <string name="conn_error">सर्वर ने गड़बड़ी बताई: %1$s</string>
     <string name="not_supported_note">W.A.P.A.S. आपके SMS नहीं पढ़ता, कॉल रिकॉर्ड नहीं करता और आवाज़ का विश्लेषण नहीं करता।</string>
     <string name="emergency_intro">अगर पैसे खाते से निकल गए हैं, तो अभी कदम उठाएँ — शुरुआती घंटे सबसे अहम हैं। यह पेज बिना इंटरनेट या खाते के काम करता है।</string>
     <string name="call_1930">1930 पर कॉल करें (राष्ट्रीय साइबर अपराध हेल्पलाइन)</string>

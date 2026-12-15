@@ -14,6 +14,10 @@ val WapasJson = Json {
 
 object Platform { const val ANDROID = "android" }
 
+/** GET /health: public liveness check (no account needed). */
+@Serializable
+data class Health(val ok: Boolean = false, val engine: String? = null, val packs: String? = null)
+
 object IndicatorType {
     const val PHONE = "phone"
     const val URL = "url"

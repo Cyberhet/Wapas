@@ -252,11 +252,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var serverSaved by mutableStateOf(false)
         private set
 
+    /** Result of the last GET /health against the configured server. */
+    sealed interface Connection {
+        data object Idle : Connection
+        data object Testing : Connection
+        data class Ok(val engine: String) : Connection
+        data class Failed(val message: String) : Connection
+    }
+    var connection by mutableStateOf<Connection>(Connection.Idle)
+        private set
+
+    fun testConnection() {
+        if (connection == Connection.Testing) return
+        connection = Connection.Testing
+        viewModelScope.launch {
+            connection = when (val r = repo.health()) {
+                is ApiResult.Ok -> if (r.value.ok) Connection.Ok(r.value.engine ?: "?") else Connection.Failed(str(R.string.conn_error, "ok=false"))
+                is ApiResult.Err -> Connection.Failed(str(R.string.conn_error, "${r.httpStatus} ${r.code}"))
+                is ApiResult.Offline -> Connection.Failed(str(R.string.conn_fail))
+            }
+        }
+    }
+
     fun saveBaseUrls(api: String, web: String) {
         Graph.prefs.apiBaseOverride = api.trim().trimEnd('/').ifBlank { null }
         Graph.prefs.webBaseOverride = web.trim().trimEnd('/').ifBlank { null }
         serverSaved = true
         refreshStatus()
+        testConnection()
         syncNow()
         loadAlerts()
     }

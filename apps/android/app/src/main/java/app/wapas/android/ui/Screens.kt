@@ -10,6 +10,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.key
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.style.TextAlign
+import app.wapas.core.CheckOutcome
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -19,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -68,28 +75,9 @@ import app.wapas.core.Status
 fun HomeScreen(vm: MainViewModel, actions: PlatformActions) {
     val s = vm.protection
     val p = LocalPalette.current
-    ScreenHeader(stringResource(R.string.app_name), stringResource(R.string.tagline))
+    Box(Modifier.appear(0).padding(top = Space.s2)) { HomeHero(vm) }
 
-    // Status hero: says exactly what is and is not active.
-    Section {
-        Row(
-            Modifier.padding(Space.s4),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            val on = s.callProtectionActive
-            IconCircle(if (on) Icons.Outlined.GppGood else Icons.Outlined.GppMaybe, if (on) p.ok else p.warn, if (on) p.okSoft else p.warnSoft, 56.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(if (on) R.string.protection_on_title else R.string.protection_off_title), style = MaterialTheme.typography.headlineSmall)
-                Text(
-                    if (on) stringResource(R.string.protection_on_sub, s.feedEntries) else stringResource(R.string.protection_off_sub),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-    }
-
-    Section(header = stringResource(R.string.section_setup), footer = stringResource(R.string.call_protection_explainer)) {
+    Section(header = stringResource(R.string.section_setup), footer = stringResource(R.string.call_protection_explainer), modifier = Modifier.appear(2)) {
         if (!s.screeningRoleAvailable) {
             ListRow(stringResource(R.string.row_call_screening), stringResource(R.string.role_unavailable), Icons.Outlined.Call, p.ink3, p.fill)
         } else {
@@ -121,9 +109,9 @@ fun HomeScreen(vm: MainViewModel, actions: PlatformActions) {
         )
     }
 
-    NetworkSection(vm)
+    NetworkSection(vm, Modifier.appear(3))
 
-    Section(header = stringResource(R.string.section_quick)) {
+    Section(header = stringResource(R.string.section_quick), modifier = Modifier.appear(4)) {
         ListRow(stringResource(R.string.action_check_message), icon = Icons.Outlined.Sms, onClick = { vm.tab = Tab.Check })
         RowDivider()
         ListRow(stringResource(R.string.action_lookup), icon = Icons.Outlined.Search, onClick = { vm.tab = Tab.Lookup })
@@ -149,11 +137,11 @@ private fun WapasSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
 
 /** Account + sync state, shared by Home and Network. */
 @Composable
-fun NetworkSection(vm: MainViewModel) {
+fun NetworkSection(vm: MainViewModel, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
     val feed = vm.feed
     val last = formatTime(feed.lastSyncAt)
-    Section(header = stringResource(R.string.network_title), footer = stringResource(R.string.feed_explainer)) {
+    Section(header = stringResource(R.string.network_title), footer = stringResource(R.string.feed_explainer), modifier = modifier) {
         if (vm.tab != Tab.Network) {
             ListRow(
                 stringResource(if (vm.paired) R.string.account_row_linked else R.string.account_row_unlinked),
@@ -187,7 +175,7 @@ fun CheckScreen(vm: MainViewModel, actions: PlatformActions) {
     val p = LocalPalette.current
     ScreenHeader(stringResource(R.string.check_title), stringResource(R.string.check_intro))
 
-    SectionCard(footer = stringResource(R.string.check_privacy)) {
+    SectionCard(footer = stringResource(R.string.check_privacy), modifier = Modifier.appear(1)) {
         WapasField(
             value = vm.messageText,
             onValueChange = { vm.messageText = it.take(LocalRules.MAX_TEXT) },
@@ -199,14 +187,28 @@ fun CheckScreen(vm: MainViewModel, actions: PlatformActions) {
                 busy = vm.checking, modifier = Modifier.weight(1f))
             SecondaryButton(stringResource(R.string.clear), vm::clearMessage, modifier = Modifier.weight(1f))
         }
+        if (vm.checking) {
+            ScanningBar(p.primary)
+            Fine(stringResource(R.string.scanning))
+        }
     }
 
     val out = vm.checkOutcome ?: return
+    key(out) { CheckResults(vm, actions, out) }
+}
+
+@Composable
+private fun CheckResults(vm: MainViewModel, actions: PlatformActions, out: CheckOutcome) {
+    val p = LocalPalette.current
     val a = out.assessment
     val hi = vm.isHindi()
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(Unit) { if (a.risk.level == "high") haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
 
-    SectionCard {
-        LevelHero(a.risk.level, caption = stringResource(R.string.rule_based_caption), detail = stringResource(R.string.score_line, a.risk.score))
+    SectionCard(modifier = Modifier.appear(2)) {
+        val style = LevelStyles[a.risk.level] ?: LevelStyles.getValue("low")
+        RiskGauge(a.risk.score, style.fg, p.fill, stringResource(style.label), stringResource(R.string.rule_based_caption))
+        Text(stringResource(R.string.score_line, a.risk.score), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         if (out.offline) {
             val gen = formatTime(vm.feed.generatedAt)
             CheckLine(false, stringResource(R.string.checked_offline) + "\n" +
@@ -215,20 +217,22 @@ fun CheckScreen(vm: MainViewModel, actions: PlatformActions) {
     }
 
     if (a.signals.isNotEmpty()) {
-        Section(header = stringResource(R.string.section_why)) {
+        Section(header = stringResource(R.string.section_why), modifier = Modifier.appear(3)) {
             a.signals.forEachIndexed { i, sig ->
                 if (i > 0) RowDivider()
-                ListRow(
-                    if (hi) sig.labelHi ?: sig.label else sig.label,
-                    sig.excerpt?.takeIf { it.isNotBlank() }?.let { "“$it”" },
-                    Icons.Outlined.Warning, p.warn, p.warnSoft,
-                )
+                Box(Modifier.appear(4 + i)) {
+                    ListRow(
+                        if (hi) sig.labelHi ?: sig.label else sig.label,
+                        sig.excerpt?.takeIf { it.isNotBlank() }?.let { "“$it”" },
+                        Icons.Outlined.Warning, p.warn, p.warnSoft,
+                    )
+                }
             }
         }
     }
 
     if (a.indicators.isNotEmpty()) {
-        Section(header = stringResource(R.string.section_found)) {
+        Section(header = stringResource(R.string.section_found), modifier = Modifier.appear(4)) {
             a.indicators.forEachIndexed { i, ind ->
                 if (i > 0) RowDivider(16.dp)
                 Column(Modifier.padding(horizontal = Space.s4, vertical = Space.s3), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -247,7 +251,7 @@ fun CheckScreen(vm: MainViewModel, actions: PlatformActions) {
 
     val advice = if (hi && a.adviceHi.isNotEmpty()) a.adviceHi else a.advice
     if (advice.isNotEmpty()) {
-        SectionCard(header = stringResource(R.string.section_todo), footer = a.disclaimer) {
+        SectionCard(header = stringResource(R.string.section_todo), footer = a.disclaimer, modifier = Modifier.appear(5)) {
             advice.forEach { line ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.s3)) {
                     Box(Modifier.padding(top = 8.dp).size(6.dp).clip(CircleShape).background(p.primary))
@@ -259,7 +263,7 @@ fun CheckScreen(vm: MainViewModel, actions: PlatformActions) {
         Fine(a.disclaimer)
     }
 
-    SectionCard(header = stringResource(R.string.recovery_title)) {
+    SectionCard(header = stringResource(R.string.recovery_title), modifier = Modifier.appear(6)) {
         Body(stringResource(R.string.incident_intro))
         val info = vm.incidentInfo
         if (info == null) {
@@ -289,7 +293,7 @@ fun typeLabel(type: String): String = stringResource(
 fun LookupScreen(vm: MainViewModel) {
     ScreenHeader(stringResource(R.string.lookup_title), stringResource(R.string.lookup_intro))
 
-    SectionCard(footer = stringResource(R.string.payment_hint)) {
+    SectionCard(footer = stringResource(R.string.payment_hint), modifier = Modifier.appear(1)) {
         Segmented(
             listOf(IndicatorType.PHONE, IndicatorType.UPI, IndicatorType.URL, IndicatorType.DOMAIN).map { it to typeLabel(it) },
             vm.lookupType,
@@ -305,7 +309,7 @@ fun LookupScreen(vm: MainViewModel) {
     }
 
     vm.payment?.let { pay ->
-        Section(header = stringResource(R.string.payment_title), footer = stringResource(R.string.payment_name_warning)) {
+        Section(header = stringResource(R.string.payment_title), footer = stringResource(R.string.payment_name_warning), modifier = Modifier.appear(2)) {
             ListRow(stringResource(R.string.payment_to, pay.payeeAddress), icon = Icons.Outlined.Payments)
             pay.payeeName?.let { RowDivider(); ListRow(stringResource(R.string.payment_name, it)) }
             pay.amount?.let { RowDivider(16.dp); ListRow(stringResource(R.string.payment_amount, it)) }
@@ -315,7 +319,7 @@ fun LookupScreen(vm: MainViewModel) {
 
     val out = vm.lookupOutcome ?: return
     val st = out.status
-    SectionCard {
+    SectionCard(modifier = Modifier.appear(3)) {
         Text(typeLabel(st.indicator.type), style = MaterialTheme.typography.bodySmall)
         Text(st.indicator.value, style = MaterialTheme.typography.titleMedium)
         StatusHero(st.status)
@@ -338,18 +342,36 @@ fun LookupScreen(vm: MainViewModel) {
 fun NetworkScreen(vm: MainViewModel) {
     val p = LocalPalette.current
     LaunchedEffect(vm.paired) { vm.loadAlerts() }
+    LaunchedEffect(Unit) { vm.testConnection() }
     ScreenHeader(stringResource(R.string.tab_network))
+
+    // Live answer to "is this phone talking to the server?"
+    Section(header = stringResource(R.string.conn_title), modifier = Modifier.appear(1)) {
+        val conn = vm.connection
+        val testing = conn is MainViewModel.Connection.Testing || conn is MainViewModel.Connection.Idle
+        when (conn) {
+            is MainViewModel.Connection.Ok -> ListRow(stringResource(R.string.conn_ok, conn.engine), Graph.prefs.apiBase, Icons.Outlined.CloudDone, p.ok, p.okSoft) {
+                PillButton(stringResource(R.string.conn_test), vm::testConnection)
+            }
+            is MainViewModel.Connection.Failed -> ListRow(conn.message, Graph.prefs.apiBase, Icons.Outlined.CloudOff, p.danger, p.dangerSoft) {
+                PillButton(stringResource(R.string.conn_test), vm::testConnection, color = p.danger, bg = p.dangerSoft)
+            }
+            else -> ListRow(stringResource(R.string.conn_testing), Graph.prefs.apiBase, Icons.Outlined.CloudSync) {
+                PillButton(stringResource(R.string.conn_test), vm::testConnection, busy = testing)
+            }
+        }
+    }
 
     if (vm.paired) {
         val c = Graph.credentials.load()
-        Section(header = stringResource(R.string.account_title)) {
+        Section(header = stringResource(R.string.account_title), modifier = Modifier.appear(1)) {
             ListRow(stringResource(R.string.paired_yes), c?.let { stringResource(R.string.device_line, it.deviceId) }, Icons.Outlined.Link, p.ok, p.okSoft)
             RowDivider()
             ListRow(stringResource(R.string.unpair), icon = Icons.AutoMirrored.Outlined.Logout, tint = p.danger, iconBg = p.dangerSoft,
                 titleColor = p.danger, onClick = vm::unpair, chevron = false)
         }
     } else {
-        SectionCard(header = stringResource(R.string.account_title), footer = stringResource(R.string.pair_code_hint)) {
+        SectionCard(header = stringResource(R.string.account_title), footer = stringResource(R.string.pair_code_hint), modifier = Modifier.appear(2)) {
             Body(stringResource(R.string.account_intro))
             TextField(
                 value = vm.pairCode,
@@ -370,10 +392,10 @@ fun NetworkScreen(vm: MainViewModel) {
         }
     }
 
-    NetworkSection(vm)
+    NetworkSection(vm, Modifier.appear(3))
 
     if (vm.paired) {
-        Section(header = stringResource(R.string.alerts_title)) {
+        Section(header = stringResource(R.string.alerts_title), modifier = Modifier.appear(4)) {
             vm.alertsError?.let { ListRow(it, icon = Icons.Outlined.ErrorOutline, tint = p.warn, iconBg = p.warnSoft); RowDivider() }
             if (vm.alerts.isEmpty() && vm.alertsError == null) { ListRow(stringResource(R.string.alerts_empty)); RowDivider(16.dp) }
             vm.alerts.forEach { al ->
@@ -390,12 +412,12 @@ fun NetworkScreen(vm: MainViewModel) {
 
     var api by remember { mutableStateOf(Graph.prefs.apiBaseOverride ?: "") }
     var web by remember { mutableStateOf(Graph.prefs.webBaseOverride ?: "") }
-    Section(header = stringResource(R.string.settings_title)) {
+    Section(header = stringResource(R.string.settings_title), modifier = Modifier.appear(5)) {
         ListRow(stringResource(R.string.row_call_warnings), icon = Icons.Outlined.NotificationsActive) {
             WapasSwitch(vm.protection.callWarningsEnabled, vm::setCallWarnings)
         }
     }
-    SectionCard(header = stringResource(R.string.section_server), footer = stringResource(R.string.not_supported_note)) {
+    SectionCard(header = stringResource(R.string.section_server), footer = stringResource(R.string.not_supported_note), modifier = Modifier.appear(6)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.s2)) {
             Icon(Icons.Outlined.Public, null, tint = p.ink3, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.current_server, Graph.prefs.apiBase), style = MaterialTheme.typography.bodyMedium)
@@ -424,12 +446,22 @@ fun HelpScreen(vm: MainViewModel, actions: PlatformActions) {
     val p = LocalPalette.current
     ScreenHeader(stringResource(R.string.recovery_title), stringResource(R.string.emergency_intro))
 
-    SectionCard {
-        PrimaryButton(stringResource(R.string.call_1930), actions::dial1930, color = p.danger)
+    SectionCard(modifier = Modifier.appear(1)) {
+        val breath = rememberBreath()
+        Box(contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .graphicsLayer { scaleX = breath; scaleY = 1f + (breath - 1f) * 3f }
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(p.danger.copy(alpha = 0.18f)),
+            )
+            PrimaryButton(stringResource(R.string.call_1930), actions::dial1930, color = p.danger)
+        }
         SecondaryButton(stringResource(R.string.open_portal), { actions.openUrl("https://cybercrime.gov.in/") }, color = p.danger, bg = p.dangerSoft)
     }
 
-    Section(header = stringResource(R.string.checklist_title), footer = stringResource(R.string.checklist_note)) {
+    Section(header = stringResource(R.string.checklist_title), footer = stringResource(R.string.checklist_note), modifier = Modifier.appear(2)) {
         listOf(
             R.string.checklist_1, R.string.checklist_2, R.string.checklist_3, R.string.checklist_4,
             R.string.checklist_5, R.string.checklist_6, R.string.checklist_7,
@@ -448,7 +480,7 @@ fun HelpScreen(vm: MainViewModel, actions: PlatformActions) {
         }
     }
 
-    SectionCard(header = stringResource(R.string.web_recovery_title)) {
+    SectionCard(header = stringResource(R.string.web_recovery_title), modifier = Modifier.appear(3)) {
         Body(stringResource(R.string.web_recovery_intro))
         vm.incidentInfo?.let { CheckLine(true, stringResource(R.string.incident_created, it.first)) }
         SecondaryButton(stringResource(R.string.open_recovery), { actions.openUrl(vm.recoveryUrl()) })

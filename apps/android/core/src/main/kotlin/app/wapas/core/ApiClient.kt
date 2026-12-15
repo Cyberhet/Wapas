@@ -39,6 +39,10 @@ class ApiClient(
         .build()
     private val jsonType = "application/json; charset=utf-8".toMediaType()
 
+    // --- Reachability ---
+    /** Public liveness check; never sends the device token. */
+    suspend fun health() = exec(Request.Builder().url(url("/health")).get(), Health.serializer(), auth = false)
+
     // --- Identity ---
     suspend fun createAccount(label: String) =
         post("/v1/accounts", WapasJson.encodeToString(CreateAccountRequest.serializer(), CreateAccountRequest(DeviceInfo(label = label))), DeviceCredentials.serializer(), auth = false)

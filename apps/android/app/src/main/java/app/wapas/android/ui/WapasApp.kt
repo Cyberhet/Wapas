@@ -1,5 +1,22 @@
 package app.wapas.android.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Sms
+import androidx.compose.material.icons.filled.Sos
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -54,36 +71,56 @@ interface PlatformActions {
 
 @Composable
 fun WapasApp(vm: MainViewModel, actions: PlatformActions) {
+    CompositionLocalProvider(LocalReduceMotion provides rememberReduceMotion()) { WapasShell(vm, actions) }
+}
+
+@Composable
+private fun WapasShell(vm: MainViewModel, actions: PlatformActions) {
     val p = LocalPalette.current
+    val reduce = LocalReduceMotion.current
     Scaffold(
         containerColor = p.bg,
         bottomBar = {
             Column {
                 HorizontalDivider(thickness = 0.5.dp, color = p.separator)
                 NavigationBar(containerColor = p.surface.copy(alpha = 0.97f), tonalElevation = 0.dp) {
-                    NavItem(vm, Tab.Home, Icons.Outlined.Shield, R.string.tab_home)
-                    NavItem(vm, Tab.Check, Icons.Outlined.Sms, R.string.tab_check)
-                    NavItem(vm, Tab.Lookup, Icons.Outlined.Search, R.string.tab_lookup)
-                    NavItem(vm, Tab.Network, Icons.Outlined.Hub, R.string.tab_network)
-                    NavItem(vm, Tab.Help, Icons.Outlined.Sos, R.string.tab_help)
+                    NavItem(vm, Tab.Home, Icons.Outlined.Shield, Icons.Filled.Shield, R.string.tab_home)
+                    NavItem(vm, Tab.Check, Icons.Outlined.Sms, Icons.Filled.Sms, R.string.tab_check)
+                    NavItem(vm, Tab.Lookup, Icons.Outlined.Search, Icons.Filled.Search, R.string.tab_lookup)
+                    NavItem(vm, Tab.Network, Icons.Outlined.Hub, Icons.Filled.Hub, R.string.tab_network)
+                    NavItem(vm, Tab.Help, Icons.Outlined.Sos, Icons.Filled.Sos, R.string.tab_help)
                 }
             }
         },
     ) { inner ->
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(inner)
-                .verticalScroll(rememberScrollState())
-                .padding(PaddingValues(start = Space.s4, end = Space.s4, top = Space.s2, bottom = Space.s6)),
-            verticalArrangement = Arrangement.spacedBy(Space.s5),
-        ) {
-            when (vm.tab) {
-                Tab.Home -> HomeScreen(vm, actions)
-                Tab.Check -> CheckScreen(vm, actions)
-                Tab.Lookup -> LookupScreen(vm)
-                Tab.Network -> NetworkScreen(vm)
-                Tab.Help -> HelpScreen(vm, actions)
+        AnimatedContent(
+            targetState = vm.tab,
+            modifier = Modifier.fillMaxSize().padding(inner),
+            transitionSpec = {
+                if (reduce) {
+                    fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                } else {
+                    val dir = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                    (slideInHorizontally(tween(320)) { w -> dir * w / 5 } + fadeIn(tween(320))) togetherWith
+                        (slideOutHorizontally(tween(220)) { w -> -dir * w / 8 } + fadeOut(tween(180)))
+                }
+            },
+            label = "tabs",
+        ) { tab ->
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(PaddingValues(start = Space.s4, end = Space.s4, top = Space.s2, bottom = Space.s6)),
+                verticalArrangement = Arrangement.spacedBy(Space.s5),
+            ) {
+                when (tab) {
+                    Tab.Home -> HomeScreen(vm, actions)
+                    Tab.Check -> CheckScreen(vm, actions)
+                    Tab.Lookup -> LookupScreen(vm)
+                    Tab.Network -> NetworkScreen(vm)
+                    Tab.Help -> HelpScreen(vm, actions)
+                }
             }
         }
     }
@@ -91,15 +128,20 @@ fun WapasApp(vm: MainViewModel, actions: PlatformActions) {
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.NavItem(vm: MainViewModel, tab: Tab, icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int) {
+private fun androidx.compose.foundation.layout.RowScope.NavItem(
+    vm: MainViewModel, tab: Tab,
+    icon: androidx.compose.ui.graphics.vector.ImageVector, selectedIcon: androidx.compose.ui.graphics.vector.ImageVector, label: Int,
+) {
     val p = LocalPalette.current
+    val selected = vm.tab == tab
+    val scale by animateFloatAsState(if (selected) 1.12f else 1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium), label = "nav")
     NavigationBarItem(
-        selected = vm.tab == tab,
+        selected = selected,
         onClick = { vm.tab = tab },
-        icon = { Icon(icon, contentDescription = null) },
+        icon = { Icon(if (selected) selectedIcon else icon, contentDescription = null, modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) },
         label = { Text(stringResource(label), maxLines = 1, style = MaterialTheme.typography.labelSmall) },
         colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = p.primary, selectedTextColor = p.primary, indicatorColor = Color.Transparent,
+            selectedIconColor = p.primary, selectedTextColor = p.primary, indicatorColor = p.primarySoft,
             unselectedIconColor = p.ink3, unselectedTextColor = p.ink3,
         ),
     )

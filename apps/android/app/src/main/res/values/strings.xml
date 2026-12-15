@@ -138,6 +138,20 @@
     <string name="web_base">Website address (blank = default)</string>
     <string name="save">Save</string>
     <string name="app_version">W.A.P.A.S. for Android · version %1$s</string>
+    <string name="hero_stat_saved">Saved list</string>
+    <string name="hero_stat_account">Account</string>
+    <string name="hero_stat_sync">Last sync</string>
+    <string name="state_linked">Linked</string>
+    <string name="state_not_linked">Not linked</string>
+    <string name="never_short">Never</string>
+    <string name="scanning">Checking against the rules…</string>
+    <string name="risk_score_caption">Rule weights, not a probability</string>
+    <string name="conn_title">Connection</string>
+    <string name="conn_test">Test</string>
+    <string name="conn_testing">Contacting the server…</string>
+    <string name="conn_ok">Connected · engine %1$s</string>
+    <string name="conn_fail">Cannot reach the server. Check the address below and that this phone is on the same Wi-Fi as the server.</string>
+    <string name="conn_error">The server answered with an error: %1$s</string>
     <string name="not_supported_note">W.A.P.A.S. does not read your SMS, record calls or analyse voices.</string>
     <string name="emergency_intro">If money left your account, act now — the first hours matter. This page works without internet or an account.</string>
     <string name="call_1930">Call 1930 (National Cyber Crime Helpline)</string>

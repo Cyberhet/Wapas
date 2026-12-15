@@ -42,6 +42,22 @@ class RepositoryTest {
         assertTrue(req.body.readUtf8().contains("\"platform\":\"android\""))
     }
 
+    @Test fun healthIsPublicAndParsed() = runBlocking {
+        creds.save(DeviceCredentials("acc_1", "dev_1", "secret-token"))
+        server.enqueue(json(200, """{"ok": true, "engine": "1.0.0", "packs": "2026-11-28.1"}"""))
+        val r = repo.health()
+        assertTrue(r is ApiResult.Ok && r.value.ok)
+        assertEquals("1.0.0", (r as ApiResult.Ok).value.engine)
+        val req = server.takeRequest()
+        assertEquals("/health", req.path)
+        assertNull(req.getHeader("Authorization"))
+    }
+
+    @Test fun healthReportsUnreachableServer() = runBlocking {
+        server.shutdown()
+        assertTrue(repo.health() is ApiResult.Offline)
+    }
+
     @Test fun pairUppercasesCode() = runBlocking {
         server.enqueue(json(201, """{"account_id":"acc_1","device_id":"dev_2","device_token":"tok2"}"""))
         repo.pair(" abcd2345 ", "Pixel")

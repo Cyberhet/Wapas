@@ -132,6 +132,8 @@ class WapasRepository(
         return api.postAlert(AlertRequest("warning_shown", Platform.ANDROID, indicator, riskLevel, title.take(200))).forgetTokenOn401() is ApiResult.Ok
     }
 
+    suspend fun health(): ApiResult<Health> = api.health()
+
     suspend fun alerts(): ApiResult<AlertList> = api.alerts().forgetTokenOn401()
 
     /**
