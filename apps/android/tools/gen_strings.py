@@ -133,7 +133,7 @@ S = {
  "account_title": ("Your account", "आपका खाता"),
  "account_intro": ("Link this phone to the account you use on the website or browser extension with a pairing code, or create a new account. No name, phone number or email is needed.", "पेयरिंग कोड से इस फ़ोन को वेबसाइट या ब्राउज़र एक्सटेंशन वाले खाते से जोड़ें, या नया खाता बनाएँ। नाम, फ़ोन नंबर या ईमेल की ज़रूरत नहीं।"),
  "pair_code": ("Pairing code", "पेयरिंग कोड"),
- "pair_code_hint": ("8 characters, shown on your other device under Devices → Pair a phone. Valid 10 minutes.", "8 अक्षर, आपके दूसरे डिवाइस पर Devices → Pair a phone में दिखता है। 10 मिनट तक मान्य।"),
+ "pair_code_hint": ("8 characters, shown on the website dashboard under Connect a device. Valid 10 minutes.", "8 अक्षर, वेबसाइट के डैशबोर्ड पर डिवाइस जोड़ें में दिखता है। 10 मिनट तक मान्य।"),
  "pair_button": ("Link with code", "कोड से जोड़ें"),
  "create_account": ("Create new account", "नया खाता बनाएँ"),
  "device_line": ("This device: %1$s", "यह डिवाइस: %1$s"),

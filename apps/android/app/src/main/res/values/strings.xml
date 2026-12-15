@@ -123,7 +123,7 @@
     <string name="account_title">Your account</string>
     <string name="account_intro">Link this phone to the account you use on the website or browser extension with a pairing code, or create a new account. No name, phone number or email is needed.</string>
     <string name="pair_code">Pairing code</string>
-    <string name="pair_code_hint">8 characters, shown on your other device under Devices → Pair a phone. Valid 10 minutes.</string>
+    <string name="pair_code_hint">8 characters, shown on the website dashboard under Connect a device. Valid 10 minutes.</string>
     <string name="pair_button">Link with code</string>
     <string name="create_account">Create new account</string>
     <string name="device_line">This device: %1$s</string>

@@ -123,7 +123,7 @@
     <string name="account_title">आपका खाता</string>
     <string name="account_intro">पेयरिंग कोड से इस फ़ोन को वेबसाइट या ब्राउज़र एक्सटेंशन वाले खाते से जोड़ें, या नया खाता बनाएँ। नाम, फ़ोन नंबर या ईमेल की ज़रूरत नहीं।</string>
     <string name="pair_code">पेयरिंग कोड</string>
-    <string name="pair_code_hint">8 अक्षर, आपके दूसरे डिवाइस पर Devices → Pair a phone में दिखता है। 10 मिनट तक मान्य।</string>
+    <string name="pair_code_hint">8 अक्षर, वेबसाइट के डैशबोर्ड पर डिवाइस जोड़ें में दिखता है। 10 मिनट तक मान्य।</string>
     <string name="pair_button">कोड से जोड़ें</string>
     <string name="create_account">नया खाता बनाएँ</string>
     <string name="device_line">यह डिवाइस: %1$s</string>

@@ -79,7 +79,7 @@ export const MESSAGES = {
   sync_ok: ["synced", "सिंक हुआ"],
   never: ["never", "कभी नहीं"],
   popup_connect: ["Connect to your W.A.P.A.S. account", "अपने W.A.P.A.S. खाते से जोड़ें"],
-  popup_connect_help: ["On the website, open Devices → Pair a device and enter the 8-character code here.", "वेबसाइट पर Devices → Pair a device खोलें और 8 अक्षर का कोड यहाँ डालें।"],
+  popup_connect_help: ["On the website dashboard, choose Connect a device and enter the 8-character code here.", "वेबसाइट के डैशबोर्ड पर डिवाइस जोड़ें चुनें और 8 अक्षर का कोड यहाँ डालें।"],
   pair_placeholder: ["Pairing code", "पेयरिंग कोड"],
   btn_pair: ["Connect", "जोड़ें"],
   btn_create_account: ["or create a new account", "या नया खाता बनाएँ"],
