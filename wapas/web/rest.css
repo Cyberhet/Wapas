@@ -3089,6 +3089,7 @@ body .workflow-step.current { box-shadow: inset 0 -3px var(--press-green); }
 body .workflow-step.current .step-dot { background: var(--press-green); color: white; box-shadow: 0 0 0 3px #dfeacb; }
 body .workflow-step.passed .step-dot { background: #dce8cd; color: #274a34; }
 #app .mode-switch button.active,#app .ws-nav-item.active { background: #e5efd6; color: var(--press-ink); }
+#app .ws-nav-item.active .ws-nav-num { color: var(--press-ink); }
 @media (prefers-reduced-motion: no-preference) {
   .guide-question h2,.ws-mod-head h2,.scam-out:not([hidden]) { animation: desk-arrival .3s ease-out; }
 }

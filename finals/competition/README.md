@@ -16,11 +16,13 @@
 | 10 | What to do when something fails | [10-offline-contingency.md](10-offline-contingency.md) |
 | 11 | Who does what (proposed) | [11-team.md](11-team.md) |
 | 12 | Checklist to the day itself | [12-day-checklist.md](12-day-checklist.md) |
+| 13 | One brief per person, and the rehearsal score sheet | [13-team-briefs.md](13-team-briefs.md) |
 
 **New to this? Read 1, 5 and 3, in that order.**
 
 ## Which build this describes
 
-- **Release candidate:** tag `rc-2026-12-13-final`. Tested, **not deployed**. These documents were corrected after the tag, so read them on `main`.
+- **Release candidate:** tag `rc-2026-12-14`. Tested, **not deployed**. It is `rc-2026-12-13-final` with three small fixes: Hindi deadlines in the Hindi complaint, darker text, and a keyboard-scrollable table.
+- The backup video and slides were made from `rc-2026-12-13-final`. The demo looks the same on both.
 - **Live site:** the Round 1 build, tag `round1-production`. The script lists what is different on it.
 - **Off in both:** Amazon Nova, Amazon Polly and CloudFront. Do not present them as part of the product.

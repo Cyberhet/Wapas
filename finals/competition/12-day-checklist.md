@@ -1,7 +1,8 @@
 # 12 · Checklist
 
 ## 13 December
-- [ ] Kirtan: send the organizer questions below.
+- [x] Organizers allow us to update the deployed prototype (reported by Kirtan, 14 December). Keep the written reply with the team, not in this repository.
+- [ ] Kirtan: get answers to questions 2, 3 and 4 below. Permission to redeploy does not cover them.
 - [ ] Everyone: invite three people each to the study. Book 8 to 12 for tomorrow.
 - [ ] Everyone: confirm the roles in [11-team.md](11-team.md).
 
@@ -18,11 +19,11 @@ Do not explain how Wapas works in the invitation. People who already know the an
 ## 14 December
 - [ ] 8 to 12 sessions, following [08-study-protocol.md](08-study-protocol.md). One at a time takes about 5 hours for 12, so split them between two laptops.
 - [ ] Run the analysis and write down the result, whatever it is. Fewer than 8 finished people means we report no result.
-- [ ] **Only with a written yes from the organizers and Kirtan's approval of the change set:** deploy and verify with [AWS_DEPLOY_PLAN.md](../AWS_DEPLOY_PLAN.md) sections 3 to 7.
+- [ ] **Only after Kirtan approves the real change set:** deploy and verify with [AWS_DEPLOY_PLAN.md](../AWS_DEPLOY_PLAN.md) sections 3 to 7.
 
 ## 15 December, the freeze
-- [ ] Decide which build is shown. If there is no written yes, it is the Round 1 live site.
-- [ ] Five timed runs, written in [01-demo-script.md](01-demo-script.md).
+- [ ] Decide which build is shown. If the new release is not deployed and verified by then, it is the Round 1 live site.
+- [ ] Five timed runs, written in [01-demo-script.md](01-demo-script.md), each scored with [13-team-briefs.md](13-team-briefs.md).
 - [ ] Each person answers the first 12 questions in [03-judge-qa.md](03-judge-qa.md) without notes.
 - [ ] Every member has signed up for AWS Builder Center and verified as a student. The rules require it to win.
 - [ ] Freeze this folder.
@@ -30,7 +31,7 @@ Do not explain how Wapas works in the invitation. People who already know the an
 ## 16 December
 - [ ] Laptop copy works on both laptops with Wi-Fi off.
 - [ ] Video and this folder are on both laptops and one phone.
-- [ ] One full rehearsal on the Round 1 live site, one on the laptop copy, one with Wi-Fi turned off halfway.
+- [ ] One full rehearsal on the live site, one on the laptop copy, one with Wi-Fi turned off halfway.
 - [ ] Save one made-up case on the live site, reopen it, then delete it.
 - [ ] Pack: both chargers, HDMI and USB-C adapters, hotspot phone, entry passes, IDs.
 

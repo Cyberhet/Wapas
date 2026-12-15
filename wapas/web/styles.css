@@ -2389,6 +2389,8 @@ body[data-view="landing"] {
 #screen-act .chapter-links a:hover { background: #284334; }
 #screen-act .scene-heading h2 { max-width: 16ch; line-height: 1.04; }
 #screen-act #lockdown,#screen-act #how.steps-pro { background: #e5eddc !important; }
+/* Secondary text was 4.22:1 on this green; WCAG AA needs 4.5:1. */
+#screen-act #lockdown :is(p, small, #lockCount),#screen-act #how.steps-pro :is(p.lede, button > span, #shelfCaption > span) { color: #56565b !important; }
 #screen-act #scamcheck,#screen-act .cta-band { background: var(--press-stock) !important; }
 @media (max-width: 740px) {
   #screen-act .hero h1 { font-size: clamp(2.8rem, 11.8vw, 4.8rem) !important; }

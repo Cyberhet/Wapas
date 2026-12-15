@@ -1,6 +1,6 @@
 # 5 · Verified claims register
 
-13 December 2026.
+14 December 2026.
 
 What we may say to judges, checked against the code, the test run and the live site. If a claim is not here, do not make it. This replaces the claims in `../FINALS_PLAYBOOK.md` and the 10 December documents.
 
@@ -13,7 +13,7 @@ What we may say to judges, checked against the code, the test run and the live s
 | After a choice, it lists what changed and rebuilds the complaint | `workspace_journey.py` | New release only |
 | The rules engine decides; no AI does | `engine/src`, Python copy in `backend/engine.py`, shared fixtures | Live and new release |
 | Runs on API Gateway, Lambda and DynamoDB in Mumbai, with CloudWatch logs | Live 200 responses on 13 Dec; AWS inspection 11 Dec | Live |
-| Simultaneous edits do not lose data | 16 of 16 concurrent writes kept, live, 29 Nov | Live |
+| No save is dropped in a race. Not claimed: two tabs editing one case. The app sends the whole case, so the last save wins | 16 of 16 concurrent single-field API writes kept, live, 29 Nov; two-tab test on the local server, 15 Dec | Live |
 | Cases are removed automatically after 30 days | DynamoDB TTL enabled, inspected 11 Dec. AWS may take some days to remove expired items | Live |
 | English and Hindi for the whole recovery journey | Journey tests in both languages | Live and new release |
 | Screenshots are read on the device and not uploaded | Tesseract.js in the browser; `app.js`, `workspace.js` | Live and new release |

@@ -51,10 +51,13 @@
     {
       "Sid": "UploadArtifacts",
       "Effect": "Allow",
-      "Action": [
-        "s3:PutObject",
-        "s3:GetObject"
-      ],
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::SAM_ARTIFACT_BUCKET/wapas/*"
+    },
+    {
+      "Sid": "ReadArtifacts",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
       "Resource": "arn:aws:s3:::SAM_ARTIFACT_BUCKET/*"
     },
     {
@@ -101,10 +104,44 @@
       "Resource": "arn:aws:cloudwatch:ap-south-1:ACCOUNT_ID:alarm:wapas-dev-*"
     },
     {
-      "Sid": "ReadAlarms",
+      "Sid": "ReadMonitoringAndPlan",
       "Effect": "Allow",
-      "Action": "cloudwatch:DescribeAlarms",
+      "Action": [
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:GetMetricData",
+        "logs:DescribeLogGroups",
+        "freetier:GetAccountPlanState"
+      ],
       "Resource": "*"
+    },
+    {
+      "Sid": "ReadDashboard",
+      "Effect": "Allow",
+      "Action": "cloudwatch:GetDashboard",
+      "Resource": "arn:aws:cloudwatch::ACCOUNT_ID:dashboard/wapas-dev"
+    },
+    {
+      "Sid": "ReadAlarmTopic",
+      "Effect": "Allow",
+      "Action": [
+        "sns:GetTopicAttributes",
+        "sns:ListSubscriptionsByTopic"
+      ],
+      "Resource": "arn:aws:sns:ap-south-1:ACCOUNT_ID:wapas-dev-alarms"
+    },
+    {
+      "Sid": "CheckTheDataIsStillThere",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable",
+        "dynamodb:DescribeTimeToLive",
+        "s3:GetLifecycleConfiguration",
+        "s3:GetBucketPublicAccessBlock"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/wapas-CasesTable-*",
+        "arn:aws:s3:::wapas-evidencebucket-*"
+      ]
     },
     {
       "Sid": "LogRetention",

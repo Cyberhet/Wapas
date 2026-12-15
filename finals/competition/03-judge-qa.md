@@ -17,9 +17,34 @@ Answer in one or two sentences, then stop. If you do not know, say so and say ho
 11. **Why did you use two tabs?** They are the same case with two possible answers. One shows which claim no longer applies if the bank's time is right, the other what she can ask for if hers is.
 12. **So the product told her to pick the better time?** No. It asks for the bank's receipt, and the letter uses only the time she confirms. If the receipt says 2 pm, the ₹6,000 line is not in the letter.
 
+## Hard questions: the evidence behind each answer
+
+Read the answer aloud. The other columns are for you.
+
+| Judge asks | Answer | Evidence | Never claim | They will ask next |
+|---|---|---|---|---|
+| Isn't this another fraud-reporting app? | Reporting is step one. We work on what comes after, when the bank's record and yours disagree | `signature_contradiction.py`, the live comparison | That nobody else does this | What exactly changes? Point at the ₹6,000 |
+| What is new here? | We compute which disputed fact changes the claim, and show both outcomes before you choose | Same test: the report time changes a route, the ₹18,400 / ₹20,000 amount does not | A patent or a world first | Is it hard-coded for this case? No, the rules engine runs for any case |
+| What if the user lies? | We cannot stop a false statement. We label it as their statement, show the conflicting record and tell them to check it before sending. The bank still investigates | Claim cards under the complaint show source and status | That Wapas verifies truth | So what is your check worth? It shows what the claim rests on |
+| What if the bank's evidence is incomplete? | The letter can ask for the missing reasons and records, with the rule that requires them | Bank-reply tests, 17 JS and 6 Python | That the bank broke the law | And if they ignore it? The draft for the RBI Ombudsman, after the waiting period |
+| Confirmed by the user, or proven? | Confirmed means "she says this is right". Each fact keeps its source. We never call it proof | Source column in **Check my evidence** | Verified evidence | Who verifies? The bank |
+| What does the file fingerprint prove? | That the file has not changed since it was added. Not that it is genuine or who made it | SHA-256 in the browser, `workspace.js` | Authenticity, legal admissibility | Could I add a fake? Yes, and the bank would check it |
+| She approved the payment herself. Now what? | Approving freely is different from being forced or tricked out of credentials. We say the rule may not cover it, show no amount, and still send her to 1930 | `VOLUNTARY_NOTE` and the coercion case in the engine | That coercion guarantees cover | Who decides it was coercion? The bank classifies it |
+| Why trust your reading of the rules? | Each result names the RBI paragraph, and tests fix the expected answers. No lawyer has reviewed it | 327 tests; 26 of 27 holdout cases | Legal approval | Which one fails? WH24, an old file format, kept on purpose |
+| Can people actually recover money? | They can ask, with a better record. We have no recoveries to report | Claims register | Any recovery rate | Then what is the impact? The study, with its real number, or none yet |
+| How do you avoid lost writes? | The server never drops a save in a race. DynamoDB refuses a write based on an old copy, and the server rereads the case and applies it again. But the app saves the whole case, so if one case is open in two tabs, the later save replaces the other tab's changes | 16 of 16 simultaneous single-field API writes kept, live, 29 November. Two-tab test on the local server, 15 December | That two tabs can edit one case safely | What does the user see? Nothing; the last save wins with no warning. One person edits a case, and helpers can only view |
+| What is on AWS, and what stays here? | The rules run in the browser. Only when she saves does the case go to DynamoDB in Mumbai. Screenshots stay on the device | Network tab while saving | That nothing is ever stored | Who can read it? Whoever holds the link token |
+| How do helper links work? | One use, valid 15 minutes, then a 30-minute view-only session. She can revoke it | `backend/app.py`, security tests | That the Round 1 site enforces view-only | Can a scammer ask for the link? Yes, so it is view-only and short |
+| What happens at 30 days? | The app stops serving the case. DynamoDB deletes it later, usually within days | TTL setting, API test | Instant deletion | Can she delete now? Yes |
+| What if you are overloaded? | The new release limits requests and raises an alarm. This account also has a small Lambda limit. The open page keeps working | SAM template | A tested capacity | Then how do you scale? Raise the account limit and load-test first |
+| What works without internet? | An open page: comparison, choice and letter. Not saving, and not first load | Rehearsal 3, Wi-Fi off | A full offline app | Why not an installable app? Not built |
+| What are the limits? | No user study yet, no legal review, no load test, approximate working-day dates | This folder | | What comes first? The study |
+
+When the new release is live, "in the new release" becomes "live", but only for what the production check confirmed.
+
 ## Technical defence
 
-- **Why DynamoDB?** Each case is one record read by its ID. It refuses a save based on an old copy, so two open tabs cannot silently overwrite each other. On the live service, 16 of 16 simultaneous edits were kept.
+- **Why DynamoDB?** Each case is one record read by its ID. Conditional writes mean no save is dropped in a race: on the live service, 16 of 16 simultaneous single-field writes sent directly to the API were kept. The app itself saves the whole case, so with one case open in two tabs the last save wins, even for different fields.
 - **Why run rules in the browser?** The comparison keeps working when the network drops, and nothing is uploaded until the person saves.
 - **Then why a second copy in Python?** The server does not trust what a browser sends. Both versions are checked against the same cases.
 - **How is a saved case protected?** By a random token. We store only its hash, so a copy of the database would not open any case.

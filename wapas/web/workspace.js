@@ -1336,7 +1336,7 @@ function renderEvidence(panel, d) {
     </div>
     <section class="ws-block" aria-labelledby="provTitle">
       <div class="ws-block-head"><h2 id="provTitle">${esc(s("ev.provenance"))}</h2></div>
-      <div class="ws-table-wrap"><table class="ws-table"><thead><tr><th>${esc(lang() === "hi" ? "तथ्य" : "Fact")}</th><th>${esc(lang() === "hi" ? "पुष्टि मान" : "Confirmed value")}</th><th>${esc(lang() === "hi" ? "स्रोत" : "Sources")}</th><th>${esc(lang() === "hi" ? "स्थिति" : "Status")}</th></tr></thead><tbody>${provRows}</tbody></table></div>
+      <div class="ws-table-wrap" tabindex="0" role="region" aria-label="${esc(lang() === "hi" ? "तथ्य और स्रोत" : "Facts and sources")}"><table class="ws-table"><thead><tr><th>${esc(lang() === "hi" ? "तथ्य" : "Fact")}</th><th>${esc(lang() === "hi" ? "पुष्टि मान" : "Confirmed value")}</th><th>${esc(lang() === "hi" ? "स्रोत" : "Sources")}</th><th>${esc(lang() === "hi" ? "स्थिति" : "Status")}</th></tr></thead><tbody>${provRows}</tbody></table></div>
     </section>
     <section class="ws-block sh-block" aria-labelledby="shieldTitle">
       <div class="ws-block-head"><h2 id="shieldTitle">${esc(s("sh.title"))}</h2><p>${esc(s("sh.lede"))}</p></div>
@@ -1822,12 +1822,14 @@ function claimCardHtml(cl, lineDiff = null) {
     </div>
   </details>`;
 }
+// The engine writes deadline and gap labels in English only; a Hindi letter needs them in Hindi.
+const letterAssessment = (a) => ({ ...a, deadlines: a.deadlines.map((x) => ({ ...x, label: ctx.trDeadline(x) })), gaps: a.gaps.map((g) => ({ ...g, message: ctx.trGap(g) })) });
 function renderAppeals(panel, d) {
   const fut = !W.compensationClaim(d.a) ? future2027(d.a) : null;
   const whatIf = draftKind === "compensation" && fut;
   const draft = whatIf
     ? W.buildDraft("compensation", { model: { ...model, facts: fut.facts }, assessment: fut.a, contradictions: [], lang: lang(), today: today() })
-    : W.buildDraft(draftKind, { model, assessment: d.a, contradictions: d.contradictions, lang: lang(), today: today(), bankReply: d.reply });
+    : W.buildDraft(draftKind, { model, assessment: letterAssessment(d.a), contradictions: d.contradictions, lang: lang(), today: today(), bankReply: d.reply });
   const edited = model.drafts[draftKind];
   const meta = model.draftMeta?.[draftKind];
   const genSig = W.draftSignature(draft.text);

@@ -17,7 +17,7 @@ Have three things open before going on stage: **tab 1** and **tab 2** as in the 
 Set it up once while online. After that it needs no internet, except for reading screenshots.
 
 ```sh
-git clone https://github.com/ThatKJ/Wapas.git && cd Wapas && git checkout rc-2026-12-13-final
+git clone https://github.com/ThatKJ/Wapas.git && cd Wapas && git checkout rc-2026-12-14
 cd wapas && npm ci && npm run build:engine && npm run stage:public
 python3 scripts/dev_server.py 8765
 ```

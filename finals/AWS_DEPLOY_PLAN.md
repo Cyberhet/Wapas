@@ -1,14 +1,14 @@
-# Wapas AWS deploy plan · revised 13 December 2026 · NOT EXECUTED
+# Wapas AWS deploy plan · revised 14 December 2026 · NOT EXECUTED
 
-**Run nothing here until both exist in writing:** the organizers' permission to redeploy after submission, and Kirtan's approval of this exact plan. Freeze is 15 December. If permission has not arrived by then, we present the Round 1 build that is live today (section 9).
+**The organizers have allowed redeployment** (reported by Kirtan, 14 December). Two approvals from Kirtan are still needed, each on its own: the access changes in section 2, then the real change set in section 5. Freeze is 15 December. If it is not deployed and verified by then, we present the Round 1 build that is live today (section 9).
 
 | Item | Value |
 |---|---|
 | Stack / region / stage | `wapas` / `ap-south-1` / `dev` |
 | Live URL (does not change) | `https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/` |
 | Live today | `6757d53`, tag `round1-production` |
-| Candidate | `rc-2026-12-13-final`, **proposed tag, created only after approval** (`main` `99c109e` plus branch `release/final-2026-12-13`) |
-| Earlier candidates, kept unchanged | `rc-2026-12-13`, `rc-2026-12-12` |
+| Candidate | `rc-2026-12-14`. Its `wapas/` folder is commit `6212bb3`, which passed the full test run |
+| Earlier candidates, kept unchanged | `rc-2026-12-13-final` (`261228d`), `rc-2026-12-13`, `rc-2026-12-12` |
 | Optional AI | Off. `UnderstandEnabled=0`, `SpeakEnabled=0`, and the function role gets no Bedrock, Polly or Transcribe permission |
 | CloudFront | Off. `IncludeCloudFront=false` |
 
@@ -27,9 +27,10 @@ Compared offline by transforming the live and candidate templates with `samtrans
 
 Stop if the real change set shows anything else, any `Replacement: True`, or a `Remove` other than the old `WapasApiDeployment…`.
 
-**Two defects found and fixed while preparing this plan:**
+**Three defects found and fixed while preparing this plan:**
 - Compression would have been configured but never served. API Gateway needs a new deployment for it to take effect ([AWS docs](https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-enable-compression.html)), and SAM would have reused the Round 1 one because the routes are identical. The template now sets `AlwaysDeploy: true`.
 - The execution-role policy could not read the uploaded code package, so the deploy would have failed and rolled back.
+- The execution role could not expand the SAM template. CloudFormation does that as the execution role, [not only as the caller](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/control-access-with-iam.html), so the change set would have been refused. Fixed on 14 December.
 
 ## 2. Identities (prepared, not created)
 
@@ -39,7 +40,7 @@ No Identity Center, because it needs AWS Organizations, which would upgrade the 
 |---|---|---|
 | Role `wapas-deployer` (max session 1 h) | `deployer-role-trust.json`, `deployer-policy.json` | Change sets on stack `wapas` only and only through `wapas-cfn-exec`; save and restore the Lambda package |
 | Role `wapas-cfn-exec` | `cfn-exec-role-trust.json`, `cfn-exec-role-policy.json` | Used only by CloudFormation; touches only this stack's function, API, role policy, alarms, dashboard and topic |
-| Inline policy on `wapas-nova-operator` | `operator-deploy-policy.json` | Lets the existing user assume `wapas-deployer`. It replaces `assume-nova-role` in the cleanup |
+| Inline policy `assume-wapas-deployer` on `wapas-nova-operator` | `operator-deploy-policy.json` | Lets the existing user assume `wapas-deployer`. It replaces `assume-nova-role` in the cleanup |
 
 Replace `ACCOUNT_ID` and `SAM_ARTIFACT_BUCKET` in the console only; never commit the real values. To find the bucket, open CloudFormation, stack `wapas`, Template, Original, and read the bucket in `CodeUri`.
 
@@ -68,7 +69,7 @@ aws configure set region ap-south-1 --profile wapas-deploy
 
 ```sh
 aw() { aws "$@" --profile wapas-deploy --region ap-south-1; }
-RC=rc-2026-12-13-final
+RC=rc-2026-12-14
 REL="$HOME/wapas-release-$(date +%H%M)"; mkdir -p "$REL/rollback"; cd ~/Hackathons/AWS-IITB
 aw sts get-caller-identity --query Arn --output text   # must contain assumed-role/wapas-deployer
 aw cloudformation describe-stacks --stack-name wapas --query 'Stacks[0].StackStatus' --output text   # UPDATE_COMPLETE
@@ -89,7 +90,7 @@ Do not continue without `PACKAGE OK`. On 11 December the live hash was `PLPm9V9c
 ## 5. Build and create the change set (changes nothing live)
 
 ```sh
-git fetch submission --tags && git archive "$RC" wapas | tar x -C "$REL" && cd "$REL/wapas"
+git archive "$RC" wapas | tar x -C "$REL" && cd "$REL/wapas"
 npm ci && npm run verify:all     # skip only if this exact tag already passed; the log has the result
 npm run build:engine && npm run stage:public && npm run validate:infra
 ~/Library/Python/3.14/bin/sam build --template infra/template.yaml --build-dir "$REL/build"
@@ -168,7 +169,7 @@ aw cloudformation create-change-set --stack-name wapas --change-set-name rollbac
 
 Review it, execute it, then run **A** as well, because CloudFormation does not notice code changed outside it. Never delete the stack, table or bucket.
 
-## 9. If permission does not arrive
+## 9. If it is not deployed by the freeze
 
 Nothing is deployed. The live Round 1 build already shows the ₹6,000 comparison, case save and the helper view. Demo from it, and describe anything newer as "built and tested, not deployed". The candidate runs on the laptop as a labelled local build (`finals/competition/10-offline-contingency.md`).
 
