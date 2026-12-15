@@ -101,7 +101,8 @@ RULES: list[dict[str, Any]] = [
               r"बिजली[^।\n]{0,40}?(?:काट|कट|बंद)")},
     {"id": "prize", "weight": 50, "theme": True, "re": _r(
         r"\b(?:you have won|you've won|you won(?!['’])|winner of|lottery|kbc|lucky draw|jackpot|prize money|inaam)\b",
-        r"\bcongratulations\b[^.!?\n]{0,40}?\b(?:won|winner|selected|prize|lottery|gift)\b", r"इनाम|लॉटरी")},
+        r"\bcongratulations\b[^.!?\n]{0,40}?\b(?:won|winner|selected|prize|lottery|gift)\b",
+        r"\b(?:free money|free cash|easy money|money for free|free ka paisa|paisa free|free paisa)\b", r"इनाम|लॉटरी|मुफ़्त पैसे|मुफ्त पैसे|मुफ़्त पैसा|मुफ्त पैसा")},
     {"id": "refund_bait", "weight": 30, "re": _r(
         r"\b(?:refund|cashback|reward points?|bonus|income tax refund)\b[^\n]{0,60}?\b(?:click|claim|redeem|link)\b")},
     {"id": "fee_first", "weight": 45, "re": _r(
@@ -160,7 +161,7 @@ LABELS: dict[str, tuple[str, str]] = {
     "recovery_offer": ("Offers to recover lost money", "खोए पैसे वापस दिलाने का दावा"),
     "account_threat": ("Threatens to block your account or KYC", "खाता या KYC बंद करने की धमकी"),
     "bill_threat": ("Threatens to cut electricity or a service", "बिजली या सेवा काटने की धमकी"),
-    "prize": ("Claims you won a prize or lottery", "इनाम या लॉटरी जीतने का दावा"),
+    "prize": ("Claims you won a prize or lottery, or offers free money", "इनाम, लॉटरी या मुफ़्त पैसे का दावा"),
     "refund_bait": ("Refund or cashback bait with a link", "रिफंड या कैशबैक का लालच"),
     "fee_first": ("Asks for a fee before you get money", "पैसे पाने से पहले फीस माँगता है"),
     "instant_loan": ("Instant loan approval", "तुरंत लोन मंज़ूरी"),

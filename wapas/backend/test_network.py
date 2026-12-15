@@ -538,7 +538,7 @@ class ParityTests(unittest.TestCase):
             DEMO["sms"], "Share the OTP you received to complete refund", "AnyDesk install karo, refund milega",
             "CBI officer here. Your parcel had drugs, you are under digital arrest. Stay on the video call.",
             "Your electricity will be disconnected tonight. Call 9876543210 immediately",
-            "Congratulations you have won KBC lottery! Pay registration fee to claim",
+            "Congratulations you have won KBC lottery! Pay registration fee to claim", "GET FREE MONEY",
             "Part time job, earn 5000 daily from home. Join telegram",
             "Hi mom this is my new number, my phone is broken",
             "Your OTP for login is 482913. Do not share it with anyone. -SBI",

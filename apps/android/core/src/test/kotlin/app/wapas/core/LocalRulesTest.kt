@@ -23,6 +23,12 @@ class LocalRulesTest {
         assertTrue(a.disclaimer.startsWith("Rule-based check"))
     }
 
+    @Test fun freeMoneyBaitIsFlagged() {
+        val ids = LocalRules.analyze("GET FREE MONEY").signals.map { it.id }
+        assertTrue(ids.toString(), "prize" in ids)
+        assertTrue(LocalRules.analyze("Are you free tomorrow?").signals.none { it.id == "prize" })
+    }
+
     @Test fun demoSmsIndicatorsAreNormalised() {
         val inds = LocalRules.extractIndicators(sms)
         assertTrue(inds.toString(), Indicator("url", Contract.demo.getValue("phish_url")) in inds)

@@ -39,3 +39,12 @@ test("scam check: empty and oversized input are safe", () => {
   assert.equal(checkMessage("").verdict, "no_signs");
   assert.equal(checkMessage("a".repeat(100000)).verdict, "no_signs");
 });
+
+test("scam check: free-money bait is a prize signal, plain 'free' is not", () => {
+  for (const t of ["GET FREE MONEY", "Free cash for everyone, click now", "मुफ़्त पैसे पाएं"]) {
+    assert.ok(checkMessage(t).rules.includes("prize"), t);
+  }
+  for (const t of ["Are you free tomorrow?", "Money transferred to your account", "Free delivery on your order"]) {
+    assert.ok(!checkMessage(t).rules.includes("prize"), t);
+  }
+});

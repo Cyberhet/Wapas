@@ -36,7 +36,7 @@ const S = {
   "r.recovery_offer": ["Promises to get your lost money back. Only your bank, 1930 and the cybercrime portal can do that, and they never charge a fee.", "आपके गए पैसे वापस दिलाने का वादा करता है। यह सिर्फ़ आपका बैंक, 1930 और साइबर क्राइम पोर्टल कर सकते हैं, और वे कोई फ़ीस नहीं लेते।"],
   "r.account_threat": ["Threatens to block your account, card or SIM.", "आपका खाता, कार्ड या सिम बंद करने की धमकी देता है।"],
   "r.bill_threat": ["Threatens to cut your electricity or gas.", "बिजली या गैस काटने की धमकी देता है।"],
-  "r.prize": ["Says you won a prize or a lottery you never entered.", "कहता है कि आपने ऐसा इनाम या लॉटरी जीती जिसमें आपने हिस्सा ही नहीं लिया।"],
+  "r.prize": ["Says you won a prize or a lottery you never entered, or offers free money.", "कहता है कि आपने ऐसा इनाम या लॉटरी जीती जिसमें आपने हिस्सा ही नहीं लिया, या मुफ़्त पैसे देने का वादा करता है।"],
   "r.refund_bait": ["Offers a refund, cashback or points behind a link.", "लिंक के पीछे रिफ़ंड, कैशबैक या पॉइंट्स का लालच देता है।"],
   "r.fee_first": ["Asks you to pay a fee before you get something.", "कुछ पाने से पहले फ़ीस भरने को कहता है।"],
   "r.instant_loan": ["Offers a loan approved instantly.", "तुरंत मंज़ूर लोन का लालच देता है।"],
