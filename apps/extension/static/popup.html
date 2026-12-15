@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>W.A.P.A.S.</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <header class="brand bar">
+    <img src="icons/icon48.png" alt="" width="20" height="20"><span data-i18n="brand_name"></span>
+    <span id="protection" class="pill" role="status"></span>
+  </header>
+
+  <section id="site" class="card" aria-labelledby="site-h">
+    <h2 id="site-h" data-i18n="popup_this_site"></h2>
+    <p id="site-domain" class="domain"></p>
+    <div class="row tight">
+      <div><span class="label" data-i18n="label_network_status"></span><div id="site-status" data-testid="site-status"></div></div>
+      <div><span class="label" data-i18n="label_rule_check"></span><div id="site-level"></div></div>
+    </div>
+    <p class="small muted" id="site-source"></p>
+    <p class="note" id="site-note"></p>
+    <ul id="site-signals" class="small"></ul>
+    <div id="site-actions">
+      <label class="label" for="category" data-i18n="label_category"></label>
+      <div class="row tight">
+        <select id="category">
+          <option value="phishing" data-i18n="cat_phishing"></option>
+          <option value="fake_kyc" data-i18n="cat_fake_kyc"></option>
+          <option value="payment_fraud" data-i18n="cat_payment_fraud"></option>
+          <option value="impersonation" data-i18n="cat_impersonation"></option>
+          <option value="job_investment" data-i18n="cat_job_investment"></option>
+          <option value="other" data-i18n="cat_other"></option>
+          <option value="not_scam" data-i18n="cat_not_scam"></option>
+        </select>
+        <button id="report" class="secondary" data-i18n="btn_report"></button>
+      </div>
+      <button id="recover" class="secondary danger full" data-i18n="btn_lost_money"></button>
+    </div>
+  </section>
+  <p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+  <section class="card">
+    <p id="sync" class="small"></p>
+    <div class="row tight">
+      <button id="pause" class="secondary"></button>
+      <button id="sync-now" class="secondary" data-i18n="btn_sync"></button>
+    </div>
+  </section>
+
+  <section class="card" id="unpaired" hidden>
+    <h2 data-i18n="popup_connect"></h2>
+    <p class="small muted" data-i18n="popup_connect_help"></p>
+    <form id="pair-form" class="row tight">
+      <input id="pair-code" maxlength="9" autocomplete="off" spellcheck="false" data-i18n-placeholder="pair_placeholder" data-i18n-aria="pair_placeholder">
+      <button type="submit" class="primary" data-i18n="btn_pair"></button>
+    </form>
+    <button id="create" class="link" data-i18n="btn_create_account"></button>
+  </section>
+  <section class="card" id="paired" hidden>
+    <p class="small"><span data-i18n="paired_as"></span> <code id="account-id"></code></p>
+  </section>
+
+  <footer class="row tight small">
+    <a id="dashboard" target="_blank" rel="noopener" data-i18n="link_dashboard"></a>
+    <a id="options" href="options.html" data-i18n="link_privacy"></a>
+  </footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

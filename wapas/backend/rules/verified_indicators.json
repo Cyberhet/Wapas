@@ -1,0 +1,4 @@
+{
+  "$comment": "Operator-curated verified malicious indicators. Ships EMPTY: W.A.P.A.S. has no independent verification source yet, so no indicator is marked verified_malicious in production. User reports can never add entries here. Format: {\"type\": \"domain\", \"value\": \"...\", \"source\": \"...\", \"verified_at\": \"...\"}.",
+  "indicators": []
+}

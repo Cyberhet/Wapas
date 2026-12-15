@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- tokens.json color.light -->
+<resources>
+    <color name="bg">#E6EEEB</color>
+    <color name="primary">#4B33C4</color>
+    <color name="brand">#215F45</color>
+</resources>

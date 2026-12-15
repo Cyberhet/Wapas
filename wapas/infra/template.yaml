@@ -103,6 +103,9 @@ Resources:
         Variables:
           CASES_TABLE: !Ref CasesTable
           EVIDENCE_BUCKET: !Ref EvidenceBucket
+          # W.A.P.A.S. Network API (/v1): one table, evidence files in their own bucket.
+          NETWORK_TABLE: !Ref NetworkTable
+          NETWORK_EVIDENCE_BUCKET: !Ref NetworkEvidenceBucket
           # Application-level usage controls for the $5 Demo Day target.
           # Visibility-only AWS Budget alerts complement, but are not, a hard cap.
           AI_DAILY_CAP: '20'
@@ -124,6 +127,13 @@ Resources:
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref CasesTable }
         - S3CrudPolicy: { BucketName: !Ref EvidenceBucket }
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:DeleteItem, dynamodb:Query]
+              Resource: !GetAtt NetworkTable.Arn
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+              Resource: !Sub '${NetworkEvidenceBucket.Arn}/network/*'
         - Statement:
             - Effect: Allow
               Action: [ses:SendEmail]
@@ -177,6 +187,43 @@ Resources:
       KeySchema: [{ AttributeName: case_id, KeyType: HASH }]
       TimeToLiveSpecification: { AttributeName: expires_at, Enabled: true }
       PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: false }
+
+  NetworkTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      # TTL deletion is asynchronous (typically within days); the API also filters expired items.
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+      SSESpecification: { SSEEnabled: true }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: false }
+
+  NetworkEvidenceBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      LifecycleConfiguration:
+        Rules:
+          # Backstop only: the API deletes evidence on request, on account deletion and when the
+          # user's retention period (30/90/365 days) passes. Nothing is kept longer than this.
+          - Id: network-evidence-backstop
+            Status: Enabled
+            ExpirationInDays: 366
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 1 }
 
   EvidenceBucket:
     Type: AWS::S3::Bucket

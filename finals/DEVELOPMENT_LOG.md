@@ -464,3 +464,7 @@ After the fix, axe reported no violations on the landing, evidence and complaint
 Re-run on a clean `git archive` of `13e9da0`: `verify:all` exit 0 (228 rule tests, 17 bank-reply tests, Python engine and API tests, browser, UI, 2,490 visual assertions, journeys 84/24/68, critical CSS, eval); holdout 27 of 28 with only WH24 failing as documented; `security_redteam.py` 19/19; `signature_contradiction.py` OK. `gitleaks` over the release commits: nothing found.
 
 **Two tabs, corrected.** `workspace.js` `persist()` sends the whole case (`toStored`) on every save, and the server's PATCH merges top-level fields. A local test (one case, two tabs editing different fields) kept only the later tab's edit. The 29 November live result (16 of 16) covered single-field API writes. Claims in `competition/03`, `04`, `05` and `07` now say this. No code change.
+
+## 15 December 2026 · W.A.P.A.S. Network reconstruction (branch `reconstruct/network`)
+
+Requested in the project thread: website + Android app + browser extension on one backend. Backup branch `backup/pre-network-2026-12-15` = main `b760202`. Existing recovery app stays the default home; the command centre is a new page (`/network.html`). New `/v1` API in `backend/network.py` (contract `packages/contracts/NETWORK_API.md`), extension in `apps/extension`, Android in `apps/android`. Status and test counts: `docs/network/STATUS.md`. Not deployed, not merged. Note: this conflicts with the 15 Dec freeze in `HANDOFF.md`; merging needs Kirtan's decision.

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test --experimental-strip-types engine/test/engine.test.ts engine/test/workspace.test.ts engine/test/workspace_holdout_compat.test.ts engine/test/report_log.test.ts engine/test/guidance_matrix.test.ts engine/test/privacy_shield.test.mjs engine/test/guide.test.ts engine/test/scam_check.test.ts && python3 backend/test_engine.py",
+    "test": "node --test --experimental-strip-types engine/test/engine.test.ts engine/test/workspace.test.ts engine/test/workspace_holdout_compat.test.ts engine/test/report_log.test.ts engine/test/guidance_matrix.test.ts engine/test/privacy_shield.test.mjs engine/test/guide.test.ts engine/test/scam_check.test.ts && python3 backend/test_engine.py && python3 backend/test_network.py",
     "test:workspace": "node --test --experimental-strip-types engine/test/workspace.test.ts",
     "test:holdout": "node --test --experimental-strip-types engine/test/workspace_holdout.test.ts engine/test/workspace_holdout_compat.test.ts",
     "test:ts": "node --test --experimental-strip-types engine/test/engine.test.ts",
@@ -26,7 +26,8 @@
     "verify:all": "npm run verify && npm run typecheck && npm run test:browser && npm run test:ui && npm run test:visual && npm run test:workspace-journey && npm run test:path && npm run test:critical-css && npm run test:simplicity && npm run test:guide && npm run test:bank-call && npm run test:eval",
     "snapshots": "node --experimental-strip-types engine/test/dump_snapshots.ts",
     "test:path": "python3 tests/recovery_path.py",
-    "test:critical-css": "python3 tests/critical_css.py"
+    "test:critical-css": "python3 tests/critical_css.py",
+    "test:network": "python3 backend/test_network.py"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
