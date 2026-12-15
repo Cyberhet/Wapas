@@ -249,10 +249,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refreshStatus()
     }
 
+    var serverSaved by mutableStateOf(false)
+        private set
+
     fun saveBaseUrls(api: String, web: String) {
-        Graph.prefs.apiBaseOverride = api.ifBlank { null }
-        Graph.prefs.webBaseOverride = web.ifBlank { null }
+        Graph.prefs.apiBaseOverride = api.trim().trimEnd('/').ifBlank { null }
+        Graph.prefs.webBaseOverride = web.trim().trimEnd('/').ifBlank { null }
+        serverSaved = true
         refreshStatus()
+        syncNow()
+        loadAlerts()
     }
 
     // --- incidents / recovery ---

@@ -4,8 +4,8 @@
     <string name="app_name" translatable="false">W.A.P.A.S.</string>
     <string name="tagline">Collective Protection. Individual Privacy.</string>
     <string name="tab_home">Home</string>
-    <string name="tab_check">Message</string>
-    <string name="tab_lookup">Number/UPI</string>
+    <string name="tab_check">Check</string>
+    <string name="tab_lookup">Look up</string>
     <string name="tab_network">Network</string>
     <string name="tab_help">Help</string>
     <string name="status_unknown">Unknown</string>
@@ -153,4 +153,32 @@
     <string name="web_recovery_title">Recovery on the website</string>
     <string name="web_recovery_intro">The website walks you through your rights under RBI rules and the letters to send. A saved incident opens there directly.</string>
     <string name="no_app_for_action">No app on this phone can open this.</string>
+    <string name="protection_on_title">Call protection is on</string>
+    <string name="protection_off_title">Call protection is off</string>
+    <string name="protection_on_sub">Incoming calls are checked against the network list saved on this phone.</string>
+    <string name="protection_off_sub">Finish the setup below to get warnings about reported callers.</string>
+    <string name="section_setup">Setup</string>
+    <string name="section_quick">Quick actions</string>
+    <string name="section_why">Why</string>
+    <string name="section_found">Found in the message</string>
+    <string name="section_todo">What to do</string>
+    <string name="section_server">Server</string>
+    <string name="row_call_screening">Call screening</string>
+    <string name="row_notifications">Notifications</string>
+    <string name="row_call_warnings">Warn me about reported callers</string>
+    <string name="row_saved_list">Saved network list</string>
+    <string name="row_saved_count">Entries: %1$d (numbers, links and UPI IDs)</string>
+    <string name="row_last_sync">Last synced</string>
+    <string name="state_allowed">Allowed</string>
+    <string name="state_not_allowed">Not allowed yet</string>
+    <string name="allow">Allow</string>
+    <string name="sync">Sync</string>
+    <string name="link">Link</string>
+    <string name="account_row_linked">Linked to your account</string>
+    <string name="account_row_unlinked">Not linked — checks still work</string>
+    <string name="rule_based_caption">Rule-based check · not AI</string>
+    <string name="emergency_row">Money gone? Start here</string>
+    <string name="emulator_address_hint">This phone is set to %1$s, which only works inside the Android emulator. On a real phone, enter your computer\'s address below (for example http://192.168.1.20:8765) and tap Save.</string>
+    <string name="saved_syncing">Saved. Syncing with the new address…</string>
+    <string name="server_api_placeholder">http://192.168.1.20:8765</string>
 </resources>

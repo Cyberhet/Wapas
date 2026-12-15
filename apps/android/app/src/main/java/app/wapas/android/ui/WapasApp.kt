@@ -12,21 +12,25 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.LocalHospital
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Sms
+import androidx.compose.material.icons.outlined.Sos
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,12 +58,15 @@ fun WapasApp(vm: MainViewModel, actions: PlatformActions) {
     Scaffold(
         containerColor = p.bg,
         bottomBar = {
-            NavigationBar(containerColor = p.surface) {
-                NavItem(vm, Tab.Home, Icons.Outlined.Home, R.string.tab_home)
-                NavItem(vm, Tab.Check, Icons.Outlined.Email, R.string.tab_check)
-                NavItem(vm, Tab.Lookup, Icons.Outlined.Search, R.string.tab_lookup)
-                NavItem(vm, Tab.Network, Icons.Outlined.People, R.string.tab_network)
-                NavItem(vm, Tab.Help, Icons.Outlined.LocalHospital, R.string.tab_help)
+            Column {
+                HorizontalDivider(thickness = 0.5.dp, color = p.separator)
+                NavigationBar(containerColor = p.surface.copy(alpha = 0.97f), tonalElevation = 0.dp) {
+                    NavItem(vm, Tab.Home, Icons.Outlined.Shield, R.string.tab_home)
+                    NavItem(vm, Tab.Check, Icons.Outlined.Sms, R.string.tab_check)
+                    NavItem(vm, Tab.Lookup, Icons.Outlined.Search, R.string.tab_lookup)
+                    NavItem(vm, Tab.Network, Icons.Outlined.Hub, R.string.tab_network)
+                    NavItem(vm, Tab.Help, Icons.Outlined.Sos, R.string.tab_help)
+                }
             }
         },
     ) { inner ->
@@ -68,8 +75,8 @@ fun WapasApp(vm: MainViewModel, actions: PlatformActions) {
                 .fillMaxSize()
                 .padding(inner)
                 .verticalScroll(rememberScrollState())
-                .padding(PaddingValues(horizontal = Space.s4, vertical = Space.s4)),
-            verticalArrangement = Arrangement.spacedBy(Space.s4),
+                .padding(PaddingValues(start = Space.s4, end = Space.s4, top = Space.s2, bottom = Space.s6)),
+            verticalArrangement = Arrangement.spacedBy(Space.s5),
         ) {
             when (vm.tab) {
                 Tab.Home -> HomeScreen(vm, actions)
@@ -85,11 +92,16 @@ fun WapasApp(vm: MainViewModel, actions: PlatformActions) {
 
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.NavItem(vm: MainViewModel, tab: Tab, icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int) {
+    val p = LocalPalette.current
     NavigationBarItem(
         selected = vm.tab == tab,
         onClick = { vm.tab = tab },
         icon = { Icon(icon, contentDescription = null) },
-        label = { Text(stringResource(label), maxLines = 1) },
+        label = { Text(stringResource(label), maxLines = 1, style = MaterialTheme.typography.labelSmall) },
+        colors = NavigationBarItemDefaults.colors(
+            selectedIconColor = p.primary, selectedTextColor = p.primary, indicatorColor = Color.Transparent,
+            unselectedIconColor = p.ink3, unselectedTextColor = p.ink3,
+        ),
     )
 }
 
@@ -100,6 +112,8 @@ fun ReportDialog(vm: MainViewModel) {
     var note by remember(draft) { mutableStateOf("") }
     val done = vm.reportResult
     AlertDialog(
+        containerColor = LocalPalette.current.surface,
+        shape = RoundedCornerShape(Radius.lg),
         onDismissRequest = { vm.dismissReport() },
         title = { Text(stringResource(R.string.report_title)) },
         text = {
@@ -119,31 +133,26 @@ fun ReportDialog(vm: MainViewModel) {
                                 .selectable(selected = category == c, onClick = { category = c }, role = Role.RadioButton),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            RadioButton(selected = category == c, onClick = null)
+                            RadioButton(selected = category == c, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = LocalPalette.current.primary))
                             Text(categoryLabel(c), modifier = Modifier.padding(start = Space.s2))
                         }
                     }
-                    OutlinedTextField(
-                        value = note,
-                        onValueChange = { note = it.take(500) },
-                        label = { Text(stringResource(R.string.report_note)) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    WapasField(value = note, onValueChange = { note = it.take(500) }, placeholder = stringResource(R.string.report_note), singleLine = false)
                     Fine(stringResource(R.string.report_note_private))
                 }
             }
         },
         confirmButton = {
             if (!vm.paired) {
-                TextButton(onClick = { vm.dismissReport(); vm.tab = Tab.Network }) { Text(stringResource(R.string.go_to_network)) }
+                PlainButton(stringResource(R.string.go_to_network), { vm.dismissReport(); vm.tab = Tab.Network })
             } else if (done == null) {
-                TextButton(enabled = !vm.reportBusy, onClick = { vm.submitReport(category, note) }) { Text(stringResource(R.string.report_submit)) }
+                PlainButton(stringResource(R.string.report_submit), { vm.submitReport(category, note) }, enabled = !vm.reportBusy)
             } else {
-                TextButton(onClick = { vm.dismissReport() }) { Text(stringResource(R.string.done)) }
+                PlainButton(stringResource(R.string.done), { vm.dismissReport() })
             }
         },
         dismissButton = {
-            if (done == null) TextButton(onClick = { vm.dismissReport() }) { Text(stringResource(R.string.cancel)) }
+            if (done == null) PlainButton(stringResource(R.string.cancel), { vm.dismissReport() }, color = LocalPalette.current.ink2)
         },
     )
 }

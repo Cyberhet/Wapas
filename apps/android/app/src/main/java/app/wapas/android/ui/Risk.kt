@@ -85,3 +85,29 @@ fun StatusBadge(status: String, large: Boolean = false) =
 @Composable
 fun LevelBadge(level: String, large: Boolean = false) =
     RiskBadge(LevelStyles[level] ?: LevelStyles.getValue("low"), large = large)
+
+/** Big result header: tinted icon circle + the state word, with optional caption lines underneath. */
+@Composable
+fun RiskHero(style: RiskStyle, caption: String? = null, detail: String? = null) {
+    val word = stringResource(style.label)
+    Row(
+        modifier = Modifier.semantics { contentDescription = word },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        IconCircle(style.icon, style.fg, style.bg, 52.dp)
+        androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            caption?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            Text(word, style = MaterialTheme.typography.headlineSmall, color = style.fg)
+            detail?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }
+    }
+}
+
+@Composable
+fun LevelHero(level: String, caption: String? = null, detail: String? = null) =
+    RiskHero(LevelStyles[level] ?: LevelStyles.getValue("low"), caption, detail)
+
+@Composable
+fun StatusHero(status: String, caption: String? = null, detail: String? = null) =
+    RiskHero(StatusStyles[status] ?: StatusStyles.getValue("unknown"), caption, detail)
