@@ -47,7 +47,7 @@ These are our own tests, run on 13 December on a clean copy of the new release. 
 | Security checks, including forged links, injected text and edits by a helper | 19 of 19 pass |
 | Full journey in a real browser, English and Hindi, phone and desktop | No issues |
 | Disputed-time example | The ₹6,000 claim appears with one time and not the other; the amount dispute changes nothing |
-| Simultaneous edits on the live service, 29 November | 16 of 16 kept |
+| Simultaneous single-field API writes on the live service, 29 November | 16 of 16 kept. Two tabs of the app: last save wins |
 | First view on a simulated slow phone connection | 2.9 seconds, down from 22.9 |
 
 The saved-case format gained one field after the holdout set was frozen. We left the old answer in place, and a separate test confirms that this field is the only difference.
