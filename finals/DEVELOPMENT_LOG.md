@@ -456,3 +456,11 @@ After the fix, axe reported no violations on the landing, evidence and complaint
 | `sam build` and the packaged Lambda called directly | pass; AI routes return the fallback |
 
 **Deployment policies.** Reviewed line by line and with a policy linter. The execution role lacked permission to expand the SAM template, and the deployer could not read the dashboard, alarm topic, table settings or plan balance needed for verification. Both fixed. Still never used on AWS. Nothing was deployed and no IAM object was created.
+
+## Release selection · 15 December 2026
+
+**Selected: `rc-2026-12-14`.** It is `rc-2026-12-13-final` plus three reproduced fixes. English output is unchanged; nothing else in `wapas/` differs.
+
+Re-run on a clean `git archive` of `13e9da0`: `verify:all` exit 0 (228 rule tests, 17 bank-reply tests, Python engine and API tests, browser, UI, 2,490 visual assertions, journeys 84/24/68, critical CSS, eval); holdout 27 of 28 with only WH24 failing as documented; `security_redteam.py` 19/19; `signature_contradiction.py` OK. `gitleaks` over the release commits: nothing found.
+
+**Two tabs, corrected.** `workspace.js` `persist()` sends the whole case (`toStored`) on every save, and the server's PATCH merges top-level fields. A local test (one case, two tabs editing different fields) kept only the later tab's edit. The 29 November live result (16 of 16) covered single-field API writes. Claims in `competition/03`, `04`, `05` and `07` now say this. No code change.

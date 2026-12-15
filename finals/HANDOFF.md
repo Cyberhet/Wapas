@@ -2,7 +2,7 @@
 
 Short resume file. History is in `DEVELOPMENT_LOG.md`. No secrets, account IDs or sign-in details here; this repository is public.
 
-**Updated:** 14 December 2026
+**Updated:** 15 December 2026, 15:45 IST
 
 ## Decisions in force (Kirtan, 13 and 14 Dec)
 - Wapas competes **without Nova or Polly**. Both flags stay 0, CloudFront stays off.
@@ -11,16 +11,16 @@ Short resume file. History is in `DEVELOPMENT_LOG.md`. No secrets, account IDs o
 - No major features. Freeze 15 Dec, finale 17 Dec.
 
 ## State
-- **Release candidate:** tag `rc-2026-12-14`, application commit `6212bb3`, fully verified, **not deployed**. It is `rc-2026-12-13-final` (`261228d`) with three small fixes found in the 14 December audit. See the end of `DEVELOPMENT_LOG.md`.
-- **Deployment:** package builds and answers locally. No AWS role exists yet, no change set exists, and the live package is not saved yet.
-- **Presentation:** `wapas-presentation-v2.pdf` on the GitHub release. The first `wapas-presentation.pdf` is superseded.
+- **Selected release:** tag `rc-2026-12-14` (`13e9da0`), app tree identical to `6212bb3`. Re-verified on 15 Dec on a clean `git archive`: `verify:all` exit 0, 228+17 JS, Python and API tests pass, journeys 84/24/68 with 0 issues, 2,490 visual assertions, holdout 27/28 (only WH24), security 19/19, signature contradiction OK. Not deployed.
+- **Git:** branch `release/2026-12-14` holds the tag plus documentation fixes, including the corrected two-tab claim (`4120674`). Publishing the branch, PR, merge and tag is authorized by Kirtan (15 Dec brief).
+- **Two tabs:** the app sends the whole case on each save. With one case open in two tabs, the last save wins even for different fields (reproduced locally on 15 Dec). The server never drops a save in a race. No code change before the finale.
+- **Deployment:** no AWS role exists yet, no change set, live package not saved. The CLI login for `wapas-op` had expired on 15 Dec.
 - **Production:** Round 1 build, untouched.
-- **All earlier tags** are unchanged.
-- **Human study:** 0 participants. Use `study-v2` unchanged.
-- **Temporary Nova test access:** removal is approved and not yet done. Do it in the same administrator console sign-in as the deployment roles. Nothing in the app, the stack or the deploy plan uses it.
+- **Human study:** 0 participants (results CSV has only its header on 15 Dec).
+- **Temporary Nova test access:** removal approved, not done. Bundled into the IAM approval request of 15 Dec.
 
 ## Waiting on people
-1. Kirtan: approve and sign in for the IAM changes in `AWS_DEPLOY_PLAN.md` section 2. **Next step after that:** sections 4 and 5, save the live package and create the change set.
+1. Kirtan: approve the IAM changes (request sent 15 Dec, scope in `AWS_DEPLOY_PLAN.md` section 2 and the private approval file), create them in the console, then run `aws login --profile wapas-op`. **Next step after that:** sections 4 and 5, save the live package and create the change set.
 2. Organizers: are slides, a second laptop and a recording allowed? Redeployment permission does not cover these.
 3. Team: confirm roles (`competition/11-team.md`, briefs in `competition/13-team-briefs.md`), five timed rehearsals, 8 to 12 study sessions. Dates are in `competition/12-day-checklist.md`.
 
