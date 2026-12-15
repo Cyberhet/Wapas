@@ -1,6 +1,18 @@
 package app.wapas.android.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -91,32 +103,33 @@ fun HomeScreen(vm: MainViewModel, actions: PlatformActions) {
         ListRow(
             stringResource(R.string.row_notifications),
             stringResource(if (s.notificationsAllowed) R.string.state_allowed else R.string.notif_missing),
-            Icons.Outlined.Notifications,
+            Icons.Outlined.Notifications, Amber500,
         ) { if (s.notificationsAllowed) DoneMark() else PillButton(stringResource(R.string.allow), actions::requestNotifications) }
         if (!s.notificationsAllowed) {
             RowDivider()
             ListRow(stringResource(R.string.open_settings), icon = Icons.Outlined.Storage, tint = p.ink2, iconBg = p.fill, onClick = actions::openAppSettings)
         }
         RowDivider()
-        ListRow(stringResource(R.string.row_call_warnings), icon = Icons.Outlined.NotificationsActive) {
+        ListRow(stringResource(R.string.row_call_warnings), icon = Icons.Outlined.NotificationsActive, tint = Accents.Check.main) {
             WapasSwitch(s.callWarningsEnabled, vm::setCallWarnings)
         }
         RowDivider()
         ListRow(
             stringResource(R.string.row_saved_list),
             stringResource(R.string.row_saved_count, s.feedEntries) + if (s.callProtectionNeedsFeed) "\n" + stringResource(R.string.feed_empty_note) else "",
-            Icons.Outlined.Storage,
+            Icons.Outlined.Storage, Accents.Lookup.main,
         )
     }
 
     NetworkSection(vm, Modifier.appear(3))
 
-    Section(header = stringResource(R.string.section_quick), modifier = Modifier.appear(4)) {
-        ListRow(stringResource(R.string.action_check_message), icon = Icons.Outlined.Sms, onClick = { vm.tab = Tab.Check })
-        RowDivider()
-        ListRow(stringResource(R.string.action_lookup), icon = Icons.Outlined.Search, onClick = { vm.tab = Tab.Lookup })
-        RowDivider()
-        ListRow(stringResource(R.string.emergency_row), icon = Icons.Outlined.Sos, tint = p.danger, iconBg = p.dangerSoft, onClick = { vm.tab = Tab.Help })
+    Column(Modifier.appear(4), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionLabel(stringResource(R.string.section_quick))
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ActionTile(Icons.Outlined.Sms, stringResource(R.string.action_check_message), Accents.Check, { vm.tab = Tab.Check }, Modifier.weight(1f).fillMaxHeight())
+            ActionTile(Icons.Outlined.Search, stringResource(R.string.action_lookup), Accents.Lookup, { vm.tab = Tab.Lookup }, Modifier.weight(1f).fillMaxHeight())
+            ActionTile(Icons.Outlined.Sos, stringResource(R.string.emergency_row), Accents.Help, { vm.tab = Tab.Help }, Modifier.weight(1f).fillMaxHeight())
+        }
     }
 }
 
@@ -129,7 +142,7 @@ private fun WapasSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     Switch(
         checked = checked, onCheckedChange = onChange,
         colors = SwitchDefaults.colors(
-            checkedTrackColor = p.primary, checkedThumbColor = Color.White, checkedBorderColor = Color.Transparent,
+            checkedTrackColor = LocalAccent.current.main, checkedThumbColor = Color.White, checkedBorderColor = Color.Transparent,
             uncheckedTrackColor = p.separator, uncheckedThumbColor = Color.White, uncheckedBorderColor = Color.Transparent,
         ),
     )
@@ -173,7 +186,9 @@ fun NetworkSection(vm: MainViewModel, modifier: Modifier = Modifier) {
 @Composable
 fun CheckScreen(vm: MainViewModel, actions: PlatformActions) {
     val p = LocalPalette.current
-    ScreenHeader(stringResource(R.string.check_title), stringResource(R.string.check_intro))
+    Box(Modifier.appear(0)) {
+        TabHero(stringResource(R.string.tab_check), stringResource(R.string.check_title), stringResource(R.string.check_intro)) { ScanArt(it) }
+    }
 
     SectionCard(footer = stringResource(R.string.check_privacy), modifier = Modifier.appear(1)) {
         WapasField(
@@ -188,7 +203,7 @@ fun CheckScreen(vm: MainViewModel, actions: PlatformActions) {
             SecondaryButton(stringResource(R.string.clear), vm::clearMessage, modifier = Modifier.weight(1f))
         }
         if (vm.checking) {
-            ScanningBar(p.primary)
+            ScanningBar(LocalAccent.current.main)
             Fine(stringResource(R.string.scanning))
         }
     }
@@ -205,8 +220,8 @@ private fun CheckResults(vm: MainViewModel, actions: PlatformActions, out: Check
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(Unit) { if (a.risk.level == "high") haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
 
-    SectionCard(modifier = Modifier.appear(2)) {
-        val style = LevelStyles[a.risk.level] ?: LevelStyles.getValue("low")
+    val style = LevelStyles[a.risk.level] ?: LevelStyles.getValue("low")
+    SectionCard(modifier = Modifier.appear(2), glow = style.fg) {
         RiskGauge(a.risk.score, style.fg, p.fill, stringResource(style.label), stringResource(R.string.rule_based_caption))
         Text(stringResource(R.string.score_line, a.risk.score), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         if (out.offline) {
@@ -252,9 +267,9 @@ private fun CheckResults(vm: MainViewModel, actions: PlatformActions, out: Check
     val advice = if (hi && a.adviceHi.isNotEmpty()) a.adviceHi else a.advice
     if (advice.isNotEmpty()) {
         SectionCard(header = stringResource(R.string.section_todo), footer = a.disclaimer, modifier = Modifier.appear(5)) {
-            advice.forEach { line ->
+            advice.forEachIndexed { i, line ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.s3)) {
-                    Box(Modifier.padding(top = 8.dp).size(6.dp).clip(CircleShape).background(p.primary))
+                    NumberBadge(i + 1, LocalAccent.current)
                     Text(line, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 }
             }
@@ -291,7 +306,9 @@ fun typeLabel(type: String): String = stringResource(
 
 @Composable
 fun LookupScreen(vm: MainViewModel) {
-    ScreenHeader(stringResource(R.string.lookup_title), stringResource(R.string.lookup_intro))
+    Box(Modifier.appear(0)) {
+        TabHero(stringResource(R.string.tab_lookup), stringResource(R.string.lookup_title), stringResource(R.string.lookup_intro)) { RadarArt(it) }
+    }
 
     SectionCard(footer = stringResource(R.string.payment_hint), modifier = Modifier.appear(1)) {
         Segmented(
@@ -319,7 +336,7 @@ fun LookupScreen(vm: MainViewModel) {
 
     val out = vm.lookupOutcome ?: return
     val st = out.status
-    SectionCard(modifier = Modifier.appear(3)) {
+    SectionCard(modifier = Modifier.appear(3), glow = (StatusStyles[st.status] ?: StatusStyles.getValue("unknown")).fg) {
         Text(typeLabel(st.indicator.type), style = MaterialTheme.typography.bodySmall)
         Text(st.indicator.value, style = MaterialTheme.typography.titleMedium)
         StatusHero(st.status)
@@ -343,7 +360,9 @@ fun NetworkScreen(vm: MainViewModel) {
     val p = LocalPalette.current
     LaunchedEffect(vm.paired) { vm.loadAlerts() }
     LaunchedEffect(Unit) { vm.testConnection() }
-    ScreenHeader(stringResource(R.string.tab_network))
+    Box(Modifier.appear(0)) {
+        TabHero(stringResource(R.string.tab_network), stringResource(R.string.network_title), stringResource(R.string.network_intro)) { ConstellationArt(it) }
+    }
 
     // Live answer to "is this phone talking to the server?"
     Section(header = stringResource(R.string.conn_title), modifier = Modifier.appear(1)) {
@@ -413,7 +432,7 @@ fun NetworkScreen(vm: MainViewModel) {
     var api by remember { mutableStateOf(Graph.prefs.apiBaseOverride ?: "") }
     var web by remember { mutableStateOf(Graph.prefs.webBaseOverride ?: "") }
     Section(header = stringResource(R.string.settings_title), modifier = Modifier.appear(5)) {
-        ListRow(stringResource(R.string.row_call_warnings), icon = Icons.Outlined.NotificationsActive) {
+        ListRow(stringResource(R.string.row_call_warnings), icon = Icons.Outlined.NotificationsActive, tint = Accents.Check.main) {
             WapasSwitch(vm.protection.callWarningsEnabled, vm::setCallWarnings)
         }
     }
@@ -444,38 +463,54 @@ fun NetworkScreen(vm: MainViewModel) {
 @Composable
 fun HelpScreen(vm: MainViewModel, actions: PlatformActions) {
     val p = LocalPalette.current
-    ScreenHeader(stringResource(R.string.recovery_title), stringResource(R.string.emergency_intro))
+    Box(Modifier.appear(0)) {
+        TabHero(stringResource(R.string.tab_help), stringResource(R.string.recovery_title), stringResource(R.string.emergency_intro)) { PulseLineArt(it) }
+    }
 
-    SectionCard(modifier = Modifier.appear(1)) {
-        val breath = rememberBreath()
-        Box(contentAlignment = Alignment.Center) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .graphicsLayer { scaleX = breath; scaleY = 1f + (breath - 1f) * 3f }
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(p.danger.copy(alpha = 0.18f)),
-            )
-            PrimaryButton(stringResource(R.string.call_1930), actions::dial1930, color = p.danger)
+    val callLabel = stringResource(R.string.call_1930)
+    SectionCard(modifier = Modifier.appear(1), glow = Accents.Help.main) {
+        val src = remember { MutableInteractionSource() }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            PulseRings(color = Accents.Help.main, size = 230.dp, rings = 3, periodMs = 2200) {
+                Column(
+                    Modifier
+                        .size(144.dp)
+                        .pressScale(src, 0.9f)
+                        .floatShadow(Accents.Help.main, 72.dp, 26.dp)
+                        .clip(CircleShape)
+                        .background(Brush.linearGradient(listOf(Accents.Help.glow, Accents.Help.main, Accents.Help.deep)))
+                        .glint()
+                        .clickable(src, LocalIndication.current, role = Role.Button, onClick = actions::dial1930)
+                        .semantics { contentDescription = callLabel },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(Icons.Outlined.Call, null, tint = Color.White, modifier = Modifier.size(30.dp))
+                    Text("1930", color = Color.White, style = TextStyle(fontSize = 38.sp, fontWeight = FontWeight.Black, letterSpacing = (-1).sp))
+                }
+            }
         }
-        SecondaryButton(stringResource(R.string.open_portal), { actions.openUrl("https://cybercrime.gov.in/") }, color = p.danger, bg = p.dangerSoft)
+        Text(callLabel, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        SecondaryButton(stringResource(R.string.open_portal), { actions.openUrl("https://cybercrime.gov.in/") })
     }
 
     Section(header = stringResource(R.string.checklist_title), footer = stringResource(R.string.checklist_note), modifier = Modifier.appear(2)) {
-        listOf(
+        val steps = listOf(
             R.string.checklist_1, R.string.checklist_2, R.string.checklist_3, R.string.checklist_4,
             R.string.checklist_5, R.string.checklist_6, R.string.checklist_7,
-        ).forEachIndexed { i, id ->
-            if (i > 0) RowDivider()
+        )
+        val line = Accents.Help.main.copy(alpha = 0.22f)
+        steps.forEachIndexed { i, id ->
             Row(
-                Modifier.padding(horizontal = Space.s4, vertical = Space.s3),
-                horizontalArrangement = Arrangement.spacedBy(Space.s3),
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = 16.dp).appear(3 + i),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Box(
-                    Modifier.size(32.dp).clip(CircleShape).background(p.dangerSoft),
-                    contentAlignment = Alignment.Center,
-                ) { Text("${i + 1}", color = p.danger, style = MaterialTheme.typography.labelMedium) }
-                Text(stringResource(id), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Column(Modifier.fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.width(2.dp).height(10.dp).background(if (i == 0) Color.Transparent else line))
+                    NumberBadge(i + 1, Accents.Help, 34.dp)
+                    Box(Modifier.width(2.dp).weight(1f).background(if (i == steps.lastIndex) Color.Transparent else line))
+                }
+                Text(stringResource(id), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(top = 16.dp, bottom = 14.dp))
             }
         }
     }
@@ -486,3 +521,14 @@ fun HelpScreen(vm: MainViewModel, actions: PlatformActions) {
         SecondaryButton(stringResource(R.string.open_recovery), { actions.openUrl(vm.recoveryUrl()) })
     }
 }
+
+/** Numbered gradient circle for ordered steps. */
+@Composable
+fun NumberBadge(n: Int, accent: Accent, size: androidx.compose.ui.unit.Dp = 26.dp) {
+    Box(
+        Modifier.size(size).clip(CircleShape).background(Brush.linearGradient(listOf(accent.glow, accent.main, accent.deep))),
+        contentAlignment = Alignment.Center,
+    ) { Text("$n", color = Color.White, style = TextStyle(fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Black)) }
+}
+
+private val Amber500 = Color(0xFFF59E0B)

@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -178,4 +179,34 @@ fun rememberBreath(): Float {
     val t = rememberInfiniteTransition(label = "breath")
     val s by t.animateFloat(1f, 1.06f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "s")
     return s
+}
+
+/** A diagonal glint that sweeps across the element every few seconds. Read in the draw phase only. */
+fun Modifier.glint(active: Boolean = true): Modifier = composed {
+    if (!active || LocalReduceMotion.current) return@composed this
+    val t = rememberInfiniteTransition(label = "glint")
+    val x = t.animateFloat(-0.6f, 1.8f, infiniteRepeatable(tween(2800, delayMillis = 900, easing = FastOutSlowInEasing)), label = "gx")
+    drawWithContent {
+        drawContent()
+        val w = size.width * 0.35f
+        val start = size.width * x.value
+        drawRect(
+            Brush.linearGradient(
+                listOf(Color.Transparent, Color.White.copy(alpha = 0.38f), Color.Transparent),
+                start = Offset(start, 0f), end = Offset(start + w, size.height),
+            ),
+        )
+    }
+}
+
+/** A 0→1 loop as a State, so Canvas code can read it while drawing without recomposing. */
+@Composable
+fun rememberLoop(periodMs: Int, reverse: Boolean = false, label: String = "loop"): androidx.compose.runtime.State<Float> {
+    if (LocalReduceMotion.current) return remember { androidx.compose.runtime.mutableFloatStateOf(0.35f) }
+    val t = rememberInfiniteTransition(label = label)
+    return t.animateFloat(
+        0f, 1f,
+        infiniteRepeatable(tween(periodMs, easing = if (reverse) FastOutSlowInEasing else LinearEasing), if (reverse) RepeatMode.Reverse else RepeatMode.Restart),
+        label = label,
+    )
 }

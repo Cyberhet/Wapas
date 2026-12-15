@@ -42,6 +42,7 @@
     <string name="call_warning_body_verified">%1$s is on the operator-verified fraud list of the W.A.P.A.S. Network.</string>
     <string name="call_warning_advice">The call was not blocked. Never share an OTP, PIN or password on a call. If money was taken, call 1930.</string>
     <string name="network_title">W.A.P.A.S. Network</string>
+    <string name="network_intro">Your account, live alerts and the shared scam list, in one place.</string>
     <string name="paired_yes">This phone is linked to your account</string>
     <string name="paired_no">Not linked to an account (checks still work)</string>
     <string name="last_sync">Last synced: %1$s</string>
@@ -95,7 +96,7 @@
     <string name="payment_note">Note: %1$s</string>
     <string name="payment_name_warning">The name inside a payment link is typed by whoever made it. Check the UPI ID, not the name. You never need a PIN to receive money.</string>
     <string name="not_valid_indicator">Not a valid value of this type.</string>
-    <string name="reports_line">%1$d reports from %2$d separate accounts</string>
+    <string name="reports_line">Reports: %1$d · from separate accounts: %2$d</string>
     <string name="categories_line">Reported as: %1$s</string>
     <string name="report_title">Report to the network</string>
     <string name="report_explainer">Your report helps warn others once separate accounts report the same thing. Choose what happened:</string>

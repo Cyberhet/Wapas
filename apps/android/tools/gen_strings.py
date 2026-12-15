@@ -48,6 +48,7 @@ S = {
  "call_warning_advice": ("The call was not blocked. Never share an OTP, PIN or password on a call. If money was taken, call 1930.", "कॉल ब्लॉक नहीं की गई। कॉल पर कभी OTP, PIN या पासवर्ड न बताएँ। पैसे गए हों तो 1930 पर कॉल करें।"),
  # network status
  "network_title": ("W.A.P.A.S. Network", "W.A.P.A.S. नेटवर्क"),
+ "network_intro": ("Your account, live alerts and the shared scam list, in one place.", "आपका खाता, लाइव अलर्ट और साझा स्कैम सूची, एक ही जगह।"),
  "paired_yes": ("This phone is linked to your account", "यह फ़ोन आपके खाते से जुड़ा है"),
  "paired_no": ("Not linked to an account (checks still work)", "किसी खाते से नहीं जुड़ा (जाँच फिर भी काम करती है)"),
  "last_sync": ("Last synced: %1$s", "पिछला सिंक: %1$s"),
@@ -103,7 +104,7 @@ S = {
  "payment_note": ("Note: %1$s", "नोट: %1$s"),
  "payment_name_warning": ("The name inside a payment link is typed by whoever made it. Check the UPI ID, not the name. You never need a PIN to receive money.", "पेमेंट लिंक का नाम बनाने वाला खुद लिखता है। नाम नहीं, UPI ID जाँचें। पैसे पाने के लिए कभी PIN नहीं चाहिए।"),
  "not_valid_indicator": ("Not a valid value of this type.", "इस प्रकार का सही मान नहीं है।"),
- "reports_line": ("%1$d reports from %2$d separate accounts", "%2$d अलग खातों से %1$d रिपोर्ट"),
+ "reports_line": ("Reports: %1$d · from separate accounts: %2$d", "रिपोर्ट: %1$d · अलग खातों से: %2$d"),
  "categories_line": ("Reported as: %1$s", "इस रूप में रिपोर्ट: %1$s"),
  # report
  "report_title": ("Report to the network", "नेटवर्क को रिपोर्ट करें"),
