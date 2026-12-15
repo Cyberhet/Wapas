@@ -137,6 +137,7 @@
     <string name="api_base">Network API address (blank = default)</string>
     <string name="web_base">Website address (blank = default)</string>
     <string name="save">Save</string>
+    <string name="app_version">W.A.P.A.S. for Android · version %1$s</string>
     <string name="not_supported_note">W.A.P.A.S. does not read your SMS, record calls or analyse voices.</string>
     <string name="emergency_intro">If money left your account, act now — the first hours matter. This page works without internet or an account.</string>
     <string name="call_1930">Call 1930 (National Cyber Crime Helpline)</string>

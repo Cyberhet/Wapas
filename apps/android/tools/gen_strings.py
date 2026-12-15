@@ -147,6 +147,7 @@ S = {
  "api_base": ("Network API address (blank = default)", "नेटवर्क API पता (खाली = डिफ़ॉल्ट)"),
  "web_base": ("Website address (blank = default)", "वेबसाइट पता (खाली = डिफ़ॉल्ट)"),
  "save": ("Save", "सहेजें"),
+ "app_version": ("W.A.P.A.S. for Android · version %1$s", "W.A.P.A.S. Android · संस्करण %1$s"),
  "not_supported_note": ("W.A.P.A.S. does not read your SMS, record calls or analyse voices.", "W.A.P.A.S. आपके SMS नहीं पढ़ता, कॉल रिकॉर्ड नहीं करता और आवाज़ का विश्लेषण नहीं करता।"),
  # help
  "emergency_intro": ("If money left your account, act now — the first hours matter. This page works without internet or an account.", "अगर पैसे खाते से निकल गए हैं, तो अभी कदम उठाएँ — शुरुआती घंटे सबसे अहम हैं। यह पेज बिना इंटरनेट या खाते के काम करता है।"),

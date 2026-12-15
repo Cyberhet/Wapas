@@ -410,6 +410,11 @@ fun NetworkScreen(vm: MainViewModel) {
         PrimaryButton(stringResource(R.string.save), { vm.saveBaseUrls(api, web) })
         if (vm.serverSaved) CheckLine(true, stringResource(R.string.saved_syncing))
     }
+    Text(
+        stringResource(R.string.app_version, app.wapas.android.BuildConfig.VERSION_NAME),
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.padding(horizontal = Space.s4),
+    )
 }
 
 // ---------------------------------------------------------------- Help / recovery (works offline)

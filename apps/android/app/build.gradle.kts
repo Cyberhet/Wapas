@@ -13,8 +13,8 @@ android {
         applicationId = "app.wapas.android"
         minSdk = 29 // RoleManager.ROLE_CALL_SCREENING
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         // Configurable at build time: -Pwapas.apiBaseUrl=… -Pwapas.webBaseUrl=…; also overridable in-app (Settings).
         val api = (project.findProperty("wapas.apiBaseUrl") as String?) ?: "https://wapas.example"
         val web = (project.findProperty("wapas.webBaseUrl") as String?) ?: api

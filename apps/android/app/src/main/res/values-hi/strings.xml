@@ -137,6 +137,7 @@
     <string name="api_base">नेटवर्क API पता (खाली = डिफ़ॉल्ट)</string>
     <string name="web_base">वेबसाइट पता (खाली = डिफ़ॉल्ट)</string>
     <string name="save">सहेजें</string>
+    <string name="app_version">W.A.P.A.S. Android · संस्करण %1$s</string>
     <string name="not_supported_note">W.A.P.A.S. आपके SMS नहीं पढ़ता, कॉल रिकॉर्ड नहीं करता और आवाज़ का विश्लेषण नहीं करता।</string>
     <string name="emergency_intro">अगर पैसे खाते से निकल गए हैं, तो अभी कदम उठाएँ — शुरुआती घंटे सबसे अहम हैं। यह पेज बिना इंटरनेट या खाते के काम करता है।</string>
     <string name="call_1930">1930 पर कॉल करें (राष्ट्रीय साइबर अपराध हेल्पलाइन)</string>
