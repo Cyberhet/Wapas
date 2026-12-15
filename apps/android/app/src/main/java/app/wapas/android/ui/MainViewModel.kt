@@ -181,6 +181,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 is ApiResult.Offline -> str(R.string.err_offline)
             }
             reportBusy = false
+            refreshStatus()
         }
     }
 
@@ -236,9 +237,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             when (val r = repo.alerts()) {
                 is ApiResult.Ok -> { alerts = r.value.alerts; alertsError = null }
-                is ApiResult.Err -> alertsError = r.message
+                is ApiResult.Err -> alertsError = if (r.httpStatus == 401) str(R.string.err_unauthorized) else r.message
                 is ApiResult.Offline -> alertsError = str(R.string.err_offline)
             }
+            refreshStatus()
         }
     }
 
@@ -271,10 +273,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             when (val r = repo.createIncidentFromMessage(str(R.string.incident_default_title), text, checkOutcome?.assessment)) {
                 is ApiResult.Ok -> incidentInfo = r.value.incidentId to WapasRepository.recoveryUrl(Graph.prefs.webBase, r.value.incidentId)
-                is ApiResult.Err -> incidentError = r.message
+                is ApiResult.Err -> incidentError = if (r.httpStatus == 401) str(R.string.err_unauthorized) else r.message
                 is ApiResult.Offline -> incidentError = str(R.string.err_offline)
             }
             incidentBusy = false
+            refreshStatus()
         }
     }
 

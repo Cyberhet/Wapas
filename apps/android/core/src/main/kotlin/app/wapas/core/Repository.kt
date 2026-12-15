@@ -38,6 +38,19 @@ class WapasRepository(
 
     private fun stamp() = now().truncatedTo(ChronoUnit.SECONDS).toString()
 
+    /**
+     * A 401 on an authenticated call means the server no longer accepts this device's token
+     * (revoked from another device, account deleted, or server data reset). Forget it locally so
+     * the app shows "not linked" instead of claiming a link that no longer works.
+     */
+    private fun <T> ApiResult<T>.forgetTokenOn401(): ApiResult<T> {
+        if (this is ApiResult.Err && httpStatus == 401 && credentials.load() != null) {
+            credentials.clear()
+            privacyCache = null
+        }
+        return this
+    }
+
     // --- identity ---
     suspend fun createAccount(label: String): ApiResult<DeviceCredentials> =
         api.createAccount(label).also { if (it is ApiResult.Ok) credentials.save(it.value) }
@@ -56,7 +69,7 @@ class WapasRepository(
     /** Incremental sync using the stored cursor. Keeps the old cache on failure. */
     suspend fun syncFeed(): ApiResult<FeedSnapshot> {
         val old = feedStore.load()
-        return when (val r = api.feed(old.cursor)) {
+        return when (val r = api.feed(old.cursor).forgetTokenOn401()) {
             is ApiResult.Ok -> {
                 val merged = FeedIndex.merge(old, r.value, stamp())
                 feedStore.save(merged)
@@ -101,13 +114,13 @@ class WapasRepository(
                        related: List<Indicator>? = null, idempotencyKey: String = java.util.UUID.randomUUID().toString()): ApiResult<ReportResponse> {
         val v = Normalize.indicator(indicator.type, indicator.value) ?: indicator.value
         val req = ReportRequest(Indicator(indicator.type, v), category, Platform.ANDROID, note?.take(500)?.ifBlank { null }, incidentId, related)
-        return api.report(req, idempotencyKey)
+        return api.report(req, idempotencyKey).forgetTokenOn401()
     }
 
     suspend fun privacy(): Privacy? {
         privacyCache?.let { return it }
         if (!isPaired) return null
-        val p = api.privacy().getOrNull() ?: api.me().getOrNull()?.privacy
+        val p = api.privacy().forgetTokenOn401().getOrNull() ?: if (isPaired) api.me().forgetTokenOn401().getOrNull()?.privacy else null
         privacyCache = p
         return p
     }
@@ -116,10 +129,10 @@ class WapasRepository(
     suspend fun recordWarningShown(title: String, indicator: Indicator?, riskLevel: String?): Boolean {
         val p = privacy() ?: return false
         if (!p.logEncounters) return false
-        return api.postAlert(AlertRequest("warning_shown", Platform.ANDROID, indicator, riskLevel, title.take(200))) is ApiResult.Ok
+        return api.postAlert(AlertRequest("warning_shown", Platform.ANDROID, indicator, riskLevel, title.take(200))).forgetTokenOn401() is ApiResult.Ok
     }
 
-    suspend fun alerts(): ApiResult<AlertList> = api.alerts()
+    suspend fun alerts(): ApiResult<AlertList> = api.alerts().forgetTokenOn401()
 
     /**
      * Create an incident from a checked message and attach the message (OTP-like digits redacted)
@@ -127,7 +140,7 @@ class WapasRepository(
      */
     suspend fun createIncidentFromMessage(title: String, text: String, assessment: Assessment?): ApiResult<Incident> {
         val indicators = LocalRules.extractIndicators(text).take(20)
-        val inc = api.createIncident(IncidentRequest(title.take(200), null, Platform.ANDROID, indicators.ifEmpty { null }, stamp()))
+        val inc = api.createIncident(IncidentRequest(title.take(200), null, Platform.ANDROID, indicators.ifEmpty { null }, stamp())).forgetTokenOn401()
         if (inc !is ApiResult.Ok) return inc
         val id = inc.value.incidentId
         api.addEvidence(id, EvidenceRequest("message_text", "original", LocalRules.redactOtp(text).take(20_000), stamp()))

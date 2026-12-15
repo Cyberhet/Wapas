@@ -93,6 +93,24 @@ class RepositoryTest {
         assertEquals("c9", repo.feed().cursor)
     }
 
+    @Test fun revokedTokenIsForgottenButCacheKept() = runBlocking {
+        creds.save(DeviceCredentials("acc_1", "dev_1", "tok"))
+        feed.save(FeedSnapshot("g", "c9", "t", listOf(FeedIndicator("upi", "ab@okdemo", "suspicious", 2))))
+        server.enqueue(json(401, """{"error":{"code":"unauthorized","message":"invalid or revoked token"}}"""))
+        assertTrue(repo.syncFeed() is ApiResult.Err)
+        assertFalse(repo.isPaired)
+        assertEquals(1, repo.feed().indicators.size)
+    }
+
+    @Test fun serverErrorKeepsToken() = runBlocking {
+        creds.save(DeviceCredentials("acc_1", "dev_1", "tok"))
+        server.enqueue(json(500, """{"error":{"code":"internal","message":"boom"}}"""))
+        server.enqueue(json(429, """{"error":{"code":"rate_limited","message":"slow down"}}"""))
+        assertTrue(repo.alerts() is ApiResult.Err)
+        assertTrue(repo.report(Indicator("url", "https://a.example/x"), "phishing") is ApiResult.Err)
+        assertTrue(repo.isPaired)
+    }
+
     @Test fun onlineAnalysisIsUsedWhenAvailable() = runBlocking {
         server.enqueue(json(200, """{"engine":"deterministic-rules","engine_version":"net-1","risk":{"level":"high","score":78},"signals":[{"id":"otp_request","label":"Asks for an OTP","weight":30}],"indicators":[],"advice":[],"advice_hi":[],"disclaimer":"Rule-based check."}"""))
         val out = repo.checkMessage("share the otp")
