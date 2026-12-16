@@ -98,6 +98,8 @@
     <string name="not_valid_indicator">Not a valid value of this type.</string>
     <string name="reports_line">Reports: %1$d · from separate accounts: %2$d</string>
     <string name="categories_line">Reported as: %1$s</string>
+    <string name="why_verified">On the operator-verified list of fraud indicators.</string>
+    <string name="why_reports_claims">Reports are claims, not proof.</string>
     <string name="report_title">Report to the network</string>
     <string name="report_explainer">Your report helps warn others once separate accounts report the same thing. Choose what happened:</string>
     <string name="report_note">Note (optional)</string>

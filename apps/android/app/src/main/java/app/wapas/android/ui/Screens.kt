@@ -1,6 +1,7 @@
 package app.wapas.android.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -345,8 +346,16 @@ fun LookupScreen(vm: MainViewModel) {
         if (!st.valid) Fine(stringResource(R.string.not_valid_indicator))
         if (st.status == Status.NO_KNOWN_REPORTS || st.status == Status.UNKNOWN) Body(stringResource(R.string.no_reports_not_safe))
         if (st.reportCount > 0) Body(stringResource(R.string.reports_line, st.reportCount, st.independentReporters))
-        if (st.categories.isNotEmpty()) Fine(stringResource(R.string.categories_line, st.categories.joinToString { it.replace('_', ' ') }))
-        st.explanation?.let { Fine(it) }
+        if (st.categories.isNotEmpty()) Fine(stringResource(R.string.categories_line, st.categories.map { categoryLabel(it) }.joinToString()))
+        // The server's explanation is English only; in Hindi show the same fact from local strings.
+        if (LocalConfiguration.current.locales[0].language == "hi") {
+            when {
+                st.status == Status.VERIFIED_MALICIOUS -> Fine(stringResource(R.string.why_verified))
+                st.reportCount > 0 -> Fine(stringResource(R.string.why_reports_claims))
+            }
+        } else {
+            st.explanation?.let { Fine(it) }
+        }
         if (out.offline) {
             CheckLine(false, stringResource(R.string.lookup_offline) +
                 (formatTime(out.cacheGeneratedAt)?.let { "\n" + stringResource(R.string.offline_feed_age, it) } ?: ""))
