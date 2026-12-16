@@ -592,7 +592,10 @@ Deployed `feat/finale-polish` (PR 25, not merged) on the user's instruction. Sta
   - Unit tests 29/29; manifest OK (5 permissions, 109 keys in en and hi); typecheck clean.
   - End-to-end 20/20 against a local backend, 6 of them new.
   - The production build was checked against the live stage.
+- **Gate fix (`dda8e77`).** The browser journey caught that the How it works rebuild had dropped the established "How to build your case" wording. It is back as a caption, in English and Hindi.
+- **Gate on `dda8e77`** (clean `git archive` export of wapas + packages):
+  - `verify:all` exits 0: browser 0 issues, UI audit 0, visual 2,470/0, workspace 84, path 24, critical CSS 0, simplicity 33/33, guide 68, bank-call passed.
+  - Holdout 27/28 (WH24 only). Signature check OK. Network journey 16/16. Security red-team 19/19 against a local dev server.
+- **Judge brief:** `finals/competition/14-what-makes-wapas-different.md` covers the X-factor, scalability (with a calculated ceiling, not a load test, and the feed hot spot named) and mobility. Every claim points to code.
 - **Not done.**
-  - The full `verify:all` gate has not been run on a clean export of this branch.
-  - The branch is not pushed and no PR is open.
   - Not deployed. The GitHub release still serves extension 0.2.0, and the website's Get the apps card still says v0.2.0 · 37 KB.

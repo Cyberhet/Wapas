@@ -17,6 +17,7 @@
 | 11 | Who does what (proposed) | [11-team.md](11-team.md) |
 | 12 | Checklist to the day itself | [12-day-checklist.md](12-day-checklist.md) |
 | 13 | One brief per person, and the rehearsal score sheet | [13-team-briefs.md](13-team-briefs.md) |
+| 14 | What W.A.P.A.S. does that others don't: X-factor, scalability, mobility | [14-what-makes-wapas-different.md](14-what-makes-wapas-different.md) |
 
 **New to this? Read 1, 5 and 3, in that order.**
 
