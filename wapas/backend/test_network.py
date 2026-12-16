@@ -446,6 +446,21 @@ class PrivacyTests(Base):
         self.assertEqual(leftovers, [])
 
 
+    def test_delete_account_removes_encounters_and_gets_no_later_alerts(self) -> None:
+        a, b, c, d = account(), account(), account(), account()
+        st, _ = call("POST", "/v1/alerts", {"kind": "warning_shown", "platform": "extension", "title": "Warned",
+                                            "indicator": {"type": "url", "value": DEMO["phish_url"]}, "risk_level": "high"},
+                     token=a["device_token"])
+        self.assertEqual(st, 201)
+        self.assertEqual(call("DELETE", "/v1/account", token=a["device_token"])[0], 204)
+        # Later reports escalate the indicator; the deleted account must not receive alerts.
+        for who in (b, c, d):
+            report(who["device_token"], {"type": "url", "value": DEMO["phish_url"]})
+        leftovers = [k for k in network.store().items if a["account_id"] in k[0] or k[1].endswith(a["account_id"]) or
+                     a["account_id"] in json.dumps(network.store().items[k])]
+        self.assertEqual(leftovers, [])
+
+
 class AnalysisTests(Base):
     def test_demo_sms_is_high_with_redacted_otp_and_indicators(self) -> None:
         s, r = call("POST", "/v1/analyze/message", {"text": DEMO["sms"]})
