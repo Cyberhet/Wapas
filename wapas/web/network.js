@@ -1096,7 +1096,7 @@ function wire() {
     $("input[name=checkKind][value=message]").checked = true;
     $("#checkInput").value = input;
     syncCheckLabel();
-    history.pushState(null, "", "#check");
+    history.pushState(null, "", `${location.pathname}${location.search}#check`);
     route();
     $("#checkForm").requestSubmit($("#checkForm button[type=submit]"));
   });
