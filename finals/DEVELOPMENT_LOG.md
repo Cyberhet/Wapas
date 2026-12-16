@@ -502,3 +502,5 @@ Approved by Kirtan and Ishan (relayed in the session). Two code-only change sets
 
 **Live after deploy.** `verify_live.py` 68/68 ×3, `live_features.py` 16/16, `network_journey.py` 16/16, `demo_flow.py --base` 26/26 with all test accounts and cases deleted; served `network.*` and `app.js` hashes equal the build. Network table holds no accounts.
 
+**Third change set `encounter-deletion-20261216-1332` (`fd7b8ee`).** Found by scanning the table after the live demo flow: an encounter row (`IND#… / ENC#<account>`) outlived account deletion, and a later escalation then wrote alerts under the deleted account. Encounters now carry an account-side pointer (`ENCREF#`) that `delete_account` follows, and escalation alerts skip accounts without `META`. Gate on `fd7b8ee`: `verify:all` exit 0, `test_network` 40/40 (the new test fails without the fix), journey 16/16, holdout 27/28 (WH24), red-team 19/19, demo flow 26/26. After deploy: the 4 orphan rows from earlier test runs (all on the reserved demo domain, no live accounts) were deleted; live API 68/68 ×2, features 16/16, journey 16/16, demo flow 26/26, and the table then held 0 orphan rows and 0 accounts.
+
