@@ -553,3 +553,21 @@ Verification on an isolated `git archive` export of `6f848f0` (wapas + packages)
 - Android: unit tests pass; debug and release APKs build. Home and Check were checked on the `cp34` emulator, where the rule check returned a real result.
 
 Not done: nothing is deployed or published. The release APK falls back to the debug signing key because no release keystore is configured, as before.
+
+## 16 December 2026 (evening) · Finale polish deployed to AWS
+
+Deployed `feat/finale-polish` (PR 25, not merged) on the user's instruction. Stack `wapas`, ap-south-1, stage `dev`, parameters unchanged (`UsePreviousValue`). A rollback zip was saved and checksum-verified before each step, and both change sets changed only the function code and the API deployment, with no replacements.
+
+- **Change set `finale-polish-20261216-1803` (`c041c95`).** Live API 73/73, features 16/16 and demo flow 26/26. The live Network journey failed at step 1: after a quick check the address became `/dev/#check`. Codex's `a96c3a0` adds `<base href="/dev/">` to the Network page, so every bare `#hash` link and `pushState("#…")` resolved to the stage root. The tabs, Get the apps, the skip link and the incident buttons all opened the homepage. Local runs serve no base tag, so no test caught it before AWS.
+- **Fixes.**
+  - `6f5da06`: `pushState` keeps the page path.
+  - `4ac053d`: a delegated click handler sets the hash on the Network page for in-page links, leaving earlier handlers in charge.
+  - Both were reproduced and verified locally by injecting a base tag.
+- **Gate on `4ac053d`** (clean export): `verify:all` 0, holdout 27/28 (WH24), signature OK, Network journey 16/16, red-team 19/19.
+- **Change set `finale-links-20261216-1815` (`4ac053d`).**
+  - The served JS, CSS and emergency card match the build. The HTML differs only by the injected base tag.
+  - Live: API 73/73, features 16/16, Network journey 16/16, demo flow 26/26 (4/4 accounts and 1/1 case deleted).
+  - Navigation: 19/19 at 1440 and 390 wide.
+  - Product demo autoplay in English and Hindi: two analyze calls, no page errors.
+
+**Not done:** the GitHub release `apps-2026-12-16` still serves the earlier APK and extension builds.
