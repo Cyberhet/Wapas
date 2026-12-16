@@ -70,6 +70,11 @@ export function syncFeed(force = false): Promise<FeedCache> {
 }
 
 async function doSync(forceFull: boolean): Promise<FeedCache> {
+  if (!(await getAccount())) {
+    const feed = { ...EMPTY_FEED, last_attempt_at: new Date().toISOString(), last_error: "needs_account" };
+    await resetFeed(feed);
+    return feed;
+  }
   const feed = await getFeed();
   const { lastFullSync } = await chrome.storage.local.get("lastFullSync");
   const full = forceFull || !feed.cursor || !lastFullSync || Date.now() - Number(lastFullSync) > FULL_RESYNC_MS;
@@ -93,9 +98,12 @@ async function doSync(forceFull: boolean): Promise<FeedCache> {
     await refreshPrivacyQuietly();
   } catch (e) {
     const err = e as ApiError;
-    feed.last_error = err.code === "unauthorized" || err.status === 401
-      ? ((await getAccount()) ? "unauthorized" : "needs_account")
-      : err.code === "offline" ? "offline" : `${err.code ?? "error"}`;
+    if (err.status === 401) {
+      const empty = { ...EMPTY_FEED, last_attempt_at: feed.last_attempt_at, last_error: "unauthorized" };
+      await resetFeed(empty);
+      return empty;
+    }
+    feed.last_error = err.code === "offline" ? "offline" : `${err.code ?? "error"}`;
     await saveFeed(feed);
   }
   await applyRules();
@@ -117,7 +125,7 @@ async function applyRules(): Promise<number> {
   const s = await getSettings();
   const feed = await getFeed();
   const existing = await chrome.declarativeNetRequest.getDynamicRules();
-  const active = !s.paused && s.modules.preClick;
+  const active = !s.paused && s.modules.preClick && !!(await getAccount());
   const origin = chrome.runtime.getURL("").replace(/\/$/, "");
   const rules = active ? buildDnrRules(Object.values(feed.items), origin) : [];
   await chrome.declarativeNetRequest.updateDynamicRules({
@@ -125,6 +133,12 @@ async function applyRules(): Promise<number> {
     addRules: rules as chrome.declarativeNetRequest.Rule[],
   });
   return rules.length;
+}
+
+async function resetFeed(feed: FeedCache = { ...EMPTY_FEED }): Promise<void> {
+  await saveFeed(feed);
+  await chrome.storage.local.remove("lastFullSync");
+  await applyRules();
 }
 
 // ---------- overrides (tab + domain, this browser session only) ----------
@@ -176,8 +190,8 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
 
 // ---------- assessment ----------
 async function localAssess(url: string): Promise<LocalAssessment> {
-  const feed = await getFeed();
-  return assessLocal(feed.items, url);
+  const items = (await getAccount()) ? (await getFeed()).items : EMPTY_FEED.items;
+  return assessLocal(items, url);
 }
 
 function interstitialUrl(url: string): string {
@@ -261,6 +275,12 @@ async function logout(): Promise<void> {
     }
   }
   await chrome.storage.local.remove("account");
+  // Let a sync started with the old credentials finish before clearing its results.
+  try {
+    await syncing;
+  } finally {
+    await resetFeed();
+  }
 }
 
 // ---------- reports / incidents ----------
@@ -409,9 +429,7 @@ async function handle(msg: Msg, sender: chrome.runtime.MessageSender): Promise<u
       return { ok: true };
     }
     case "clearCache":
-      await saveFeed({ ...EMPTY_FEED });
-      await chrome.storage.local.remove("lastFullSync");
-      await applyRules();
+      await resetFeed();
       return { ok: true };
     case "debugRules":
       return { dynamic: await chrome.declarativeNetRequest.getDynamicRules(), session: await chrome.declarativeNetRequest.getSessionRules() };
