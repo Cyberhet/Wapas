@@ -106,6 +106,8 @@ S = {
  "not_valid_indicator": ("Not a valid value of this type.", "इस प्रकार का सही मान नहीं है।"),
  "reports_line": ("Reports: %1$d · from separate accounts: %2$d", "रिपोर्ट: %1$d · अलग खातों से: %2$d"),
  "categories_line": ("Reported as: %1$s", "इस रूप में रिपोर्ट: %1$s"),
+ "why_verified": ("On the operator-verified list of fraud indicators.", "ऑपरेटर की सत्यापित धोखाधड़ी सूची में है।"),
+ "why_reports_claims": ("Reports are claims, not proof.", "रिपोर्ट दावे हैं, सबूत नहीं।"),
  # report
  "report_title": ("Report to the network", "नेटवर्क को रिपोर्ट करें"),
  "report_explainer": ("Your report helps warn others once separate accounts report the same thing. Choose what happened:", "जब अलग-अलग खाते एक ही चीज़ रिपोर्ट करते हैं, तो आपकी रिपोर्ट दूसरों को चेतावनी देने में मदद करती है। चुनें क्या हुआ:"),

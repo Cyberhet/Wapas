@@ -9,7 +9,7 @@ import { initStage } from "./stage.js?v=press2";
 import { initNetworkLink } from "./net_link.js?v=2";
 import { initShowcase } from "./showcase.js?v=wx1";
 import { initHow } from "./how.js?v=1";
-import { renderAppsBand } from "./apps_band.js?v=3";
+import { renderAppsBand } from "./apps_band.js?v=4";
 
 /* English first. The language choice is persisted in this browser only.
    Engine outputs stay canonical; only their presentation is translated. */

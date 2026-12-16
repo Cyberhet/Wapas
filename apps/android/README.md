@@ -4,7 +4,7 @@ The Android client checks suspicious messages, links, and UPI IDs and can hand a
 
 ## Install and pair
 
-Install the **Android 0.6.0** APK on Android 10 or newer. The published build uses the live AWS service. To link it to the web workspace, open Network on the phone and enter a fresh code from **Connect a device** on the web dashboard. [APK and checksum](https://github.com/ThatKJ/Wapas/releases/tag/apps-2026-12-16) · [Network dashboard](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/network) · [Full v2 walkthrough](../../docs/demo-guide.md)
+Install the **Android 0.6.1** APK on Android 10 or newer. The published build uses the live AWS service. To link it to the web workspace, open Network on the phone and enter a fresh code from **Connect a device** on the web dashboard. [APK and checksum](https://github.com/ThatKJ/Wapas/releases/tag/apps-2026-12-16) · [Network dashboard](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/network) · [Full v2 walkthrough](../../docs/demo-guide.md)
 
 The redesigned Android screens are in the repository source. Build an APK from this directory to try them. [Release status](../../docs/network/STATUS.md)
 

@@ -98,6 +98,8 @@
     <string name="not_valid_indicator">इस प्रकार का सही मान नहीं है।</string>
     <string name="reports_line">रिपोर्ट: %1$d · अलग खातों से: %2$d</string>
     <string name="categories_line">इस रूप में रिपोर्ट: %1$s</string>
+    <string name="why_verified">ऑपरेटर की सत्यापित धोखाधड़ी सूची में है।</string>
+    <string name="why_reports_claims">रिपोर्ट दावे हैं, सबूत नहीं।</string>
     <string name="report_title">नेटवर्क को रिपोर्ट करें</string>
     <string name="report_explainer">जब अलग-अलग खाते एक ही चीज़ रिपोर्ट करते हैं, तो आपकी रिपोर्ट दूसरों को चेतावनी देने में मदद करती है। चुनें क्या हुआ:</string>
     <string name="report_note">नोट (वैकल्पिक)</string>
