@@ -1149,6 +1149,17 @@ function wire() {
       $("#evTextWrap").hidden = shot; $("#evFileWrap").hidden = !shot;
     }
   });
+  // On AWS the page carries <base href="/<stage>/">, which makes href="#tab" point at the stage root
+  // (the homepage). Keep in-page links on this page; handlers above that already acted win.
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest?.('a[href^="#"]');
+    if (!a) return;
+    const hash = a.getAttribute("href");
+    e.preventDefault();
+    if (hash === "#main") { const m = document.getElementById("main"); m?.setAttribute("tabindex", "-1"); m?.focus(); return; }
+    if (location.hash === hash) route(); else location.hash = hash;
+  });
   window.addEventListener("hashchange", route);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && state.session && currentTab() === "dashboard") void loadAlerts(); });
 }
