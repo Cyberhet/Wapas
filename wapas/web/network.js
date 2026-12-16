@@ -987,13 +987,24 @@ async function linkPendingIncident() {
 }
 
 /* ---------- Settings ---------- */
+// Settings can be reloaded while an earlier load is still in flight (route() runs on every tab draw, and
+// the language switch redraws). Only the newest load may fill the form, and never over choices the person
+// changed since that load started: otherwise a late reply resets them and "Save" stores the old values.
+let privacyLoads = 0;
+let privacyEdits = 0;
 async function loadPrivacy() {
   const form = $("#privacyForm");
+  const load = ++privacyLoads;
+  const editsAtStart = privacyEdits;
   form.removeAttribute("data-loaded");
   $("button[type=submit]", form).disabled = true;
-  try { state.privacy = await api("v1/privacy"); } catch (err) { showError(err); return; }
+  let privacy;
+  try { privacy = await api("v1/privacy"); } catch (err) { if (load === privacyLoads) showError(err); return; }
+  if (load !== privacyLoads) return;
+  state.privacy = privacy;
   form.dataset.loaded = "1";
   $("button[type=submit]", form).disabled = false;
+  if (privacyEdits !== editsAtStart) return;
   $("#prShare").checked = Boolean(state.privacy.share_reports);
   $("#prLog").checked = Boolean(state.privacy.log_encounters);
   $("#prRetention").value = String(state.privacy.evidence_retention_days ?? 90);
@@ -1039,6 +1050,7 @@ function wire() {
   $("#lookupForm").addEventListener("submit", lookup);
   $("#incidentForm").addEventListener("submit", createIncident);
   $("#privacyForm").addEventListener("submit", savePrivacy);
+  $("#privacyForm").addEventListener("change", () => { privacyEdits += 1; });
   $("#exportData").addEventListener("click", (e) => exportData(e.currentTarget));
   $("#logout").addEventListener("click", (e) => logout(e.currentTarget));
   $("#deleteAccount").addEventListener("click", () => { $("#deleteConfirm").hidden = false; $("#deleteYes").focus(); });

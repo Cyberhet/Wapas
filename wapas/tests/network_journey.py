@@ -15,12 +15,23 @@ import json
 import struct
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 import zlib
 from pathlib import Path
 
 from playwright.sync_api import Page, expect, sync_playwright
+
+
+def wait_js(page: Page, expression: str, timeout: float = 30000) -> None:
+    """Poll a page expression with page.evaluate. Playwright's wait_for_function evaluates its string with
+    eval, which the site's Content-Security-Policy (no 'unsafe-eval') blocks on API Gateway."""
+    end = time.monotonic() + timeout / 1000
+    while not page.evaluate(expression):
+        if time.monotonic() > end:
+            raise TimeoutError(f"timed out after {timeout:.0f} ms waiting for: {expression}")
+        page.wait_for_timeout(100)
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTRACT = json.loads((ROOT.parent / "packages" / "contracts" / "network.json").read_text(encoding="utf-8"))
@@ -230,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
             expect(page.locator("#screen-report")).to_be_visible()
             assert "incident=" not in page.url
             page.evaluate("window.dispatchEvent(new CustomEvent('wapas:case-saved', {detail: {caseId: 'case_journey_link'}}))")
-            page.wait_for_function("localStorage.getItem('wapas-net-link') === null")
+            wait_js(page, "localStorage.getItem('wapas-net-link') === null")
             inc = call(base, "GET", f"v1/incidents/{incident_id}", token=token)[1]
             assert inc["recovery_case_id"] == "case_journey_link", inc
             expect(page.locator("#netIncidentBanner")).to_contain_text("linked")
@@ -250,6 +261,16 @@ def main(argv: list[str] | None = None) -> int:
             # 10. Settings: privacy save + export.
             expect(page.locator("#privacyForm[data-loaded]")).to_be_attached()
             expect(page.locator("#prShare")).to_be_checked()
+            # A slow reload must not undo a choice made while it was in flight (seen on AWS on 16 Dec:
+            # "saved" was shown but the defaults were stored). Delay privacy GETs in the page, then redraw.
+            page.evaluate("""() => { const f = window.fetch; window.fetch = (u, o) =>
+                String(u).includes('v1/privacy') && (!o || !o.method || o.method === 'GET')
+                  ? new Promise((r) => setTimeout(r, 800)).then(() => f(u, o)) : f(u, o); }""")
+            page.evaluate("window.dispatchEvent(new HashChangeEvent('hashchange'))")
+            page.uncheck("#prLog")
+            expect(page.locator("#privacyForm[data-loaded]")).to_be_attached()
+            page.wait_for_timeout(300)
+            assert not page.is_checked("#prLog"), "a late settings reload reset the person's choice"
             page.uncheck("#prLog")
             page.select_option("#prRetention", "30")
             page.click('#privacyForm button[type="submit"]')
