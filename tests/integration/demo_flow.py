@@ -7,9 +7,13 @@ wapas/tests/network_journey.py. Data is CONTROLLED DEMONSTRATION data from
 packages/contracts/network.json and lives only in this test server's memory.
 
 Usage: python3 tests/integration/demo_flow.py   (starts its own server on a free port)
+       python3 tests/integration/demo_flow.py --base https://<stage-url>   (a deployed stack)
+Against a deployed stack every account the run creates is deleted again at the end, also after a
+failure; deletion withdraws their reports, so the demo domain leaves the shared feed.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import socket
 import subprocess
@@ -24,6 +28,8 @@ ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "wapas"
 DEMO = json.loads((ROOT / "packages/contracts/network.json").read_text())["demo"]
 checks: list[tuple[str, bool]] = []
+created_tokens: list[str] = []  # one per account this run created, for clean-up
+created_cases: list[tuple[str, str]] = []  # (case_id, case_token) recovery cases, for clean-up
 
 
 def check(name: str, ok: bool) -> None:
@@ -42,19 +48,29 @@ def call(base: str, method: str, path: str, body=None, token: str | None = None,
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
             raw = r.read()
-            return r.status, (json.loads(raw) if raw else None)
+            out = json.loads(raw) if raw else None
+            if method == "POST" and path == "/v1/accounts" and r.status == 201:
+                created_tokens.append(out["device_token"])
+            return r.status, out
     except urllib.error.HTTPError as e:
         raw = e.read()
         return e.code, (json.loads(raw) if raw else None)
 
 
 def main() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        port = s.getsockname()[1]
-    base = f"http://127.0.0.1:{port}"
-    srv = subprocess.Popen([sys.executable, "scripts/dev_server.py", str(port)], cwd=APP,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", help="run against this deployed stack instead of a local server")
+    args = ap.parse_args()
+    srv = None
+    if args.base:
+        base = args.base.rstrip("/")
+    else:
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        base = f"http://127.0.0.1:{port}"
+        srv = subprocess.Popen([sys.executable, "scripts/dev_server.py", str(port)], cwd=APP,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for _ in range(50):
             try:
@@ -135,6 +151,7 @@ def main() -> int:
         check("regulatory rule packs available", st == 200)
         st, case = call(base, "POST", "/cases", {"facts": {}, "lang": "en"})
         check("recovery case created", st == 201)
+        created_cases.append((case["case_id"], case["case_token"]))
         st, upd = call(base, "PATCH", f"/v1/incidents/{iid}", {"recovery_case_id": case["case_id"], "status": "recovery_in_progress"}, token=tok_web)
         check("incident linked to recovery case", st == 200 and upd["recovery_case_id"] == case["case_id"])
         # 11. Evidence capsule export.
@@ -148,9 +165,16 @@ def main() -> int:
         call(base, "DELETE", f"/v1/devices/{ext_id}", token=tok_web)
         st, _ = call(base, "GET", "/v1/intel/feed", token=devices["extension"])
         check("revoked extension token rejected", st == 401)
+    except Exception as err:  # noqa: BLE001 - report, then still clean up
+        check(f"run completed without error ({type(err).__name__}: {err})", False)
     finally:
-        srv.terminate()
-        srv.wait(5)
+        removed = sum(call(base, "DELETE", "/v1/account", token=t)[0] in (204, 401) for t in created_tokens)
+        print(f"clean-up: {removed}/{len(created_tokens)} accounts created by this run are gone")
+        gone = sum(call(base, "DELETE", f"/cases/{cid}", token=ctok)[0] in (200, 204, 404) for cid, ctok in created_cases)
+        print(f"clean-up: {gone}/{len(created_cases)} recovery cases created by this run are gone")
+        if srv:
+            srv.terminate()
+            srv.wait(5)
     failed = [n for n, ok in checks if not ok]
     print(f"{len(checks) - len(failed)}/{len(checks)} checks passed")
     return 1 if failed else 0

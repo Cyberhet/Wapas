@@ -13,13 +13,30 @@ android {
         applicationId = "app.wapas.android"
         minSdk = 29 // RoleManager.ROLE_CALL_SCREENING
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 6
+        versionName = "0.6.0"
         // Configurable at build time: -Pwapas.apiBaseUrl=… -Pwapas.webBaseUrl=…; also overridable in-app (Settings).
-        val api = (project.findProperty("wapas.apiBaseUrl") as String?) ?: "https://wapas.example"
+        // Release default: the production stage on AWS (public URL, already in wapas/README.md).
+        val api = (project.findProperty("wapas.apiBaseUrl") as String?)
+            ?: "https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev"
         val web = (project.findProperty("wapas.webBaseUrl") as String?) ?: api
         buildConfigField("String", "API_BASE_URL", "\"$api\"")
         buildConfigField("String", "WEB_BASE_URL", "\"$web\"")
+    }
+
+    // Release signing comes from outside the repo: -Pwapas.keystore=/path.jks plus the WAPAS_KEYSTORE_PASSWORD,
+    // WAPAS_KEY_ALIAS and WAPAS_KEY_PASSWORD environment variables. Without them the release APK is signed with
+    // the local debug key so it still installs for testing; never upload that one to a store.
+    val releaseKeystore = (project.findProperty("wapas.keystore") as String?)?.let { file(it) }
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = System.getenv("WAPAS_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("WAPAS_KEY_ALIAS") ?: "wapas"
+                keyPassword = System.getenv("WAPAS_KEY_PASSWORD") ?: System.getenv("WAPAS_KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -32,6 +49,7 @@ android {
         }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     buildFeatures {

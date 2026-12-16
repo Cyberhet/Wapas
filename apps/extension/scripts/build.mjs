@@ -14,8 +14,11 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(root, "static"), out, { recursive: true });
 
-// Default server for new installs. Local dev server unless built with WAPAS_DEFAULT_API (e.g. the AWS stage URL).
-const defaultApi = (process.env.WAPAS_DEFAULT_API || "http://127.0.0.1:8765").replace(/\/+$/, "");
+// Default server for new installs: WAPAS_DEFAULT_API if set; else the production stage on AWS for
+// `--production` builds (npm run package); else the local dev server (tests, development).
+const PRODUCTION_API = "https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev";
+const defaultApi = (process.env.WAPAS_DEFAULT_API
+  || (process.argv.includes("--production") ? PRODUCTION_API : "http://127.0.0.1:8765")).replace(/\/+$/, "");
 if (!/^https?:\/\//.test(defaultApi)) throw new Error(`WAPAS_DEFAULT_API must be an http(s) URL, got ${defaultApi}`);
 const define = { __WAPAS_DEFAULT_API__: JSON.stringify(defaultApi) };
 
@@ -111,4 +114,4 @@ function png(size) {
 mkdirSync(join(out, "icons"), { recursive: true });
 for (const s of [16, 48, 128]) writeFileSync(join(out, "icons", `icon${s}.png`), png(s));
 
-console.log(`built ${out}`);
+console.log(`built ${out} (default server ${defaultApi})`);
