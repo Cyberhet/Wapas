@@ -220,5 +220,9 @@ export const MESSAGES = {
   stats_reset: ["Counters reset.", "गिनती रीसेट हो गई।"],
   stats_since: ["Counting since $1", "$1 से गिनती"],
   badge_new: ["NEW", "नया"],
+  welcome_title: ["W.A.P.A.S. is installed and protecting this browser", "W.A.P.A.S. इंस्टॉल हो गया है और इस ब्राउज़र की सुरक्षा कर रहा है"],
+  welcome_body: ["Two quick things and you're done:", "बस दो छोटे काम:"],
+  welcome_pin: ["Pin it: click the puzzle-piece icon at the top right of Chrome, then the pin next to W.A.P.A.S.", "पिन करें: Chrome में ऊपर दाईं ओर पहेली वाले आइकन पर क्लिक करें, फिर W.A.P.A.S. के आगे पिन पर।"],
+  welcome_pair: ["Link it: open the W.A.P.A.S. icon and press Create account, or enter a code from Connect a device on the website.", "जोड़ें: W.A.P.A.S. आइकन खोलें और Create account दबाएँ, या वेबसाइट पर Connect a device से मिला कोड डालें।"],
   opt_lang_help: ["Applies to the popup, warning pages and this page.", "पॉपअप, चेतावनी पेज और इस पेज पर लागू होता है।"],
 };

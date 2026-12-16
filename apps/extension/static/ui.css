@@ -362,3 +362,13 @@ body.hi .hero-k { font-size: 12px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   body.interstitial:not(.ready) .int-hero, body.interstitial:not(.ready) .int-grid, body.interstitial:not(.ready) .int-actions { opacity: 1; }
 }
+
+/* First-install welcome */
+.welcome { margin-top: 18px; }
+.welcome-card { display: grid; grid-template-columns: 44px 1fr; gap: 16px; padding: 18px 20px; border-radius: 20px; background: #f1f8ec; border: 1px solid #cfe5c3; color: #12301f; animation: welcome-in .5s cubic-bezier(.2,.8,.2,1) both; }
+.welcome-tick { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #1f7a4d; color: #fff; font-weight: 800; font-size: 1.3rem; }
+.welcome-card h2 { margin: 2px 0 4px; font-size: 1.1rem; }
+.welcome-card p { margin: 0 0 6px; color: #3c5446; }
+.welcome-card ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; line-height: 1.45; }
+@keyframes welcome-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .welcome-card { animation: none; } }

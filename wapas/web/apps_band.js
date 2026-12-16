@@ -25,12 +25,19 @@ const L = {
   chromeTitle: ["Chrome extension", "Chrome एक्सटेंशन"],
   chromeBody: ["Stops a reported or risky link before the page opens, and tells you in plain words why.",
     "रिपोर्ट किया गया या जोखिम वाला लिंक पेज खुलने से पहले रोकता है, और आसान शब्दों में बताता है क्यों।"],
-  chromeMeta: ["v0.3.0 · 98 KB · Google Chrome", "v0.3.0 · 98 KB · Google Chrome"],
+  chromeMeta: ["v0.3.0 · 100 KB · Google Chrome", "v0.3.0 · 100 KB · Google Chrome"],
   chromeCta: ["Download the ZIP", "ZIP डाउनलोड करें"],
-  c1: ["Unzip the downloaded file", "डाउनलोड की गई फ़ाइल अनज़िप करें"],
-  c2: ["Open chrome://extensions and turn on Developer mode", "chrome://extensions खोलें और Developer mode चालू करें"],
-  c3: ["Choose Load unpacked and pick the folder", "Load unpacked चुनें और फ़ोल्डर चुनें"],
-  chromeNote: ["Not on the Chrome Web Store yet.", "अभी Chrome Web Store पर नहीं है।"],
+  c1: ["Extract the ZIP first. Windows: right-click it, then Extract All. Mac: double-click it. Chrome cannot load it while it is still a ZIP.",
+    "पहले ZIP को एक्सट्रैक्ट करें। Windows: राइट-क्लिक करें, फिर Extract All। Mac: डबल-क्लिक करें। ZIP रहते हुए Chrome इसे लोड नहीं कर सकता।"],
+  c2: ["Paste chrome://extensions into the address bar and turn on Developer mode (top right)",
+    "एड्रेस बार में chrome://extensions पेस्ट करें और Developer mode (ऊपर दाईं ओर) चालू करें"],
+  c3: ["Click Load unpacked and choose the extracted wapas-extension-0.3.0 folder",
+    "Load unpacked पर क्लिक करें और एक्सट्रैक्ट किया गया wapas-extension-0.3.0 फ़ोल्डर चुनें"],
+  copy: ["Copy chrome://extensions", "chrome://extensions कॉपी करें"],
+  copied: ["Copied. Paste it into the address bar.", "कॉपी हो गया। इसे एड्रेस बार में पेस्ट करें।"],
+  copyFail: ["Type chrome://extensions into the address bar.", "एड्रेस बार में chrome://extensions लिखें।"],
+  chromeNote: ["A W.A.P.A.S. welcome tab opens when it has worked. Not on the Chrome Web Store yet.",
+    "सही से जुड़ने पर W.A.P.A.S. का स्वागत टैब खुलता है। अभी Chrome Web Store पर नहीं है।"],
   webTitle: ["Network dashboard", "नेटवर्क डैशबोर्ड"],
   webBody: ["Every linked device, your reports and your alerts in one place. Works in any browser.",
     "जुड़े हुए सभी डिवाइस, आपकी रिपोर्ट और अलर्ट एक जगह। किसी भी ब्राउज़र में चलता है।"],
@@ -99,6 +106,8 @@ export function renderAppsBand(root, lang = "en", { webHref = "./network" } = {}
         <p class="wx-get-meta">${t("chromeMeta")}</p>
         <a class="wx-get-cta" href="${ZIP}" rel="noopener" download><span>${t("chromeCta")}</span><b aria-hidden="true">↓</b></a>
         ${steps(["c1", "c2", "c3"])}
+        <button type="button" class="wx-get-copy" data-copy="chrome://extensions"><span>${t("copy")}</span></button>
+        <p class="wx-get-copied" aria-live="polite"></p>
         <p class="wx-get-note">${t("chromeNote")}</p>
       </article>
       <article class="wx-get-card" data-dev="web">
@@ -119,4 +128,15 @@ export function renderAppsBand(root, lang = "en", { webHref = "./network" } = {}
       <div class="wx-get-code" aria-label="${t("sample")}"><small>${t("sample")}</small><span>${"K7QP4MZA".split("").map((c, n) => `<b style="--n:${n}">${c}</b>`).join("")}</span></div>
       <div class="wx-get-links" aria-hidden="true"><i data-d="p"></i><span></span><i data-d="w"></i><span></span><i data-d="b"></i></div>
     </div>`;
+  const copyBtn = root.querySelector(".wx-get-copy");
+  const copyOut = root.querySelector(".wx-get-copied");
+  copyBtn?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(copyBtn.dataset.copy);
+      copyOut.textContent = L.copied[i];
+      copyBtn.classList.add("done");
+    } catch {
+      copyOut.textContent = L.copyFail[i];
+    }
+  });
 }

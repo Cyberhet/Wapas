@@ -143,5 +143,6 @@ $("#clear-cache").addEventListener("click", async () => {
 
 void initLang().then(() => {
   applyI18n();
+  if (new URLSearchParams(location.search).get("welcome") === "1") $("#welcome").hidden = false;
   return load();
 });

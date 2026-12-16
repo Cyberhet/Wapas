@@ -432,3 +432,9 @@ body.hi .net-panel .net-flow-head h2 { line-height: 1.15; letter-spacing: -.01em
 
 #screen-act #how .wx-how-cap { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; margin: 22px 0 0; color: rgba(255, 255, 255, .62); font-size: .95rem; font-weight: 600; }
 #screen-act #how .wx-how-cap i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(214, 244, 128, .5), transparent); }
+
+.wx-get-copy { justify-self: start; margin: 4px 8px 0; padding: 9px 16px; border: 1px solid #cfe2d3; border-radius: 999px; background: #fff; color: var(--wx-ink); font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; transition: background .25s, border-color .25s, transform .25s var(--wx-spring); }
+.wx-get-copy:hover { transform: translateY(-1px); border-color: var(--wx-green); }
+.wx-get-copy.done { background: #eef5ef; border-color: var(--wx-green); color: var(--wx-green); }
+.wx-get-copy:focus-visible { outline: 3px solid var(--wx-lime); outline-offset: 3px; }
+.wx-get-card > p.wx-get-copied { margin: 0 8px; min-height: 1.2em; color: var(--wx-green); font-size: .85rem; font-weight: 650; }

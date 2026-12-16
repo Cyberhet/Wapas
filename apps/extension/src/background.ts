@@ -564,7 +564,9 @@ chrome.alarms.onAlarm.addListener((a) => {
   if (a.name === SYNC_ALARM) void syncFeed();
   if (a.name === GOLDEN_ALARM) void paintGolden();
 });
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
+  // First install only: open a tab that confirms it worked and says how to pin the icon.
+  if (details.reason === "install") void chrome.tabs.create({ url: chrome.runtime.getURL("options.html?welcome=1") }).catch(() => {});
   void ensureAlarm();
   void syncFeed(true);
   void setupMenus().catch(() => {});
