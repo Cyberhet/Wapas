@@ -60,6 +60,9 @@ Every claim here points to code or a test in this repository. Numbers marked **c
 **Today's ceiling (calculated, deliberate for the Free Tier):**
 - The stage throttle is 20 requests/s steady and 40 burst. That is about 1.7 million requests a day, or roughly 18,000 always-on extension devices syncing every 15 minutes.
 - Raising it is one parameter change. We have not load-tested any of this.
+- **A second, tighter limit, found on 16 Dec:** this AWS account allows only 10 Lambda functions to run at the same moment (the default for new accounts).
+  - The live check that sends 16 edits to one case at once got 6 HTTP 500s. CloudWatch counted exactly 6 Lambda throttles. No edit was lost, and a re-run passed 76/76.
+  - Requests take about 50–60 ms, so 10 at once still covers short bursts. A crowd arriving in the same second would see errors until AWS raises the quota (a free Service Quotas request).
 
 **Known hot spot and the next step:**
 - Every feed read today queries one DynamoDB partition and filters by time in code. That is fine at demo size, and it is the first thing to change as users grow.
