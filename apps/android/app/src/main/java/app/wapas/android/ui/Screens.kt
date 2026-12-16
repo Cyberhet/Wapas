@@ -89,6 +89,15 @@ fun HomeScreen(vm: MainViewModel, actions: PlatformActions) {
     val p = LocalPalette.current
     Box(Modifier.appear(0).padding(top = Space.s2)) { HomeHero(vm) }
 
+    Column(Modifier.appear(1), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionLabel(stringResource(R.string.section_quick))
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ActionTile(Icons.Outlined.Sms, stringResource(R.string.action_check_message), Accents.Check, { vm.tab = Tab.Check }, Modifier.weight(1f).fillMaxHeight())
+            ActionTile(Icons.Outlined.Search, stringResource(R.string.action_lookup), Accents.Lookup, { vm.tab = Tab.Lookup }, Modifier.weight(1f).fillMaxHeight())
+            ActionTile(Icons.Outlined.Sos, stringResource(R.string.emergency_row), Accents.Help, { vm.tab = Tab.Help }, Modifier.weight(1f).fillMaxHeight())
+        }
+    }
+
     Section(header = stringResource(R.string.section_setup), footer = stringResource(R.string.call_protection_explainer), modifier = Modifier.appear(2)) {
         if (!s.screeningRoleAvailable) {
             ListRow(stringResource(R.string.row_call_screening), stringResource(R.string.role_unavailable), Icons.Outlined.Call, p.ink3, p.fill)
@@ -122,15 +131,6 @@ fun HomeScreen(vm: MainViewModel, actions: PlatformActions) {
     }
 
     NetworkSection(vm, Modifier.appear(3))
-
-    Column(Modifier.appear(4), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionLabel(stringResource(R.string.section_quick))
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ActionTile(Icons.Outlined.Sms, stringResource(R.string.action_check_message), Accents.Check, { vm.tab = Tab.Check }, Modifier.weight(1f).fillMaxHeight())
-            ActionTile(Icons.Outlined.Search, stringResource(R.string.action_lookup), Accents.Lookup, { vm.tab = Tab.Lookup }, Modifier.weight(1f).fillMaxHeight())
-            ActionTile(Icons.Outlined.Sos, stringResource(R.string.emergency_row), Accents.Help, { vm.tab = Tab.Help }, Modifier.weight(1f).fillMaxHeight())
-        }
-    }
 }
 
 @Composable
