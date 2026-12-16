@@ -118,7 +118,8 @@ const RULES         = [
   { id: "prize", kind: "prize", weight: 50, theme: true, re: [
     /\b(?:you have won|you've won|you won(?!['’])|winner of|lottery|kbc|lucky draw|jackpot|prize money|inaam)\b/gi,
     /\bcongratulations\b[^.!?\n]{0,40}?\b(?:won|winner|selected|prize|lottery|gift)\b/gi,
-    /इनाम|लॉटरी/g,
+    /\b(?:free money|free cash|easy money|money for free|free ka paisa|paisa free|free paisa)\b/gi,
+    /इनाम|लॉटरी|मुफ़्त पैसे|मुफ्त पैसे|मुफ़्त पैसा|मुफ्त पैसा/g,
   ] },
   { id: "refund_bait", kind: "refund", weight: 30, re: [
     /\b(?:refund|cashback|reward points?|bonus|income tax refund)\b[^\n]{0,60}?\b(?:click|claim|redeem|link)\b/gi,

@@ -60,17 +60,20 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    do_GET = do_POST = do_PATCH = do_DELETE = _dispatch
+    do_GET = do_POST = do_PATCH = do_PUT = do_DELETE = _dispatch
 
     def log_message(self, fmt: str, *args) -> None:
         pass
 
 
-def serve(port: int = 0) -> ThreadingHTTPServer:
-    return PreviewServer(("127.0.0.1", port), Handler)
+def serve(port: int = 0, host: str = "127.0.0.1") -> ThreadingHTTPServer:
+    return PreviewServer((host, port), Handler)
 
 
 if __name__ == "__main__":
-    server = serve(int(sys.argv[1]) if len(sys.argv) > 1 else 8765)
-    print(f"Wapas local preview on http://127.0.0.1:{server.server_port}/")
+    # Loopback only by default. WAPAS_HOST=0.0.0.0 lets a phone on the same Wi-Fi reach it
+    # (demo use; anyone on that network can then reach the dev server too).
+    host = os.environ.get("WAPAS_HOST", "127.0.0.1")
+    server = serve(int(sys.argv[1]) if len(sys.argv) > 1 else 8765, host)
+    print(f"Wapas local preview on http://{host}:{server.server_port}/")
     server.serve_forever()

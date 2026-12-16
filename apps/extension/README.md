@@ -1,0 +1,51 @@
+# W.A.P.A.S. browser extension (Chromium, Manifest V3)
+
+A small security layer that uses the W.A.P.A.S. Network API v1 (`packages/contracts/NETWORK_API.md`).
+UI strings are in English and Hindi (`chrome.i18n`, source in `scripts/messages.mjs`). Styles are generated from
+`packages/design-tokens/tokens.json` at build time (`tokens.css`).
+
+## What it does
+| Module | How |
+|---|---|
+| **Pre-Click Firewall** | Caches the network feed (`GET /v1/intel/feed?since=`) in `chrome.storage.local` with `generated_at`. It syncs when the browser starts, on install, every 15 min (`chrome.alarms`) and after a report. `high_risk` / `verified_malicious` domains and URLs become `declarativeNetRequest` dynamic redirect rules (main_frame only) pointing to `interstitial.html`, so **the request is never sent**. `suspicious` entries and URLs with a **high rule-based risk** (lookalike/brand in host, brand in subdomain, punycode, IP host, `@` userinfo, shortener, risky TLD, `.apk`) are redirected from `webNavigation.onBeforeNavigate`. That path is **best-effort**: the request may already have started, and the interstitial says so. |
+| **Interstitial** | Shows the network status label exactly as the API gives it (`unknown` / `no_known_reports` are never shown as safe), the rule-based level, reasons, and when the cache was generated and last synced. Buttons: Go back, Report, "I lost money" (creates an incident with `page_metadata` + `url` evidence, then opens `<web>/?incident=<id>#recover`), and an informed override: a tick box, then "Continue anyway", which adds a DNR **session** allow rule for that tab + domain only. No override is offered for `verified_malicious`. |
+| **Financial Intent Firewall** | The content script asks the service worker whether the page's domain is `suspicious`+ in the cache or has a high rule-based risk. Only then does it look for password/OTP/UPI PIN/card fields (by type/autocomplete/name attributes) or payment wording. It shows a closed-shadow-DOM banner and holds the first submit of a form with sensitive fields. **It never reads or stores field values** (the E2E test checks this). |
+| **Popup** | Current site: a live `GET /v1/indicators/lookup` when the popup opens, otherwise the cached status. Also: report (`POST /v1/reports`, `source_platform: extension`, `Idempotency-Key`), pause/resume, pairing code (`POST /v1/devices/pair`) or create account, last sync / offline state, dashboard link, and "I lost money". |
+| **Privacy Control Centre** (options) | Module toggles, pause, API base URL (default `http://127.0.0.1:8765`) and website URL (defaults to the API origin), `log_encounters` / `share_reports` (`PUT /v1/privacy`), clear cache, device list with revoke and logout (`DELETE /v1/devices/{id}`). |
+| **Alerts** | When a warning is shown and the account has `log_encounters` on, it posts `warning_shown` to `POST /v1/alerts`, at most once per domain and surface every 10 min. |
+
+Not included in this version: web-meeting deepfake detection.
+
+Account needed: the feed endpoint requires a device token, so network warnings start once the browser is paired or an account is created. Until then the popup says so and the rule-based URL checks still run.
+
+## Permissions (and why)
+- `storage`: feed cache, settings, device token (local); overrides (session).
+- `alarms`: 15-minute feed sync.
+- `declarativeNetRequestWithHostAccess`: pre-request redirect of `high_risk`/`verified_malicious` sites to the warning page, plus tab-scoped override rules. It acts only where host access is granted.
+- `webNavigation`: catches top-level navigations to `suspicious` or rule-based-high URLs, which are not in DNR rules.
+- `host_permissions: <all_urls>`: (1) DNR **redirect** actions need host access to the request URL, (2) the Financial Intent Firewall content script must run on any page, (3) the API base URL is user-configurable. Popup lookups also need the active tab's URL. This is what lets us avoid `tabs`.
+- Not requested: `tabs`, `scripting`, `cookies`, `history`, `webRequest`. No remote code. CSP `script-src 'self'`.
+
+Privacy: the extension never sends your browsing history. Live lookups happen only when you open the popup. Navigation checks use the local cache. Alerts are sent only for pages where a warning was shown, and only when `log_encounters` is on.
+
+## Build, test, package
+```bash
+cd apps/extension
+npm install
+npm run build          # → dist/ext (load unpacked from here)
+npm test               # build + unit tests (node --test) + manifest validation
+npm run typecheck
+npm run package        # → dist/wapas-extension.zip
+# E2E (real backend + real Chromium with the unpacked extension):
+(cd ../../wapas && npm run build:engine && npm run stage:public && python3 scripts/dev_server.py 8767) &
+WAPAS_API=http://127.0.0.1:8767 npm run test:e2e
+```
+Use a freshly started backend for each E2E run: account creation is rate-limited per IP, and repeated runs against one server get HTTP 429. The E2E runner uses `CHROME_PATH` or `/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`. Branded Chrome ignores `--load-extension`, so use Chromium or Chrome for Testing. The sandbox has no internet, so `https://example.com/` and the rule-based-risk test page are served through Playwright routing. The phish domain is routed too, as a control: it is still redirected by DNR, which shows that routing does not bypass the extension.
+
+## Layout
+`src/lib/` holds pure logic, unit-tested with Node's type stripping: `normalize.ts` (contract normalisation), `heuristics.ts`, `rules.ts` (DNR rules), `warning.ts` (status → action), `assess.ts`. `src/background.ts` is the service worker, `src/content.ts` the financial banner, and `src/{popup,options,interstitial}.ts` the pages. `static/` holds HTML, CSS and the manifest. `scripts/` holds the build, messages, manifest validation and package scripts.
+
+## Known limits
+- The webNavigation path (suspicious / rule-based high) is not pre-request, as noted above.
+- The client normaliser uses WHATWG URL parsing. It can differ from the server on unusual paths (for example, `..` segments are collapsed). Matching uses the domain first, so this does not affect warnings for reported domains.
+- Incremental sync uses the server cursor. A full resync runs every 6 h or when you press "Sync now", so the cache drops entries that were downgraded.

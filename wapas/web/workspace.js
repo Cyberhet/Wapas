@@ -526,6 +526,8 @@ async function saveCase() {
     const out = await api("cases", "POST", { facts: W.toStored(model), lang: lang() });
     saved = { caseId: out.case_id, token: out.case_token };
     try { localStorage.setItem(CASE_KEY, JSON.stringify(saved)); } catch { /* storage unavailable */ }
+    // net_link.js links this case to a W.A.P.A.S. Network incident when one was handed off.
+    window.dispatchEvent(new CustomEvent("wapas:case-saved", { detail: { caseId: saved.caseId } }));
     saveState = "saved";
   } catch { saveState = "error"; }
   render();

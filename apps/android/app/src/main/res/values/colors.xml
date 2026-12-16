@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Window colours for the always-light UI (ui/Theme.kt LightPalette). -->
+<resources>
+    <color name="bg">#F2F2F7</color>
+    <color name="primary">#15724F</color>
+    <color name="brand">#215F45</color>
+</resources>

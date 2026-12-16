@@ -19,6 +19,16 @@ from urllib.parse import urlparse
 import requests
 from playwright.sync_api import sync_playwright
 
+
+def wait_js(page, expression: str, timeout: float = 30000) -> None:
+    """Poll a page expression with page.evaluate. Playwright's wait_for_function evaluates its string with
+    eval, which the site's Content-Security-Policy (no 'unsafe-eval') blocks on API Gateway."""
+    end = time.monotonic() + timeout / 1000
+    while not page.evaluate(expression):
+        if time.monotonic() > end:
+            raise TimeoutError(f"timed out after {timeout:.0f} ms waiting for: {expression}")
+        page.wait_for_timeout(100)
+
 ROOT = Path(__file__).resolve().parent.parent
 FACTS = {
     "transactions": [{"id": "T1", "occurredAt": "2027-01-10T10:00:00+05:30", "amountPaise": 1850000}],
@@ -118,9 +128,7 @@ def main(argv: list[str] | None = None) -> int:
             page.locator('[data-intake-mode="paste"]').click()
             page.locator("#hindiText").fill(TEXT)
             page.locator("#parseHindi").click()
-            page.wait_for_function(
-                "document.querySelector('[data-extract-field=\"utr\"]')?.value === 'UPIREF123456789'",
-                timeout=30000)
+            wait_js(page, "document.querySelector('[data-extract-field=\"utr\"]')?.value === 'UPIREF123456789'")
             typed = {key: page.locator(f'[data-extract-field="{key}"]').input_value()
                      for key in EXPECTED_OCR}
             report["typed_intake"] = {"fields": typed,
@@ -147,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
 
             helper_page.on("response", capture)
             helper_page.goto(base + helper_path, wait_until="networkidle")
-            helper_page.wait_for_function("!document.querySelector('#helperBanner').hidden", timeout=30000)
+            wait_js(helper_page, "!document.querySelector('#helperBanner').hidden")
             check("fresh_context_helper_exchange", bool(helper_token), f"token captured={bool(helper_token)}")
             check("helper_read_only_view", helper_page.locator("#inAmount").is_disabled())
             check("helper_fragment_cleared", "#helper=" not in helper_page.url, helper_page.url[-40:])

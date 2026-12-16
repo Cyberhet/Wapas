@@ -433,6 +433,10 @@ def route(method: str, path: str, body: dict, headers: dict[str, str],
     if not isinstance(body, dict):
         raise ApiError(400, "body must be a JSON object")
     path = path.rstrip("/") or "/"
+    if path == "/v1" or path.startswith("/v1/"):
+        import network
+
+        return network.handle(method, path, body, headers, query)
     if path == "/health" and method == "GET":
         import speak
         import understand
@@ -763,7 +767,7 @@ def route(method: str, path: str, body: dict, headers: dict[str, str],
     raise ApiError(405, "method not allowed")
 
 
-def request_guard(method: str, headers: dict[str, str], raw: str) -> None:
+def request_guard(method: str, headers: dict[str, str], raw: str, path: str = "") -> None:
     """Refuse requests another website could forge from a visitor's browser.
 
     Browsers label every request with Sec-Fetch-Site; the app itself only ever calls
@@ -772,7 +776,9 @@ def request_guard(method: str, headers: dict[str, str], raw: str) -> None:
     older browsers, AWS tests) are still subject to every token and cap check.
     A JSON body is also required, so a plain HTML form cannot reach a handler.
     """
-    if headers.get("sec-fetch-site", "").strip().lower() == "cross-site":
+    # /v1 authenticates with bearer device tokens only (never cookies), so a forged
+    # cross-site request carries no credential; the browser extension calls it cross-site.
+    if headers.get("sec-fetch-site", "").strip().lower() == "cross-site" and not path.startswith("/v1/"):
         raise ApiError(403, "cross-site request blocked")
     if method in ("POST", "PATCH", "PUT", "DELETE") and raw:
         media = headers.get("content-type", "").split(";")[0].strip().lower()
@@ -813,7 +819,7 @@ def handle_event(event: dict) -> dict:
         # Match the local HTTP server's cap before decoding or parsing the body.
         if len(raw) > MAX_BODY:
             raise ApiError(413, "body too large")
-        request_guard(method, headers, raw)
+        request_guard(method, headers, raw, path)
         if event.get("isBase64Encoded"):
             raw = base64.b64decode(raw).decode()
         body = json.loads(raw) if raw else {}
@@ -825,6 +831,9 @@ def handle_event(event: dict) -> dict:
         status, payload = exc.status, {"error": exc.message}
     except (KeyError, TypeError, ValueError, AttributeError, json.JSONDecodeError):
         status, payload = 400, {"error": "invalid request"}
+    if status == 204:
+        return {"statusCode": 204, "headers": {k: v for k, v in API_HEADERS.items() if k != "content-type"},
+                "body": ""}
     return {"statusCode": status, "headers": dict(API_HEADERS),
             "body": json.dumps(payload, ensure_ascii=False)}
 
@@ -844,8 +853,8 @@ def lambda_handler(event: dict, _context: Any) -> dict:
 
 
 class Handler(BaseHTTPRequestHandler):
-    def _reply(self, status: int, payload: dict) -> None:
-        raw = json.dumps(payload, ensure_ascii=False).encode()
+    def _reply(self, status: int, payload: dict | None) -> None:
+        raw = b"" if status == 204 else json.dumps(payload, ensure_ascii=False).encode()
         self.send_response(status)
         for name, value in API_HEADERS.items():
             self.send_header(name, value)
@@ -860,11 +869,11 @@ class Handler(BaseHTTPRequestHandler):
             return
         raw = self.rfile.read(length).decode() if length else ""
         try:
-            request_guard(self.command, {k.lower(): v for k, v in self.headers.items()}, raw)
+            parsed = urlparse(self.path)
+            request_guard(self.command, {k.lower(): v for k, v in self.headers.items()}, raw, parsed.path)
             body = json.loads(raw) if raw else {}
             if not isinstance(body, dict):
                 raise ApiError(400, "body must be a JSON object")
-            parsed = urlparse(self.path)
             query = {k: v for k, v in parse_qs(parsed.query).items()}
             status, payload = route(self.command, parsed.path, body,
                                     {k.lower(): v for k, v in self.headers.items()}, query)
@@ -874,7 +883,7 @@ class Handler(BaseHTTPRequestHandler):
             status, payload = 400, {"error": "invalid request"}
         self._reply(status, payload)
 
-    do_GET = do_POST = do_PATCH = do_DELETE = _dispatch
+    do_GET = do_POST = do_PATCH = do_PUT = do_DELETE = _dispatch
 
     def log_message(self, fmt: str, *args: Any) -> None:
         pass

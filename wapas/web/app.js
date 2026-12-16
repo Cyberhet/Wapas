@@ -6,6 +6,7 @@ import { initRecoveryScene } from "./hero_fx.js?v=press1";
 import { initScam, renderScam } from "./scam.js";
 import { initShelf, renderShelf } from "./shelf.js";
 import { initStage } from "./stage.js?v=press2";
+import { initNetworkLink } from "./net_link.js";
 
 /* English first. The language choice is persisted in this browser only.
    Engine outputs stay canonical; only their presentation is translated. */
@@ -60,6 +61,7 @@ const I18N = {
     "nav.gaps": "Evidence",
     "nav.packet": "Packet",
     "nav.privacy": "Privacy",
+    "nav.network": "W.A.P.A.S. Network",
 
     "desk.eyebrow": "Wapas + your bank",
     "nav.faq": "Questions",
@@ -474,6 +476,7 @@ const I18N = {
     "nav.gaps": "सबूत",
     "nav.packet": "पैकेट",
     "nav.privacy": "गोपनीयता",
+    "nav.network": "W.A.P.A.S. नेटवर्क",
 
     "desk.eyebrow": "Wapas और आपका बैंक",
     "nav.faq": "सवाल",
@@ -1680,6 +1683,8 @@ initBankDesk();
 initRecoveryScene(heroScenes);
 renderI18n();
 show("act");
+// Hand-off from the W.A.P.A.S. Network (?incident=<id>#recover); runs before initHelper clears the fragment.
+initNetworkLink({ lang: () => hi() ? "hi" : "en", show });
 const landingTarget = document.getElementById(location.hash.slice(1));
 if (landingTarget?.closest("#screen-act")) landingTarget.scrollIntoView({ behavior: "instant" });
 // The first-screen entrance plays once per visit; returning home later should feel instant.

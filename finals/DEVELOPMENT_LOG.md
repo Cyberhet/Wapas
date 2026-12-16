@@ -464,3 +464,29 @@ After the fix, axe reported no violations on the landing, evidence and complaint
 Re-run on a clean `git archive` of `13e9da0`: `verify:all` exit 0 (228 rule tests, 17 bank-reply tests, Python engine and API tests, browser, UI, 2,490 visual assertions, journeys 84/24/68, critical CSS, eval); holdout 27 of 28 with only WH24 failing as documented; `security_redteam.py` 19/19; `signature_contradiction.py` OK. `gitleaks` over the release commits: nothing found.
 
 **Two tabs, corrected.** `workspace.js` `persist()` sends the whole case (`toStored`) on every save, and the server's PATCH merges top-level fields. A local test (one case, two tabs editing different fields) kept only the later tab's edit. The 29 November live result (16 of 16) covered single-field API writes. Claims in `competition/03`, `04`, `05` and `07` now say this. No code change.
+
+## 15 December 2026 · W.A.P.A.S. Network reconstruction (branch `reconstruct/network`)
+
+Requested in the project thread: website + Android app + browser extension on one backend. Backup branch `backup/pre-network-2026-12-15` = main `b760202`. Existing recovery app stays the default home; the command centre is a new page (`/network.html`). New `/v1` API in `backend/network.py` (contract `packages/contracts/NETWORK_API.md`), extension in `apps/extension`, Android in `apps/android`. Status and test counts: `docs/network/STATUS.md`. Not deployed, not merged. Note: this conflicts with the 15 Dec freeze in `HANDOFF.md`; merging needs Kirtan's decision.
+
+## 16 December 2026 · W.A.P.A.S. Network deployed to AWS
+
+Approved by Kirtan (relayed in the session) at each step: the deploy, the reviewed change set, then the clean-up and fix redeploy. Stack `wapas`, ap-south-1, stage `dev`, same URL; `IncludeCloudFront=false`, `UnderstandEnabled=0`, `SpeakEnabled=0`, `AlarmEmail` empty (alarms without email). Credentials: the account's root access key, set with `aws configure` on the release Mac; the least-privilege roles in `AWS_DEPLOY_PLAN.md` section 2 do not exist in the account, and the stack has never had a service role. **Delete that root access key after the finale.**
+
+**Before.** Live code hash matched the 11 Dec record (`PLPm9V9…`), so production was unchanged since Round 1. Rollback saved outside the repo (live template, parameters, code zip, checksum OK).
+
+**Gate on clean exports.** `git archive` of `wapas` and `packages` (the Network test reads `packages/contracts/network.json`). `8f28034` and `dadfebc`: `verify:all` exit 0 (229 engine, 64 API, 39 Network backend, 2,490 visual assertions, journeys 0 issues); holdout 27/28 (WH24 only); signature contradiction OK; red-team 19/19.
+
+**Change set `network-20261216-1219`.** Adds NetworkTable, NetworkEvidenceBucket, 4 alarms, dashboard, new API deployment; function code, environment and role (Bedrock/Transcribe removed; Network table and `network/*` objects added); compression and throttle. CasesTable, EvidenceBucket and SchedulerRole changed in metadata only (no SAM CLI on this Mac, so `aws cloudformation package` drops SAM's `SamResourceId`). No replacements; the only removal was the old API deployment.
+
+**Found in live verification.**
+- Test scripts: `wait_for_function` evaluates strings, which the stage's CSP (no `unsafe-eval`) blocks; replaced by a `page.evaluate` poll. This Mac's python.org Python needs `SSL_CERT_FILE=/etc/ssl/cert.pem` for HTTPS.
+- Real bug: a late privacy reload overwrote unsaved choices, so Save stored the defaults while showing "saved". Fixed in `web/network.js`; the journey now reproduces it (fails without the fix). Deployed as code-only change set `privacy-fix-20261216-1235`.
+- Two failed journey runs left two test accounts whose reports put the reserved demo domain `sbi-kyc-update.example` in the live feed as suspicious. Removed with the app's own `delete_account` (approved); the feed now sends `remove` for it and a fresh device gets an empty feed. Network table holds no accounts.
+
+**After.** `verify_live.py` 68/68, `live_features.py` 16/16, `network_journey.py` 16/16, health shows AI off, gzip on, live `guide.js`/`network.js` hashes equal the build, function role has no Bedrock, Polly or Transcribe. Log retention 14 days.
+
+**Clients.** Android: `assembleDebug -Pwapas.apiBaseUrl=<live base>` connects ("Connected · engine 1.0.0") and live lookups work on the emulator. Extension: `WAPAS_DEFAULT_API=<live base> npm run build` sets the default server; live lookups work. Default builds still use the local server.
+
+**Rollback.** Code: `aws lambda update-function-code` with the saved zip. Full template rollback would delete NetworkTable; do not use it unless the Network is withdrawn.
+

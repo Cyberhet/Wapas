@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="W.A.P.A.S. Network command centre: your devices, alerts, rule-based checks, reports and Evidence Capsules.">
+  <title>W.A.P.A.S. Network — command centre</title>
+  <link rel="stylesheet" href="./network.css?v=net1">
+  <link rel="icon" href="./wapas-mark.svg" type="image/svg+xml">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-n="skip">Skip to content</a>
+
+  <header class="net-header">
+    <div class="net-header-inner">
+      <a class="net-brand" href="./network.html" aria-label="W.A.P.A.S. Network">
+        <img src="./wapas-mark.svg" alt="" width="40" height="40">
+        <span><b>W.A.P.A.S.</b> <span data-n="brand.network">Network</span><small data-n="brand.tagline">Collective Protection. Individual Privacy.</small></span>
+      </a>
+      <div class="net-header-actions">
+        <a class="net-btn net-btn-quiet" href="./index.html" data-n="nav.recovery">Money gone? Start here</a>
+        <a class="net-btn net-btn-danger" href="tel:1930" data-n="nav.call">Call 1930</a>
+        <label for="netLang" class="sr-only" data-n="lang.label">Choose language</label>
+        <select id="netLang" class="net-select">
+          <option value="en" lang="en">English</option>
+          <option value="hi" lang="hi">हिन्दी</option>
+        </select>
+      </div>
+    </div>
+    <nav class="net-tabs" aria-label="Command centre sections" data-n-aria="nav.aria">
+      <a href="#dashboard" data-tab="dashboard" data-n="tab.dashboard">Dashboard</a>
+      <a href="#check" data-tab="check" data-n="tab.check">Check</a>
+      <a href="#intel" data-tab="intel" data-n="tab.intel">Fraud intelligence</a>
+      <a href="#incidents" data-tab="incidents" data-n="tab.incidents">Incidents</a>
+      <a href="#settings" data-tab="settings" data-n="tab.settings">Settings</a>
+    </nav>
+  </header>
+
+  <div id="netOffline" class="net-banner net-banner-warn" role="alert" hidden>
+    <strong data-n="offline.title">The W.A.P.A.S. server cannot be reached.</strong>
+    <span data-n="offline.body">Nothing shown here is live until it reconnects. Emergency help does not need it: call 1930 or report at cybercrime.gov.in.</span>
+    <button type="button" class="net-btn net-btn-quiet" id="netRetry" data-n="offline.retry">Try again</button>
+  </div>
+  <div id="netToast" class="net-toast" role="status" aria-live="polite"></div>
+
+  <main id="main" tabindex="-1">
+    <!-- Signed out: create an account or pair this browser -->
+    <section id="panel-signin" class="net-panel" aria-labelledby="signinTitle" hidden>
+      <h1 id="signinTitle" data-n="signin.title">Join the W.A.P.A.S. Network</h1>
+      <p class="net-lede" data-n="signin.lede">Connect this browser, your Android phone and the browser extension to one private account. No name, phone number or email is asked for.</p>
+      <div class="net-grid net-grid-2">
+        <div class="net-card">
+          <h2 data-n="signin.createTitle">New here</h2>
+          <p data-n="signin.createBody">Creates an account and keeps a device key in this browser only.</p>
+          <label for="deviceLabel" data-n="signin.label">Name for this browser</label>
+          <input id="deviceLabel" class="net-input" type="text" maxlength="60" autocomplete="off" value="Web browser">
+          <button type="button" class="net-btn net-btn-primary" id="createAccount" data-n="signin.create">Create network account</button>
+        </div>
+        <form class="net-card" id="pairForm">
+          <h2 data-n="signin.pairTitle">Already use W.A.P.A.S. on another device?</h2>
+          <p data-n="signin.pairBody">On that device choose “Connect a device” and type the 8-character code here.</p>
+          <label for="pairCode" data-n="signin.code">Pair code</label>
+          <input id="pairCode" class="net-input net-code-input" type="text" inputmode="latin" autocomplete="one-time-code" maxlength="8" pattern="[A-Za-z2-9]{8}" required spellcheck="false" autocapitalize="characters">
+          <button type="submit" class="net-btn net-btn-primary" data-n="signin.pair">Pair this browser</button>
+        </form>
+      </div>
+      <p class="net-muted" data-n="signin.emergency">You do not need an account for emergency help. Lost money? Call 1930 or report at cybercrime.gov.in now.</p>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="panel-dashboard" class="net-panel" aria-labelledby="dashTitle" hidden>
+      <h1 id="dashTitle" data-n="dash.title">Command centre</h1>
+      <div class="net-grid net-grid-2">
+        <section class="net-card" aria-labelledby="protTitle">
+          <h2 id="protTitle" data-n="dash.protection">Protection by device type</h2>
+          <ul class="net-list" id="protectionList"></ul>
+          <p class="net-muted" data-n="dash.protectionNote">Shows which kinds of device are connected to this account and when each was last active.</p>
+        </section>
+        <section class="net-card" aria-labelledby="devTitle">
+          <h2 id="devTitle" data-n="dash.devices">Connected devices</h2>
+          <ul class="net-list" id="deviceList"></ul>
+          <div class="net-actions">
+            <button type="button" class="net-btn net-btn-primary" id="makePairCode" data-n="dash.connect">Connect a device</button>
+          </div>
+          <div id="pairCodeBox" class="net-paircode" hidden>
+            <p data-n="dash.pairHow">Type this code in the W.A.P.A.S. Android app or browser extension. It works once.</p>
+            <output id="pairCodeValue" class="net-code" aria-live="polite"></output>
+            <p class="net-muted"><span data-n="dash.pairExpires">Expires</span> <time id="pairCodeExpiry"></time></p>
+          </div>
+        </section>
+      </div>
+      <section class="net-card" aria-labelledby="alertTitle">
+        <div class="net-card-head">
+          <h2 id="alertTitle" data-n="dash.alerts">Recent alerts across your devices</h2>
+          <span class="net-muted" id="alertsUpdated"></span>
+        </div>
+        <ul class="net-list" id="alertList" aria-live="polite"></ul>
+      </section>
+      <div class="net-grid net-grid-2">
+        <section class="net-card" aria-labelledby="dashIncTitle">
+          <h2 id="dashIncTitle" data-n="dash.incidents">Incidents</h2>
+          <ul class="net-list" id="dashIncidentList"></ul>
+        </section>
+        <section class="net-card" aria-labelledby="repTitle">
+          <h2 id="repTitle" data-n="dash.reports">Your reports</h2>
+          <ul class="net-list" id="reportList"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- Check -->
+    <section id="panel-check" class="net-panel" aria-labelledby="checkTitle" hidden>
+      <h1 id="checkTitle" data-n="check.title">Check a message or link</h1>
+      <p class="net-lede" data-n="check.lede">A rule-based check. The text is sent to the W.A.P.A.S. server to be checked and is not stored.</p>
+      <form class="net-card" id="checkForm">
+        <fieldset class="net-seg">
+          <legend data-n="check.what">What do you want to check?</legend>
+          <label><input type="radio" name="checkKind" value="message" checked> <span data-n="check.message">Message</span></label>
+          <label><input type="radio" name="checkKind" value="url"> <span data-n="check.url">Link (URL)</span></label>
+        </fieldset>
+        <label for="checkInput" id="checkInputLabel" data-n="check.inputMessage">Paste the message</label>
+        <textarea id="checkInput" class="net-input" rows="5" maxlength="5000" required></textarea>
+        <div class="net-actions">
+          <button type="submit" class="net-btn net-btn-primary" data-n="check.run">Run rule-based check</button>
+        </div>
+      </form>
+      <div id="checkResult" aria-live="polite"></div>
+    </section>
+
+    <!-- Fraud intelligence -->
+    <section id="panel-intel" class="net-panel" aria-labelledby="intelTitle" hidden>
+      <h1 id="intelTitle" data-n="intel.title">Fraud intelligence</h1>
+      <p class="net-lede" data-n="intel.lede">What the network knows about a phone number, link, website or UPI ID. Reports are claims from users, not proof.</p>
+      <form class="net-card" id="lookupForm">
+        <div class="net-row">
+          <div>
+            <label for="lookupType" data-n="intel.type">Type</label>
+            <select id="lookupType" class="net-select">
+              <option value="phone" data-n="type.phone">Phone number</option>
+              <option value="url" data-n="type.url">Link (URL)</option>
+              <option value="domain" data-n="type.domain">Website (domain)</option>
+              <option value="upi" data-n="type.upi">UPI ID</option>
+            </select>
+          </div>
+          <div class="net-grow">
+            <label for="lookupValue" data-n="intel.value">Value</label>
+            <input id="lookupValue" class="net-input" type="text" required autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="net-actions">
+          <button type="submit" class="net-btn net-btn-primary" data-n="intel.lookup">Look up</button>
+        </div>
+      </form>
+      <div id="lookupResult" aria-live="polite"></div>
+      <section class="net-card" aria-labelledby="feedTitle" id="feedCard">
+        <div class="net-card-head">
+          <h2 id="feedTitle" data-n="intel.feed">Network feed</h2>
+          <span class="net-muted" id="feedGenerated"></span>
+        </div>
+        <p class="net-muted" data-n="intel.feedNote">Only indicators reported by at least two separate accounts, or verified by the operator, are shared here.</p>
+        <ul class="net-list" id="feedList"></ul>
+      </section>
+    </section>
+
+    <!-- Incidents -->
+    <section id="panel-incidents" class="net-panel" aria-labelledby="incTitle" hidden>
+      <h1 id="incTitle" data-n="inc.title">Incidents and Evidence Capsule</h1>
+      <p class="net-lede" data-n="inc.lede">Keep proof of what happened in one place. Each item gets a fingerprint (SHA-256) when W.A.P.A.S receives it.</p>
+      <div class="net-grid net-grid-side">
+        <div>
+          <form class="net-card" id="incidentForm">
+            <h2 data-n="inc.new">New incident</h2>
+            <label for="incTitleInput" data-n="inc.fTitle">Short title</label>
+            <input id="incTitleInput" class="net-input" type="text" maxlength="200" required>
+            <label for="incDesc" data-n="inc.fDesc">What happened (optional)</label>
+            <textarea id="incDesc" class="net-input" rows="3" maxlength="5000"></textarea>
+            <label for="incWhen" data-n="inc.fWhen">When it happened (optional)</label>
+            <input id="incWhen" class="net-input" type="datetime-local">
+            <button type="submit" class="net-btn net-btn-primary" data-n="inc.create">Create incident</button>
+          </form>
+          <section class="net-card" aria-labelledby="incListTitle">
+            <h2 id="incListTitle" data-n="inc.list">Your incidents</h2>
+            <ul class="net-list" id="incidentList"></ul>
+          </section>
+        </div>
+        <div id="incidentDetail" class="net-card" tabindex="-1" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="panel-settings" class="net-panel" aria-labelledby="setTitle" hidden>
+      <h1 id="setTitle" data-n="set.title">Privacy and data</h1>
+      <form class="net-card" id="privacyForm">
+        <h2 data-n="set.privacy">Privacy choices</h2>
+        <label class="net-check"><input type="checkbox" id="prShare"> <span data-n="set.share">Share my reports with the network (your notes are never shared)</span></label>
+        <label class="net-check"><input type="checkbox" id="prLog"> <span data-n="set.log">Keep a list of warnings shown on my devices, so I see them here</span></label>
+        <label for="prRetention" data-n="set.retention">Keep evidence for</label>
+        <select id="prRetention" class="net-select">
+          <option value="30" data-n="set.d30">30 days</option>
+          <option value="90" data-n="set.d90">90 days</option>
+          <option value="365" data-n="set.d365">365 days</option>
+        </select>
+        <button type="submit" class="net-btn net-btn-primary" data-n="set.save">Save privacy choices</button>
+      </form>
+      <section class="net-card" aria-labelledby="dataTitle">
+        <h2 id="dataTitle" data-n="set.data">Your data</h2>
+        <p data-n="set.exportBody">Download everything W.A.P.A.S stores for this account as a JSON file.</p>
+        <button type="button" class="net-btn" id="exportData" data-n="set.export">Download my data</button>
+        <hr>
+        <p data-n="set.logoutBody">Log out removes this browser's key. Your account and other devices stay.</p>
+        <button type="button" class="net-btn" id="logout" data-n="set.logout">Log out of this browser</button>
+        <hr>
+        <p data-n="set.deleteBody">Deleting the account removes all devices, alerts, incidents and evidence, and withdraws your reports. This cannot be undone.</p>
+        <button type="button" class="net-btn net-btn-danger" id="deleteAccount" data-n="set.delete">Delete my account</button>
+        <div id="deleteConfirm" class="net-confirm" role="group" aria-labelledby="deleteConfirmText" hidden>
+          <p id="deleteConfirmText" data-n="set.deleteSure">Delete the account and everything in it?</p>
+          <button type="button" class="net-btn net-btn-danger" id="deleteYes" data-n="set.deleteYes">Yes, delete everything</button>
+          <button type="button" class="net-btn" id="deleteNo" data-n="common.cancel">Cancel</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="net-footer">
+    <p data-n="footer.honest">W.A.P.A.S. checks are rule-based. They can miss scams and can flag genuine messages. W.A.P.A.S never contacts your bank, blocks a card or files a police report for you.</p>
+    <p><a href="tel:1930" data-n="footer.call">Call 1930 (National Cyber Crime Helpline)</a> · <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener" data-n="footer.portal">Report at cybercrime.gov.in</a> · <a href="./index.html" data-n="nav.recovery">Money gone? Start here</a></p>
+  </footer>
+  <script type="module" src="./network.js?v=net1"></script>
+</body>
+</html>

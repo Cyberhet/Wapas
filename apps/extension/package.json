@@ -1,0 +1,20 @@
+{
+  "name": "wapas-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "W.A.P.A.S. browser extension (Chromium MV3)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "npm run build && node --test \"tests/unit/*.test.ts\" && node scripts/validate-manifest.mjs",
+    "test:e2e": "npm run build && node tests/e2e/e2e.mjs",
+    "package": "npm run build && node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "esbuild": "^0.24.0",
+    "playwright": "^1.49.0",
+    "typescript": "^5.6.3"
+  }
+}

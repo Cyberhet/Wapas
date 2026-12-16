@@ -1,0 +1,43 @@
+{
+  "_note": "DRAFT, NOT APPLIED. Two statements to add to wapas-cfn-exec (cfn-exec-role-policy.json) only if Kirtan approves deploying the W.A.P.A.S. Network. They let CloudFormation create, update and (on rollback) delete the two NEW resources in template.yaml: NetworkTable and NetworkEvidenceBucket. Existing CasesTable and EvidenceBucket stay read-only. Replace ACCOUNT_ID in the console only; never commit it. Delete this together with wapas-cfn-exec after the finale.",
+  "Statement": [
+    {
+      "Sid": "CreateNetworkTable",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:CreateTable",
+        "dynamodb:DescribeTable",
+        "dynamodb:UpdateTable",
+        "dynamodb:DeleteTable",
+        "dynamodb:DescribeTimeToLive",
+        "dynamodb:UpdateTimeToLive",
+        "dynamodb:DescribeContinuousBackups",
+        "dynamodb:UpdateContinuousBackups",
+        "dynamodb:ListTagsOfResource",
+        "dynamodb:TagResource",
+        "dynamodb:UntagResource"
+      ],
+      "Resource": "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/wapas-NetworkTable-*"
+    },
+    {
+      "Sid": "CreateNetworkEvidenceBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket",
+        "s3:DeleteBucket",
+        "s3:GetBucketLocation",
+        "s3:GetEncryptionConfiguration",
+        "s3:PutEncryptionConfiguration",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:PutBucketPublicAccessBlock",
+        "s3:GetBucketOwnershipControls",
+        "s3:PutBucketOwnershipControls",
+        "s3:GetLifecycleConfiguration",
+        "s3:PutLifecycleConfiguration",
+        "s3:GetBucketTagging",
+        "s3:PutBucketTagging"
+      ],
+      "Resource": "arn:aws:s3:::wapas-networkevidencebucket-*"
+    }
+  ]
+}

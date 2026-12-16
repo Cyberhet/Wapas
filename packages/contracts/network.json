@@ -1,0 +1,20 @@
+{
+  "$comment": "Shared enums and CONTROLLED DEMONSTRATION fixtures. Fixtures use reserved test names (.example TLD per RFC 2606, 555-style numbers) and are never seeded into production data. Demo data is created at runtime by tests/integration/demo_flow.py through the real API.",
+  "platforms": ["web", "android", "extension"],
+  "indicator_types": ["phone", "url", "domain", "upi", "message_pattern", "organization"],
+  "statuses": ["unknown", "no_known_reports", "unverified_report", "suspicious", "high_risk", "verified_malicious"],
+  "risk_levels": ["none_found", "low", "medium", "high"],
+  "report_categories": ["phishing", "payment_fraud", "impersonation", "fake_kyc", "digital_arrest", "job_investment", "otp_request", "other", "not_scam"],
+  "incident_statuses": ["open", "reported_to_bank", "reported_to_1930", "recovery_in_progress", "closed"],
+  "evidence_kinds": ["message_text", "url", "note", "screenshot", "transaction_ref", "page_metadata"],
+  "alert_kinds": ["warning_shown", "report_submitted", "incident_created", "network_match"],
+  "demo": {
+    "label": "CONTROLLED DEMONSTRATION DATA",
+    "sms": "Dear customer your SBI KYC is expiring today. Update now at https://sbi-kyc-update.example/login?ref=9123 or your account will be blocked. Share the OTP sent to you with our officer. Call +91 98765 43210",
+    "phish_url": "https://sbi-kyc-update.example/login",
+    "phish_domain": "sbi-kyc-update.example",
+    "phone": "+919876543210",
+    "upi": "kyc.refund.help@okdemo",
+    "legit_url": "https://example.com/"
+  }
+}
