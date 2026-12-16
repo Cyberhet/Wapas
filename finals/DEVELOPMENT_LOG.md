@@ -599,3 +599,15 @@ Deployed `feat/finale-polish` (PR 25, not merged) on the user's instruction. Sta
 - **Judge brief:** `finals/competition/14-what-makes-wapas-different.md` covers the X-factor, scalability (with a calculated ceiling, not a load test, and the feed hot spot named) and mobility. Every claim points to code.
 - **Not done.**
   - Not deployed. The GitHub release still serves extension 0.2.0, and the website's Get the apps card still says v0.2.0 · 37 KB.
+
+## 16 December 2026 (late) · PR 28, deploy, release, Lambda quota
+
+- **PR:** https://github.com/ThatKJ/Wapas/pull/28 (`feat/finale-pages`, with `main` merged in; one README conflict kept both sides).
+- **Extension install:** people opened the ZIP without extracting it. The download card and release notes now say to extract first (Windows and Mac), with a copy button for `chrome://extensions`. The extension opens a welcome tab on first install (en/hi). Checked by extracting the release ZIP and loading it in Chrome.
+- **Release `apps-2026-12-16`:** `wapas-extension-0.3.0.zip` (102,650 bytes, SHA-256 `2168d81e…`) built from `08e6001`; 0.2.0 kept for old links.
+- **AWS deploy** of `08e6001` from a clean export. Rollback package saved and its checksum verified. The change set only modified the function, API and stage and swapped the API deployment; nothing was replaced. Live files match the repo.
+- **Live checks:** Network journey 16/16. `verify_live.py` 75/76, then 76/76 on a re-run.
+  - The failure was 6 HTTP 500s out of 16 simultaneous edits to one case. CloudWatch showed exactly 6 Lambda throttles, and no edit was lost.
+  - Cause: the account's Lambda concurrency limit is 10.
+- **Quota request:** Lambda concurrent executions, 10 → 1,000 (`L-B99A9384`, ap-south-1). AWS status: CASE_OPENED, pending. Check with `aws lambda get-account-settings`.
+
