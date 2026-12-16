@@ -529,3 +529,27 @@ Approved by Kirtan and Ishan (relayed in the session). Two code-only change sets
 - The AWS stack was `UPDATE_COMPLETE` on read-only inspection. Downloaded and checksum-verified the current Lambda zip as the rollback point. The redesign and rebuilt client packages are candidates. Merge, AWS packaging and verified publication are pending Kirtan's approvals.
 - Independent Sol review identified two regressions. Restored desktop workspace access to Privacy and restored translated Marathi and Kannada category, intro and demo link in the homepage previews. Verified all three in the browser. Clean-export non-browser verification and typecheck passed, with the documented WH24 as the only strict holdout failure (27/28); signature contradiction check passed.
 - Reworked the signed-out Network page around an account-free quick check, with a labelled synthetic sample and direct paths to lookup, pairing and the homepage demo. The browser now shows `/network` while preserving query parameters and fragments from existing `network.html` bookmarks. The redesigned homepage and Network were opened at `http://localhost:8765/` and `http://localhost:8765/network`. The mobile result fits without horizontal scrolling. Local demo API flow passed 26/26, Network 40/40 and recovery API 65/65. The clean and legacy addresses also returned the expected document and base path in simulated AWS stage requests.
+
+## 16 December 2026 (evening) · Finale polish across web, Network, extension and Android
+
+Branch `feat/finale-polish`, built on `codex/wapas-demo-day` (PR 24) without changing its commits.
+
+- **Homepage.** New hero with a looping product preview. The interactive demo is now four guided steps (Android SMS check, Network reports, Chrome warning page, web dashboard). It runs the real `/v1/analyze/message` and `/v1/analyze/url` rule checks and never calls the report endpoint; the Network step is a local simulation and is labelled as such. Autoplay, keyboard tabs, reduced motion, English and Hindi.
+- **Start recovery.** The first step lists the three reports to make (1930, bank, cybercrime.gov.in) with in-memory ticks and a progress ring. `./#recover` opens it from any page, including the Network header and footer, which used to reload the homepage.
+- **Recovery screens.** `web/flow.css` loads after `rest.css` and never styles `#screen-act`. It covers the header, an animated progress rail, step headings, cards, choice tiles, the upload area, the workspace and a staggered entrance on each screen. The header matches the content width, as `visual_regression` requires.
+- **Network page.** Same primary navigation as the homepage. Large headings, rounded cards, an animated tab indicator, a risk-score meter (`data-meter`, so `data-level` stays unique to the badge) and one card per warning sign. Header targets stay at 48px.
+- **Emergency card.** New layout, same words. Still static, script-free and bilingual.
+- **Chrome extension.** CSS only (`static/ui.css`): an alarm stripe, a pulsing warning badge, a dark address bar, reason cards, pill buttons and a live protection dot.
+- **Android.** The home receipt hero became an ink status card with a pulsing shield and three stat tiles. Buttons are pills, cards rounder, and the bottom bar uses ink and lime. Existing strings only.
+- **Fixes to PR 24 behaviour.**
+  - Drafts are now skipped only for the one-click demo cases, so a case typed with sample values survives a refresh again.
+  - The bank-call test returns from the Privacy screen through a link that is still in the top nav.
+  - The homepage has a visible one-click demo link.
+
+Verification on an isolated `git archive` export of `6f848f0` (wapas + packages):
+- `verify:all` exits 0: engine 229/0, Python engine 12, Network 40, bank reply 17+6, API 65, browser 0 issues, UI audit 0 issues, visual 2,470/0, workspace 84, path 24, critical CSS 0 issues, simplicity 33/33, guide 68, bank-call passed.
+- Holdout 27/28 (WH24 only). Signature contradiction OK. Network journey 16/16. Security red-team 19/19 against a dev server from the same tree.
+- Extension: 26 unit tests, manifest check (en and hi), typecheck, and 14/14 end-to-end steps against a local backend.
+- Android: unit tests pass; debug and release APKs build. Home and Check were checked on the `cp34` emulator, where the rule check returned a real result.
+
+Not done: nothing is deployed or published. The release APK falls back to the debug signing key because no release keystore is configured, as before.
