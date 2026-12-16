@@ -230,7 +230,7 @@ textarea.net-input { resize: vertical; }
   .net-welcome { grid-template-columns: 1fr; gap: 22px; }
   .net-welcome h1 { font-size: clamp(2.6rem, 8vw, 4.4rem); }
   .net-welcome-visual { padding: 13px; }
-  .net-recovery-link { display: none; }
+  .net-header .net-recovery-link { display: inline-flex; }
   .net-access { scroll-margin-top: 12px; }
 }
 @media (max-width: 460px) {
@@ -247,4 +247,34 @@ textarea.net-input { resize: vertical; }
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: none; }
   }
+}
+
+/* ── One header across the site: same navigation as the home page ── */
+.net-header { background: rgba(252, 254, 251, .92); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
+.net-header-inner { max-width: 1360px; flex-wrap: nowrap; gap: 16px; padding: 10px clamp(16px, 3vw, 38px); }
+.net-mainnav { display: flex; align-items: center; gap: 2px; margin: 0 auto; }
+.net-mainnav a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 999px;
+  color: var(--ink2); font-size: .9375rem; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background .2s, color .2s;
+}
+.net-mainnav a:hover { background: var(--surface2); color: var(--ink); }
+.net-mainnav a[aria-current="page"] { background: var(--ink); color: #fff; font-weight: 650; }
+.net-header-actions { flex-wrap: nowrap; }
+.net-header .net-btn { min-height: 44px; border-radius: 999px; padding-inline: 18px; white-space: nowrap; }
+.net-header .net-recovery-link { background: var(--ink); border-color: var(--ink); color: #fff; }
+.net-header .net-recovery-link:hover { background: #08170f; }
+.net-header .net-select { border-radius: 999px; min-height: 44px; }
+.net-tabs { max-width: 1360px; padding-inline: clamp(16px, 3vw, 38px); scroll-snap-type: x proximity; }
+.net-tabs a { scroll-snap-align: start; }
+@media (max-width: 1180px) { .net-mainnav a { padding: 0 9px; font-size: .875rem; } }
+@media (max-width: 1020px) {
+  .net-header-inner { flex-wrap: wrap; }
+  .net-mainnav { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; }
+  .net-mainnav::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 600px) {
+  .net-header-actions { flex-wrap: wrap; width: 100%; }
+  .net-header .net-call { flex: 1 1 auto; justify-content: center; }
+  .net-header .net-recovery-link { flex: 1 1 100%; justify-content: center; order: 3; }
+  .net-tabs { -webkit-mask: linear-gradient(90deg, #000 85%, transparent); mask: linear-gradient(90deg, #000 85%, transparent); }
 }
