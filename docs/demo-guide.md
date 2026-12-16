@@ -30,6 +30,16 @@ If the AWS stack is deployed, use its API URL everywhere below instead of `http:
 
 > Dear customer your SBI KYC is expiring today. Update now at https://sbi-kyc-update.example/login?ref=9123 or your account will be blocked. Share the OTP sent to you with our officer. Call +91 98765 43210
 
+## Demo on the live AWS stack (instead of a laptop server)
+
+Live base: `https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev` (website at `/dev/`, Network at `/dev/network.html`). Data persists there and is shared with every linked device, so clean up afterwards.
+
+- **Android:** release APK `cd apps/android && ./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`. It defaults to the live base and is HTTPS-only. Install with `adb install -r`, or copy it to the phone.
+- **Extension:** `cd apps/extension && npm ci && npm run package` → `dist/wapas-extension.zip` (default server: the live base). Load unpacked from `dist/ext`.
+- **Seed step:** `python3 tests/integration/demo_seed.py https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev`. On this Mac's python.org Python, first `export SSL_CERT_FILE=/etc/ssl/cert.pem`.
+- **Straight after the demo:** `python3 tests/integration/demo_seed.py <live base> --remove`, then delete the demo account from the website (**Settings → Delete account**). Both withdraw their reports, so `sbi-kyc-update.example` leaves the shared feed.
+- **Rehearse without touching the UI:** `python3 tests/integration/demo_flow.py --base <live base>` runs the whole cross-product flow over HTTP and deletes everything it created.
+
 ## The script (rehearse to 2:45)
 
 | Time | Screen | Do | Say |
