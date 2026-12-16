@@ -14,6 +14,7 @@ body[data-view="landing"] .site-header {
   border-bottom-color: #dce8df !important;
 }
 body[data-view="landing"] .main-nav { gap: 0; }
+body[data-view="landing"] .workspace-privacy-link { display: none; }
 body[data-view="landing"] .main-nav a { padding-inline: .65rem; }
 #screen-act .showcase-hero {
   width: var(--showcase-width, min(1180px, calc(100% - 64px))) !important;

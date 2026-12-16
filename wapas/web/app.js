@@ -17,6 +17,9 @@ const SIZE_KEY = "wapas-big-text";
 const languageLabels = { en: "Choose language", hi: "भाषा चुनें", mr: "भाषा निवडा", kn: "ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ" };
 const I18N = {
   mr: {
+    "showcase.category": "UPI आणि कार्ड फसवणुकीपासून संरक्षण",
+    "showcase.intro": "Android वर संशयास्पद संदेश तपासा, Chrome मध्ये धोकादायक लिंकच्या सूचना पाहा आणि वेबसाइटवर पैसे परत मिळवण्यासाठी तुमचे प्रकरण तयार करा.",
+    "showcase.nav": "प्रात्यक्षिक पाहा",
     "showcase.headline": "फसवणूक ओळखा.",
     "showcase.headlineEnd": "पुढचे पाऊल ठरवा.",
     "landing.category": "UPI आणि कार्ड फसवणूक",
@@ -32,6 +35,9 @@ const I18N = {
     "nav.privacy": "गोपनीयता"
   },
   kn: {
+    "showcase.category": "UPI ಮತ್ತು ಕಾರ್ಡ್ ವಂಚನೆಯಿಂದ ರಕ್ಷಣೆ",
+    "showcase.intro": "Android ನಲ್ಲಿ ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶಗಳನ್ನು ಪರಿಶೀಲಿಸಿ, Chrome ನಲ್ಲಿ ಅಪಾಯಕಾರಿ ಲಿಂಕ್‌ಗಳ ಎಚ್ಚರಿಕೆಗಳನ್ನು ನೋಡಿ ಮತ್ತು ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಹಣ ವಾಪಸ್ ಪಡೆಯಲು ನಿಮ್ಮ ಪ್ರಕರಣವನ್ನು ಸಿದ್ಧಪಡಿಸಿ.",
+    "showcase.nav": "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ನೋಡಿ",
     "showcase.headline": "ವಂಚನೆಯನ್ನು ಗುರುತಿಸಿ.",
     "showcase.headlineEnd": "ಮುಂದಿನ ಹೆಜ್ಜೆ ಇಡಿ.",
     "landing.category": "UPI ಮತ್ತು ಕಾರ್ಡ್ ವಂಚನೆ",
