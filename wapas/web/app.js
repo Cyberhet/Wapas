@@ -62,6 +62,7 @@ const I18N = {
     "nav.packet": "Packet",
     "nav.privacy": "Privacy",
     "nav.network": "W.A.P.A.S. Network",
+    "nav.apps": "Get the apps",
 
     "desk.eyebrow": "Wapas + your bank",
     "nav.faq": "Questions",
@@ -477,6 +478,7 @@ const I18N = {
     "nav.packet": "पैकेट",
     "nav.privacy": "गोपनीयता",
     "nav.network": "W.A.P.A.S. नेटवर्क",
+    "nav.apps": "ऐप डाउनलोड करें",
 
     "desk.eyebrow": "Wapas और आपका बैंक",
     "nav.faq": "सवाल",

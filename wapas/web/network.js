@@ -466,6 +466,11 @@ function route() {
   $$(".net-panel").forEach((p) => { p.hidden = true; });
   const panel = needsSignIn ? $("#panel-signin") : $(`#panel-${tab}`);
   $("#signinNeeded").hidden = !needsSignIn;
+  // network.html#apps (the home page's "Get the apps" link): show the downloads card of the visible panel.
+  if (location.hash === "#apps") {
+    $("#signinNeeded").hidden = true;
+    requestAnimationFrame(() => { const c = $(".net-apps", panel); if (c) c.scrollIntoView({ block: "start" }); });
+  }
   panel.hidden = false;
   if (state.session && tab === "dashboard") { void loadDashboard(); startPolling(); } else stopPolling();
   if (state.session && tab === "incidents") void loadIncidents();
