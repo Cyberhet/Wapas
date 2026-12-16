@@ -611,3 +611,15 @@ Deployed `feat/finale-polish` (PR 25, not merged) on the user's instruction. Sta
   - Cause: the account's Lambda concurrency limit is 10.
 - **Quota request:** Lambda concurrent executions, 10 → 1,000 (`L-B99A9384`, ap-south-1). AWS status: CASE_OPENED, pending. Check with `aws lambda get-account-settings`.
 
+
+## 17 December 2026 (early) · Android 0.6.1 and redeploy (PR 30)
+
+- **Android 0.6.1** (versionCode 7), built from `main`.
+  - Lookup shows report categories by name in English and Hindi. In Hindi it no longer shows the server's English explanation.
+  - On the emulator against live: installed over 0.6.0 and kept the account. The lookup text was checked in both languages.
+- **Release:** `WAPAS-android-0.6.1.apk` (43,039,666 bytes, SHA-256 `38dec9a8…`) added; 0.6.0 kept.
+- **AWS redeploy of `245948b`** from a clean export. Rollback package saved and verified. The change set only modified the function, API and stage.
+  - Live files match the repo; the only HTML difference is the `/dev/` base tag.
+  - The download card links to 0.6.1, and PR 29's hero badge is gone.
+  - Live API 76/76, Network journey 16/16.
+- **Lambda quota request** (10 → 1,000): status CASE_OPENED, current limit 10.
