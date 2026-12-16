@@ -7,22 +7,28 @@
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="ui.css">
 </head>
-<body class="page">
-  <main class="card wide">
-    <header class="brand"><img src="icons/icon48.png" alt="" width="24" height="24"><span data-i18n="brand_name"></span></header>
-    <h1 data-i18n="opt_title"></h1>
-    <p class="muted" data-i18n="opt_intro"></p>
+<body class="page options press">
+  <main class="wrap">
+    <header class="topbar">
+      <img src="icons/wapas-mark.svg" alt="" width="26" height="26"><b data-i18n="brand_name"></b>
+      <span class="eyebrow" data-i18n="slip_kind"></span>
+    </header>
+    <div class="opt-head">
+      <p class="eyebrow" data-i18n="opt_eyebrow"></p>
+      <h1><span class="hl" data-i18n="opt_title"></span></h1>
+      <p class="lede" data-i18n="opt_intro"></p>
+    </div>
 
-    <section>
-      <h2 data-i18n="opt_modules"></h2>
+    <section class="card">
+      <h2 class="eyebrow" data-i18n="opt_modules"></h2>
       <label class="check"><input type="checkbox" id="mod-preclick"> <span><b data-i18n="mod_preclick"></b><br><small data-i18n="mod_preclick_help"></small></span></label>
       <label class="check"><input type="checkbox" id="mod-financial"> <span><b data-i18n="mod_financial"></b><br><small data-i18n="mod_financial_help"></small></span></label>
       <label class="check"><input type="checkbox" id="paused"> <span><b data-i18n="mod_paused"></b></span></label>
       <p id="modules-msg" class="msg" role="status"></p>
     </section>
 
-    <section>
-      <h2 data-i18n="opt_privacy"></h2>
+    <section class="card">
+      <h2 class="eyebrow" data-i18n="opt_privacy"></h2>
       <p id="privacy-unpaired" class="muted" data-i18n="opt_privacy_unpaired"></p>
       <form id="privacy-form" hidden>
         <label class="check"><input type="checkbox" id="log-encounters"> <span><b data-i18n="priv_log"></b><br><small data-i18n="priv_log_help"></small></span></label>
@@ -32,27 +38,27 @@
       <p class="small muted" data-i18n="priv_never"></p>
     </section>
 
-    <section>
-      <h2 data-i18n="opt_cache"></h2>
+    <section class="card">
+      <h2 class="eyebrow" data-i18n="opt_cache"></h2>
       <p id="cache-info" class="small"></p>
       <button id="clear-cache" class="secondary" data-i18n="btn_clear_cache"></button>
       <p id="cache-msg" class="msg" role="status"></p>
     </section>
 
-    <section id="devices-box" hidden>
-      <h2 data-i18n="opt_devices"></h2>
+    <section id="devices-box" class="card" hidden>
+      <h2 class="eyebrow" data-i18n="opt_devices"></h2>
       <ul id="devices" class="devices"></ul>
       <p id="devices-msg" class="msg" role="status"></p>
     </section>
 
-    <section>
-      <h2 data-i18n="opt_server"></h2>
+    <section class="card">
+      <h2 class="eyebrow" data-i18n="opt_server"></h2>
       <form id="server-form">
         <label class="label" for="api-base" data-i18n="opt_api_base"></label>
         <input id="api-base" type="url" spellcheck="false">
         <label class="label" for="web-base" data-i18n="opt_web_base"></label>
         <input id="web-base" type="url" spellcheck="false" placeholder="(same as API)">
-        <button type="submit" class="primary" data-i18n="btn_save"></button>
+        <button type="submit" class="primary"><span data-i18n="btn_save"></span> <i class="cta-arrow" aria-hidden="true">↗</i></button>
       </form>
       <p id="server-msg" class="msg" role="status"></p>
     </section>

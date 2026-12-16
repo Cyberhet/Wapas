@@ -52,8 +52,9 @@ ${common}
 ${vars(tk.color.light)}
 ${risk(false)}
 }
+/* Extension pages (class="press") always render light, like the website's print-desk look. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(:has(body.press)) {
 ${vars(tk.color.dark)}
 ${risk(true)}
   }

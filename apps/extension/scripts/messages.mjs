@@ -5,6 +5,11 @@ export const MESSAGES = {
   ext_description: ["Warns before you open sites reported to the W.A.P.A.S. Network and before you enter OTPs, PINs or card details on risky pages.", "W.A.P.A.S. नेटवर्क पर रिपोर्ट की गई साइटें खोलने से पहले, और जोखिम वाले पेजों पर OTP, PIN या कार्ड विवरण डालने से पहले चेतावनी देता है।"],
   ext_action_title: ["W.A.P.A.S. — check this site", "W.A.P.A.S. — यह साइट जाँचें"],
   brand_name: ["W.A.P.A.S.", "W.A.P.A.S."],
+  slip_kind: ["Browser protection", "ब्राउज़र सुरक्षा"],
+  slip_label: ["Live status", "लाइव स्थिति"],
+  slip_status: ["This browser", "यह ब्राउज़र"],
+  int_eyebrow: ["Warning before this site opens", "यह साइट खुलने से पहले चेतावनी"],
+  opt_eyebrow: ["Browser extension · settings", "ब्राउज़र एक्सटेंशन · सेटिंग्स"],
 
   status_unknown: ["Unknown", "अज्ञात"],
   status_no_known_reports: ["No known reports", "कोई रिपोर्ट नहीं"],
