@@ -33,6 +33,7 @@ PUBLIC_FILES: dict[str, tuple[str, str]] = {
     "/rest.css": ("rest.css", "text/css; charset=utf-8"),
     "/showcase.css": ("showcase.css", "text/css; charset=utf-8"),
     "/home.css": ("home.css", "text/css; charset=utf-8"),
+    "/flow.css": ("flow.css", "text/css; charset=utf-8"),
     "/showcase.js": ("showcase.js", "text/javascript; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
     "/tests.html": ("tests.html", "text/html; charset=utf-8"),
