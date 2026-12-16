@@ -1,5 +1,14 @@
 // Shared helpers for extension pages (popup, options, interstitial).
-export const t = (k: string, subs?: string | string[]): string => chrome.i18n.getMessage(k, subs) || k;
+import { lang, resolveLang, setLang, t } from "./lib/i18n.ts";
+import { splitHost } from "./lib/xray.ts";
+
+export { t };
+
+/** Load the language choice (Settings → Language) before the first applyI18n(). */
+export async function initLang(): Promise<void> {
+  const { settings } = await chrome.storage.local.get("settings");
+  setLang(resolveLang(settings?.lang));
+}
 
 export function applyI18n(root: ParentNode = document): void {
   root.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n!)));
@@ -7,7 +16,8 @@ export function applyI18n(root: ParentNode = document): void {
     el.setAttribute("placeholder", t(el.dataset.i18nPlaceholder!)));
   root.querySelectorAll<HTMLElement>("[data-i18n-aria]").forEach((el) =>
     el.setAttribute("aria-label", t(el.dataset.i18nAria!)));
-  document.documentElement.lang = chrome.i18n.getUILanguage().startsWith("hi") ? "hi" : "en";
+  document.documentElement.lang = lang();
+  document.body.classList.toggle("hi", lang() === "hi");
 }
 
 export class UiError extends Error {
@@ -62,4 +72,30 @@ export function $(sel: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(sel);
   if (!el) throw new Error(`missing ${sel}`);
   return el;
+}
+
+/** "login.secure." in grey, the real site in bold: the part that says who you are talking to. */
+export function hostXray(host: string): DocumentFragment {
+  const f = document.createDocumentFragment();
+  const { sub, site } = splitHost(host);
+  if (sub) {
+    const s = document.createElement("span");
+    s.className = "xr-sub";
+    s.textContent = sub;
+    f.append(s);
+  }
+  const b = document.createElement("b");
+  b.className = "xr-site";
+  b.textContent = site;
+  f.append(b);
+  return f;
+}
+
+/** 0 = nothing found … 4 = high risk. Drives the gauge and the headline; never says "safe". */
+export function severity(status: string, level: string): number {
+  if (status === "high_risk" || status === "verified_malicious" || level === "high") return 4;
+  if (status === "suspicious") return 3;
+  if (status === "unverified_report" || level === "medium") return 2;
+  if (level === "low") return 1;
+  return 0;
 }

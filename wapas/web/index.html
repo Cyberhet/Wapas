@@ -288,19 +288,9 @@
         </div>
       </section>
 
-      <section class="showcase-downloads wx-downloads" id="app-downloads" aria-labelledby="showcase-download-title">
-        <div class="showcase-download-intro"><p class="wx-eyebrow" data-i18n="wx.dl.eyebrow">Free downloads</p><h2 id="showcase-download-title" data-i18n="showcase.downloads">Use Wapas across your devices</h2><p data-i18n="showcase.downloadIntro">Install a client and pair it from the Network dashboard.</p></div>
-        <div class="showcase-download-grid">
-          <a class="showcase-download" href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/WAPAS-android-0.6.0.apk" rel="noopener">
-            <span class="showcase-icon showcase-icon-phone" aria-hidden="true"></span><span><strong data-i18n="showcase.androidDownload">Android app</strong><small data-i18n="showcase.apk">Download APK</small><em data-i18n="wx.dl.android">Android 10 or newer · 0.6.0</em></span><span class="showcase-download-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="showcase-download" href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/wapas-extension-0.2.0.zip" rel="noopener">
-            <span class="showcase-icon showcase-icon-window" aria-hidden="true"></span><span><strong data-i18n="showcase.chromeDownload">Chrome extension</strong><small data-i18n="showcase.zip">Download ZIP</small><em data-i18n="wx.dl.chrome">Load unpacked in Chrome · 0.2.0</em></span><span class="showcase-download-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="showcase-download" href="./network">
-            <span class="showcase-icon showcase-icon-file" aria-hidden="true"></span><span><strong data-i18n="showcase.network">Network dashboard</strong><small data-i18n="showcase.pair">Pair and manage devices</small><em data-i18n="wx.dl.web">No name, phone number or email needed</em></span><span class="showcase-download-arrow" aria-hidden="true">↗</span>
-          </a>
-        </div>
+      <section class="wx-get" id="app-downloads" aria-labelledby="app-downloads-title" data-apps-band>
+        <h2 id="app-downloads-title">Get the apps</h2>
+        <p><a href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/WAPAS-android-0.6.0.apk" rel="noopener">Android app (APK)</a> · <a href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/wapas-extension-0.3.0.zip" rel="noopener">Chrome extension (ZIP)</a> · <a href="./network">Network dashboard</a></p>
       </section>
       <header class="wx-sec-head" id="recovery-tools">
         <p class="wx-eyebrow" data-i18n="desk.tools">Recovery tools</p>
@@ -529,12 +519,86 @@
         </div>
       </section>
 
-      <section class="section steps-pro" id="how" aria-labelledby="howTitle">
-        <div class="ledger-head">
-          <h2 id="howTitle" data-i18n="landing.s2.title">How to build your case</h2>
-          <p class="lede" data-i18n="landing.s2.lede">You stay in control. Every fact is confirmable and every result is explainable.</p>
+      <section class="section wx-how" id="how" aria-labelledby="howTitle" data-how-step="0">
+        <header class="wx-how-head">
+          <p class="wx-eyebrow" data-i18n="landing.s2.kicker">How it works</p>
+          <h2 id="howTitle"><span data-i18n="how.title">From panic to a plan</span> <em data-i18n="how.titleEnd">in five steps.</em></h2>
+          <p class="wx-how-lede" data-i18n="how.lede">Wapas walks you from the first phone call to a complaint your bank has to answer. You confirm every fact, and every result shows the rule behind it.</p>
+          <p class="wx-how-cap"><span data-i18n="landing.s2.title">How to build your case</span><i aria-hidden="true"></i></p>
+        </header>
+        <div class="wx-how-body">
+          <div class="wx-how-steps" role="tablist" aria-labelledby="howTitle" aria-orientation="vertical">
+            <button type="button" role="tab" class="wx-how-tab" id="how-tab-0" aria-controls="how-panel-0" aria-selected="true"><span class="wx-how-n" aria-hidden="true">01</span><span class="wx-how-tt"><b data-i18n="how.s1.title">Report it, fast</b><small data-i18n="how.s1.when">Minute 0</small></span><i class="wx-how-bar" aria-hidden="true"></i></button>
+            <button type="button" role="tab" class="wx-how-tab" id="how-tab-1" aria-controls="how-panel-1" aria-selected="false" tabindex="-1"><span class="wx-how-n" aria-hidden="true">02</span><span class="wx-how-tt"><b data-i18n="how.s2.title">Add what you have</b><small data-i18n="how.s2.when">Minute 5</small></span><i class="wx-how-bar" aria-hidden="true"></i></button>
+            <button type="button" role="tab" class="wx-how-tab" id="how-tab-2" aria-controls="how-panel-2" aria-selected="false" tabindex="-1"><span class="wx-how-n" aria-hidden="true">03</span><span class="wx-how-tt"><b data-i18n="how.s3.title">Answer a few questions</b><small data-i18n="how.s3.when">Minute 8</small></span><i class="wx-how-bar" aria-hidden="true"></i></button>
+            <button type="button" role="tab" class="wx-how-tab" id="how-tab-3" aria-controls="how-panel-3" aria-selected="false" tabindex="-1"><span class="wx-how-n" aria-hidden="true">04</span><span class="wx-how-tt"><b data-i18n="how.s4.title">See what the rules say</b><small data-i18n="how.s4.when">Minute 10</small></span><i class="wx-how-bar" aria-hidden="true"></i></button>
+            <button type="button" role="tab" class="wx-how-tab" id="how-tab-4" aria-controls="how-panel-4" aria-selected="false" tabindex="-1"><span class="wx-how-n" aria-hidden="true">05</span><span class="wx-how-tt"><b data-i18n="how.s5.title">Walk in with a case</b><small data-i18n="how.s5.when">Minute 12</small></span><i class="wx-how-bar" aria-hidden="true"></i></button>
+            <div class="wx-how-cta">
+              <a class="btn btn-primary" href="#recover" data-how-start><span data-i18n="how.start">Start my case</span> <span aria-hidden="true">↗</span></a>
+              <button type="button" class="btn btn-ghost" data-go="demo" data-i18n="how.sample">Try a sample case</button>
+            </div>
+          </div>
+          <div class="wx-how-stage">
+            <div class="wx-how-glow" aria-hidden="true"></div>
+            <!-- 1 · report -->
+            <section class="wx-how-panel" id="how-panel-0" role="tabpanel" aria-labelledby="how-tab-0" data-how-panel="0">
+              <p class="wx-how-say" data-i18n="how.s1.body">Call 1930, call your bank and report at cybercrime.gov.in. Wapas lists all three and ticks them off with you. The sooner you report, the better the chance the money can still be stopped.</p>
+              <div class="wx-how-scene wx-sc-call" aria-hidden="true">
+                <div class="wx-sc-dial"><span class="wx-sc-ring"></span><span class="wx-sc-ring"></span><b>1930</b><small data-i18n="how.s1.calling">Calling the cyber crime helpline</small><time class="wx-sc-timer">00:42</time></div>
+                <ul class="wx-sc-checks">
+                  <li><i></i><span data-i18n="how.s1.c1">Called 1930 · wrote down the number</span></li>
+                  <li><i></i><span data-i18n="how.s1.c2">Called the bank · card and UPI blocked</span></li>
+                  <li><i></i><span data-i18n="how.s1.c3">Filed at cybercrime.gov.in</span></li>
+                </ul>
+              </div>
+            </section>
+            <!-- 2 · evidence -->
+            <section class="wx-how-panel" id="how-panel-1" role="tabpanel" aria-labelledby="how-tab-1" data-how-panel="1" hidden>
+              <p class="wx-how-say" data-i18n="how.s2.body">Paste the bank SMS or upload a screenshot. Wapas picks out the amount, the time and the reference, and you confirm each one before it is used.</p>
+              <div class="wx-how-scene wx-sc-scan" aria-hidden="true">
+                <div class="wx-sc-sms"><b>AX-SBIINB</b><p data-i18n="how.s2.sms">Rs 24,999.00 debited from A/c XX4821 on 14-12-26 21:42 by UPI ref 435188201197. Not you? Call 1800 1234.</p><span class="wx-sc-beam"></span></div>
+                <div class="wx-sc-chips">
+                  <span><small data-i18n="how.s2.amount">Amount</small><b>₹24,999</b><i>✓</i></span>
+                  <span><small data-i18n="how.s2.time">When</small><b data-i18n="how.s2.timeV">14 Dec, 9:42 pm</b><i>✓</i></span>
+                  <span><small data-i18n="how.s2.ref">UPI reference</small><b>4351 8820 1197</b><i>✓</i></span>
+                </div>
+              </div>
+            </section>
+            <!-- 3 · questions -->
+            <section class="wx-how-panel" id="how-panel-2" role="tabpanel" aria-labelledby="how-tab-2" data-how-panel="2" hidden>
+              <p class="wx-how-say" data-i18n="how.s3.body">Plain questions, one at a time, about what happened and what you have already done. “Not sure” is always an answer.</p>
+              <div class="wx-how-scene wx-sc-ask" aria-hidden="true">
+                <div class="wx-sc-q"><small data-i18n="how.s3.qn">Question 3 of 6</small><b data-i18n="how.s3.q">When did you first tell your bank?</b>
+                  <div class="wx-sc-opts"><span data-i18n="how.s3.o1">Same day</span><span class="on" data-i18n="how.s3.o2">Next day</span><span data-i18n="how.s3.o3">Later</span><span data-i18n="q.unsure">Not sure</span></div>
+                </div>
+                <div class="wx-sc-dots"><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
+              </div>
+            </section>
+            <!-- 4 · rules -->
+            <section class="wx-how-panel" id="how-panel-3" role="tabpanel" aria-labelledby="how-tab-3" data-how-panel="3" hidden>
+              <p class="wx-how-say" data-i18n="how.s4.body">Wapas applies the RBI’s 2017 rules to your own dates and shows each rule it used. It is a rule-based check, not AI, and it is not a promise of a refund.</p>
+              <div class="wx-how-scene wx-sc-rule" aria-hidden="true">
+                <div class="wx-sc-track"><span class="z0"><b data-i18n="how.s4.z0">Days 0–3</b><small data-i18n="how.s4.z0s">You may lose nothing</small></span><span class="z1"><b data-i18n="how.s4.z1">Days 4–7</b><small data-i18n="how.s4.z1s">Your loss is capped</small></span><span class="z2"><b data-i18n="how.s4.z2">After 7</b><small data-i18n="how.s4.z2s">Bank’s own policy</small></span><em class="wx-sc-pin"><b data-i18n="how.s4.pin">You told the bank on day 1</b></em></div>
+                <p class="wx-sc-cite"><span data-i18n="how.s4.cite">RBI circular, 6 July 2017 · limiting customer liability</span><span class="wx-sc-tag" data-i18n="how.s4.tag">Rule-based · not AI</span></p>
+              </div>
+            </section>
+            <!-- 5 · packet -->
+            <section class="wx-how-panel" id="how-panel-4" role="tabpanel" aria-labelledby="how-tab-4" data-how-panel="4" hidden>
+              <p class="wx-how-say" data-i18n="how.s5.body">Get the complaint for your bank, your call notes, a dated timeline and reminders for every deadline. If the bank does not answer in 30 days, the letter to the RBI Ombudsman is ready too.</p>
+              <div class="wx-how-scene wx-sc-docs" aria-hidden="true">
+                <span class="d1"><b data-i18n="how.s5.d1">Complaint to your bank</b><i></i><i></i><i></i></span>
+                <span class="d2"><b data-i18n="how.s5.d2">1930 call sheet</b><i></i><i></i></span>
+                <span class="d3"><b data-i18n="how.s5.d3">Evidence timeline</b><i></i><i></i><i></i></span>
+                <span class="d4"><b data-i18n="how.s5.d4">Letter to the Ombudsman</b><i></i><i></i></span>
+                <em class="wx-sc-ics" data-i18n="how.s5.ics">Reminders added to your calendar</em>
+              </div>
+            </section>
+          </div>
         </div>
-        <div class="shelf" id="shelf" data-step="all"></div>
+        <div class="wx-how-shelf">
+          <h3 data-i18n="how.shelf">Every document Wapas writes for you</h3>
+          <div class="shelf" id="shelf" data-step="all"></div>
+        </div>
       </section>
 
       <section class="section faq" id="faq" aria-labelledby="faqTitle">
@@ -931,6 +995,7 @@
        placed before the module so scripts only run once they have loaded. -->
   <link rel="stylesheet" href="./rest.css?v=split1">
   <link rel="stylesheet" href="./flow.css?v=1">
-  <script type="module" src="./app.js?v=wx1"></script>
+  <link rel="stylesheet" href="./pages.css?v=3">
+  <script type="module" src="./app.js?v=wx3"></script>
 </body>
 </html>

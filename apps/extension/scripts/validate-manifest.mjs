@@ -17,7 +17,7 @@ need(!m.background?.scripts && !m.background?.page, "MV2 background scripts/page
 need(!m.browser_action && !m.page_action, "MV2 browser_action/page_action not allowed");
 need(!(m.permissions ?? []).includes("webRequestBlocking"), "webRequestBlocking not allowed in MV3");
 need(typeof m.content_security_policy !== "string", "MV3 content_security_policy must be an object");
-const allowed = new Set(["storage", "alarms", "declarativeNetRequest", "declarativeNetRequestWithHostAccess", "tabs", "activeTab", "webNavigation"]);
+const allowed = new Set(["storage", "alarms", "declarativeNetRequest", "declarativeNetRequestWithHostAccess", "tabs", "activeTab", "webNavigation", "contextMenus"]);
 for (const p of m.permissions ?? []) need(allowed.has(p), `permission not in the minimal allow-list: ${p}`);
 for (const h of m.host_permissions ?? []) need(!(m.permissions ?? []).includes(h), `host pattern ${h} belongs in host_permissions`);
 

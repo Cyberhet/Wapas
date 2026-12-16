@@ -3,8 +3,9 @@ import { ApiError, apiFetch } from "./lib/api.ts";
 import { assessLocal, type LocalAssessment } from "./lib/assess.ts";
 import { indicatorKey, normalizeDomain, normalizeUrl } from "./lib/normalize.ts";
 import { buildDnrRules, buildOverrideRule, INTERSTITIAL_PATH } from "./lib/rules.ts";
+import { resolveLang, setLang, t } from "./lib/i18n.ts";
 import {
-  type Account, DEFAULT_SETTINGS, EMPTY_FEED, type FeedCache, type FeedIndicator, type Settings, type Status,
+  type Account, DEFAULT_SETTINGS, EMPTY_FEED, type FeedCache, type FeedIndicator, type Golden, type Settings, type Stats, type Status,
 } from "./lib/types.ts";
 import { combinedRiskLevel, STATUS_RANK } from "./lib/warning.ts";
 
@@ -12,6 +13,9 @@ const SYNC_ALARM = "wapas-feed-sync";
 const SYNC_MINUTES = 15;
 const FULL_RESYNC_MS = 6 * 60 * 60 * 1000;
 const ALERT_DEDUPE_MS = 10 * 60 * 1000;
+const GOLDEN_ALARM = "wapas-golden-hour";
+const GOLDEN_MAX_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_MESSAGE = 5000;
 
 // ---------- storage helpers ----------
 async function getSettings(): Promise<Settings> {
@@ -42,6 +46,66 @@ async function getFeed(): Promise<FeedCache> {
 async function saveFeed(feed: FeedCache): Promise<void> {
   await chrome.storage.local.set({ feed });
 }
+// ---------- on-device counters ----------
+let statsQueue: Promise<unknown> = Promise.resolve();
+async function getStats(): Promise<Stats> {
+  const { stats } = await chrome.storage.local.get("stats");
+  return { warnings: 0, xray: 0, reports: 0, since: new Date().toISOString(), ...(stats ?? {}) } as Stats;
+}
+function bump(k: "warnings" | "xray" | "reports"): Promise<unknown> {
+  // Serialised so two quick events never overwrite each other.
+  statsQueue = statsQueue.then(async () => {
+    const s = await getStats();
+    s[k] += 1;
+    await chrome.storage.local.set({ stats: s });
+  }).catch(() => {});
+  return statsQueue;
+}
+
+// ---------- golden hour ----------
+async function getGolden(): Promise<Golden | null> {
+  const { golden } = await chrome.storage.local.get("golden");
+  return (golden as Golden) ?? null;
+}
+function badgeText(ms: number): string {
+  const m = Math.max(0, Math.floor(ms / 60000));
+  if (m < 60) return `${m}m`;
+  return `${Math.min(99, Math.floor(m / 60))}h`;
+}
+async function paintGolden(): Promise<void> {
+  let g = await getGolden();
+  if (g && Date.now() - g.startedAt > GOLDEN_MAX_MS) {
+    await chrome.storage.local.remove("golden");
+    g = null;
+  }
+  if (!g) {
+    await chrome.action.setBadgeText({ text: "" });
+    await chrome.alarms.clear(GOLDEN_ALARM);
+    return;
+  }
+  const ms = Date.now() - g.startedAt;
+  await chrome.action.setBadgeBackgroundColor({ color: ms < 60 * 60 * 1000 ? "#b42318" : "#a15c07" });
+  await chrome.action.setBadgeTextColor?.({ color: "#ffffff" });
+  await chrome.action.setBadgeText({ text: badgeText(ms) });
+  if (!(await chrome.alarms.get(GOLDEN_ALARM))) await chrome.alarms.create(GOLDEN_ALARM, { periodInMinutes: 1 });
+}
+
+// ---------- right-click "Check with W.A.P.A.S." ----------
+async function setupMenus(): Promise<void> {
+  setLang(resolveLang((await getSettings()).lang));
+  await chrome.contextMenus.removeAll();
+  chrome.contextMenus.create({ id: "wapas-link", title: t("ctx_link"), contexts: ["link"] });
+  chrome.contextMenus.create({ id: "wapas-text", title: t("ctx_text"), contexts: ["selection"] });
+}
+chrome.contextMenus.onClicked.addListener(async (info) => {
+  const value = info.menuItemId === "wapas-link" ? info.linkUrl ?? "" : (info.selectionText ?? "").slice(0, MAX_MESSAGE);
+  if (!value) return;
+  const kind = info.menuItemId === "wapas-link" || /^https?:\/\/\S+$/i.test(value.trim()) ? "url" : "text";
+  // Handed over in session storage, never in the page address.
+  await chrome.storage.session.set({ pendingCheck: { kind, value: value.trim() } });
+  await chrome.windows.create({ url: chrome.runtime.getURL("popup.html?pending=1"), type: "popup", width: 420, height: 720 });
+});
+
 function webBase(s: Settings): string {
   return (s.webBase || s.apiBase).replace(/\/+$/, "");
 }
@@ -217,6 +281,7 @@ chrome.webNavigation.onBeforeNavigate.addListener(async (d) => {
 
 // ---------- alerts ----------
 async function warningShown(url: string, surface: "interstitial" | "banner"): Promise<{ posted: boolean }> {
+  await bump("warnings");
   const s = await getSettings();
   const acc = await getAccount();
   if (!acc || !s.privacy.log_encounters) return { posted: false };
@@ -296,6 +361,7 @@ async function report(url: string, category: string) {
     { "Idempotency-Key": crypto.randomUUID() },
   );
   void syncFeed();
+  if (!data.duplicate) await bump("reports");
   return { httpStatus: status, ...data };
 }
 
@@ -339,9 +405,11 @@ type Msg = { type: string; [k: string]: unknown };
 async function handle(msg: Msg, sender: chrome.runtime.MessageSender): Promise<unknown> {
   switch (msg.type) {
     case "getState": {
-      const [settings, account, feed] = await Promise.all([getSettings(), getAccount(), getFeed()]);
+      const [settings, account, feed, stats, golden] = await Promise.all([getSettings(), getAccount(), getFeed(), getStats(), getGolden()]);
       return {
         settings,
+        stats,
+        golden,
         webBase: webBase(settings),
         account: account ? { account_id: account.account_id, device_id: account.device_id } : null,
         feed: { generated_at: feed.generated_at, last_sync_at: feed.last_sync_at, last_attempt_at: feed.last_attempt_at,
@@ -367,11 +435,50 @@ async function handle(msg: Msg, sender: chrome.runtime.MessageSender): Promise<u
     }
     case "pageCheck": {
       const s = await getSettings();
-      if (s.paused || !s.modules.financial) return { banner: false };
+      const lang = resolveLang(s.lang);
+      if (s.paused) return { banner: false, xray: false, lang };
       const a = await localAssess(String(msg.url));
-      return { banner: a.decision.financialBanner, status: a.status, level: a.heuristics.level,
-        signals: a.heuristics.signals.map((x) => x.id), domain: a.domain };
+      return { banner: s.modules.financial && a.decision.financialBanner, xray: s.modules.xray, lang, status: a.status,
+        level: a.heuristics.level, signals: a.heuristics.signals.map((x) => x.id), domain: a.domain };
     }
+    case "linkCheck": {
+      // Link X-ray: cached network data + rule-based URL checks only. No network request.
+      const s = await getSettings();
+      if (s.paused || !s.modules.xray) return { off: true };
+      const a = await localAssess(String(msg.url));
+      return { domain: a.domain, host: a.heuristics.host, status: a.status, level: a.heuristics.level,
+        signals: a.heuristics.signals.map((x) => x.id), reports: a.match?.report_count ?? 0 };
+    }
+    case "xrayShown":
+      await bump("xray");
+      return { ok: true };
+    case "resetStats":
+      await chrome.storage.local.set({ stats: { warnings: 0, xray: 0, reports: 0, since: new Date().toISOString() } });
+      return getStats();
+    case "analyzeMessage": {
+      const text = String(msg.text ?? "").trim().slice(0, MAX_MESSAGE);
+      if (!text) throw new ApiError(400, "bad_request", "Paste a message first.");
+      const { data } = await api("POST", "/v1/analyze/message", { text }, {}, false);
+      return data;
+    }
+    case "goldenStart": {
+      const ago = Math.min(Math.max(Number(msg.minutesAgo) || 0, 0), 24 * 60);
+      const g: Golden = { startedAt: Date.now() - ago * 60000, steps: {} };
+      await chrome.storage.local.set({ golden: g });
+      await paintGolden();
+      return g;
+    }
+    case "goldenStep": {
+      const g = await getGolden();
+      if (!g) return null;
+      g.steps[String(msg.id)] = !!msg.done;
+      await chrome.storage.local.set({ golden: g });
+      return g;
+    }
+    case "goldenStop":
+      await chrome.storage.local.remove("golden");
+      await paintGolden();
+      return { ok: true };
     case "sync":
       return syncFeed(!!msg.full);
     case "setPaused": {
@@ -380,8 +487,10 @@ async function handle(msg: Msg, sender: chrome.runtime.MessageSender): Promise<u
       return s;
     }
     case "saveSettings": {
-      const s = await saveSettings(msg.patch as Partial<Settings>);
+      const patch = msg.patch as Partial<Settings>;
+      const s = await saveSettings(patch);
       await applyRules();
+      if (patch.lang) await setupMenus().catch(() => {});
       return s;
     }
     case "createAccount":
@@ -453,12 +562,18 @@ async function ensureAlarm(): Promise<void> {
 }
 chrome.alarms.onAlarm.addListener((a) => {
   if (a.name === SYNC_ALARM) void syncFeed();
+  if (a.name === GOLDEN_ALARM) void paintGolden();
 });
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
+  // First install only: open a tab that confirms it worked and says how to pin the icon.
+  if (details.reason === "install") void chrome.tabs.create({ url: chrome.runtime.getURL("options.html?welcome=1") }).catch(() => {});
   void ensureAlarm();
   void syncFeed(true);
+  void setupMenus().catch(() => {});
+  void paintGolden();
 });
 chrome.runtime.onStartup.addListener(() => {
   void ensureAlarm();
   void syncFeed();
+  void paintGolden();
 });

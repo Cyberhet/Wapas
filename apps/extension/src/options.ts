@@ -1,4 +1,5 @@
-import { $, applyI18n, errorText, fmtTime, send, t } from "./ui.ts";
+import { $, applyI18n, errorText, fmtTime, initLang, send, t } from "./ui.ts";
+import { resolveLang, setLang } from "./lib/i18n.ts";
 import { DEFAULT_API_BASE } from "./lib/types.ts";
 
 function msg(sel: string, text: string, error = false): void {
@@ -11,6 +12,10 @@ async function load(): Promise<void> {
   const st = await send<any>({ type: "getState" });
   ($("#mod-preclick") as HTMLInputElement).checked = st.settings.modules.preClick;
   ($("#mod-financial") as HTMLInputElement).checked = st.settings.modules.financial;
+  ($("#mod-xray") as HTMLInputElement).checked = st.settings.modules.xray;
+  ($("#lang") as HTMLSelectElement).value = st.settings.lang ?? "auto";
+  document.body.dataset.paused = String(st.settings.paused);
+  renderStats(st.stats);
   ($("#paused") as HTMLInputElement).checked = st.settings.paused;
   ($("#api-base") as HTMLInputElement).value = st.settings.apiBase;
   ($("#web-base") as HTMLInputElement).value = st.settings.webBase;
@@ -61,7 +66,27 @@ async function loadDevices(): Promise<void> {
   }
 }
 
-for (const id of ["#mod-preclick", "#mod-financial", "#paused"]) {
+function renderStats(s: any): void {
+  $("#stat-warnings").textContent = String(s?.warnings ?? 0);
+  $("#stat-xray").textContent = String(s?.xray ?? 0);
+  $("#stat-reports").textContent = String(s?.reports ?? 0);
+  $("#stats-since").textContent = t("stats_since", fmtTime(s?.since));
+}
+
+$("#reset-stats").addEventListener("click", async () => {
+  renderStats(await send<any>({ type: "resetStats" }));
+  msg("#modules-msg", t("stats_reset"));
+});
+
+$("#lang").addEventListener("change", async () => {
+  const v = ($("#lang") as HTMLSelectElement).value as "auto" | "en" | "hi";
+  await send({ type: "saveSettings", patch: { lang: v } });
+  setLang(resolveLang(v));
+  applyI18n();
+  await load();
+});
+
+for (const id of ["#mod-preclick", "#mod-financial", "#mod-xray", "#paused"]) {
   $(id).addEventListener("change", async () => {
     await send({
       type: "saveSettings",
@@ -70,9 +95,11 @@ for (const id of ["#mod-preclick", "#mod-financial", "#paused"]) {
         modules: {
           preClick: ($("#mod-preclick") as HTMLInputElement).checked,
           financial: ($("#mod-financial") as HTMLInputElement).checked,
+          xray: ($("#mod-xray") as HTMLInputElement).checked,
         },
       },
     });
+    document.body.dataset.paused = String(($("#paused") as HTMLInputElement).checked);
     msg("#modules-msg", t("saved"));
   });
 }
@@ -114,5 +141,8 @@ $("#clear-cache").addEventListener("click", async () => {
   await load();
 });
 
-applyI18n();
-void load();
+void initLang().then(() => {
+  applyI18n();
+  if (new URLSearchParams(location.search).get("welcome") === "1") $("#welcome").hidden = false;
+  return load();
+});

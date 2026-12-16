@@ -553,3 +553,61 @@ Verification on an isolated `git archive` export of `6f848f0` (wapas + packages)
 - Android: unit tests pass; debug and release APKs build. Home and Check were checked on the `cp34` emulator, where the rule check returned a real result.
 
 Not done: nothing is deployed or published. The release APK falls back to the debug signing key because no release keystore is configured, as before.
+
+## 16 December 2026 (evening) · Finale polish deployed to AWS
+
+Deployed `feat/finale-polish` (PR 25, not merged) on the user's instruction. Stack `wapas`, ap-south-1, stage `dev`, parameters unchanged (`UsePreviousValue`). A rollback zip was saved and checksum-verified before each step, and both change sets changed only the function code and the API deployment, with no replacements.
+
+- **Change set `finale-polish-20261216-1803` (`c041c95`).** Live API 73/73, features 16/16 and demo flow 26/26. The live Network journey failed at step 1: after a quick check the address became `/dev/#check`. Codex's `a96c3a0` adds `<base href="/dev/">` to the Network page, so every bare `#hash` link and `pushState("#…")` resolved to the stage root. The tabs, Get the apps, the skip link and the incident buttons all opened the homepage. Local runs serve no base tag, so no test caught it before AWS.
+- **Fixes.**
+  - `6f5da06`: `pushState` keeps the page path.
+  - `4ac053d`: a delegated click handler sets the hash on the Network page for in-page links, leaving earlier handlers in charge.
+  - Both were reproduced and verified locally by injecting a base tag.
+- **Gate on `4ac053d`** (clean export): `verify:all` 0, holdout 27/28 (WH24), signature OK, Network journey 16/16, red-team 19/19.
+- **Change set `finale-links-20261216-1815` (`4ac053d`).**
+  - The served JS, CSS and emergency card match the build. The HTML differs only by the injected base tag.
+  - Live: API 73/73, features 16/16, Network journey 16/16, demo flow 26/26 (4/4 accounts and 1/1 case deleted).
+  - Navigation: 19/19 at 1440 and 390 wide.
+  - Product demo autoplay in English and Hindi: two analyze calls, no page errors.
+
+**Not done:** the GitHub release `apps-2026-12-16` still serves the earlier APK and extension builds.
+
+## 16 December 2026 (night) · Pages rebuilt and the extension redesigned (branch `feat/finale-pages`, not pushed)
+
+- **Web (`da3d5b0`).**
+  - How it works is now a five-step interactive story.
+  - Get the apps is one shared section on the homepage and the Network page.
+  - The Network page has an animated explainer of how reports become warnings.
+  - Everything is in English and Hindi. The Network journey passes 16/16.
+- **Extension 0.3.0.**
+  - New look: an animated shield popup with tabs, a full-screen warning page and a settings page.
+  - Link X-ray: an offline hover check that catches text/destination mismatches and shows the real site.
+  - Check a message: a popup tab that calls `POST /v1/analyze/message`.
+  - Right-click "Check with W.A.P.A.S.": adds the `contextMenus` permission.
+  - Golden-hour timer: a toolbar badge plus the 1930, bank, cybercrime.gov.in and evidence steps.
+  - Counters kept on the device only.
+  - An English/Hindi switch that works without restarting Chrome.
+  - New ink-and-lime icons.
+- **Extension checks.**
+  - Unit tests 29/29; manifest OK (5 permissions, 109 keys in en and hi); typecheck clean.
+  - End-to-end 20/20 against a local backend, 6 of them new.
+  - The production build was checked against the live stage.
+- **Gate fix (`dda8e77`).** The browser journey caught that the How it works rebuild had dropped the established "How to build your case" wording. It is back as a caption, in English and Hindi.
+- **Gate on `dda8e77`** (clean `git archive` export of wapas + packages):
+  - `verify:all` exits 0: browser 0 issues, UI audit 0, visual 2,470/0, workspace 84, path 24, critical CSS 0, simplicity 33/33, guide 68, bank-call passed.
+  - Holdout 27/28 (WH24 only). Signature check OK. Network journey 16/16. Security red-team 19/19 against a local dev server.
+- **Judge brief:** `finals/competition/14-what-makes-wapas-different.md` covers the X-factor, scalability (with a calculated ceiling, not a load test, and the feed hot spot named) and mobility. Every claim points to code.
+- **Not done.**
+  - Not deployed. The GitHub release still serves extension 0.2.0, and the website's Get the apps card still says v0.2.0 · 37 KB.
+
+## 16 December 2026 (late) · PR 28, deploy, release, Lambda quota
+
+- **PR:** https://github.com/ThatKJ/Wapas/pull/28 (`feat/finale-pages`, with `main` merged in; one README conflict kept both sides).
+- **Extension install:** people opened the ZIP without extracting it. The download card and release notes now say to extract first (Windows and Mac), with a copy button for `chrome://extensions`. The extension opens a welcome tab on first install (en/hi). Checked by extracting the release ZIP and loading it in Chrome.
+- **Release `apps-2026-12-16`:** `wapas-extension-0.3.0.zip` (102,650 bytes, SHA-256 `2168d81e…`) built from `08e6001`; 0.2.0 kept for old links.
+- **AWS deploy** of `08e6001` from a clean export. Rollback package saved and its checksum verified. The change set only modified the function, API and stage and swapped the API deployment; nothing was replaced. Live files match the repo.
+- **Live checks:** Network journey 16/16. `verify_live.py` 75/76, then 76/76 on a re-run.
+  - The failure was 6 HTTP 500s out of 16 simultaneous edits to one case. CloudWatch showed exactly 6 Lambda throttles, and no edit was lost.
+  - Cause: the account's Lambda concurrency limit is 10.
+- **Quota request:** Lambda concurrent executions, 10 → 1,000 (`L-B99A9384`, ap-south-1). AWS status: CASE_OPENED, pending. Check with `aws lambda get-account-settings`.
+

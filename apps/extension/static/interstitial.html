@@ -7,59 +7,71 @@
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="ui.css">
 </head>
-<body class="page interstitial press">
-  <main class="sheet" aria-labelledby="title">
-    <header class="topbar">
-      <img src="icons/wapas-mark.svg" alt="" width="26" height="26"><b data-i18n="brand_name"></b>
-      <span class="eyebrow" data-i18n="int_eyebrow"></span>
+<body class="interstitial press">
+  <div class="int-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+  <main class="int" aria-labelledby="title">
+    <header class="int-top">
+      <img src="icons/wapas-mark.svg" alt="" width="30" height="30"><b data-i18n="brand_name"></b>
+      <span class="int-kicker" data-i18n="int_eyebrow"></span>
     </header>
 
-    <div class="int-head">
-      <div>
-        <h1><span id="title" class="hl" data-i18n="int_title"></span></h1>
-        <p class="target-line"><span data-i18n="int_you_were_going"></span> <strong id="domain"></strong></p>
-      </div>
-      <span class="stamp" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L2.8 19.5h18.4L12 3.5z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>
-      </span>
-    </div>
-
-    <div class="slip-strip"><p class="mono" id="target"></p></div>
-
-    <section class="row facts">
-      <div>
-        <h2 class="eyebrow" data-i18n="label_network_status"></h2>
-        <div id="status" data-testid="status"></div>
-        <p class="note" id="status-note"></p>
+    <section class="int-hero">
+      <div class="emblem" aria-hidden="true">
+        <i class="wave"></i><i class="wave"></i><i class="wave"></i>
+        <span class="emblem-core">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg>
+        </span>
       </div>
       <div>
-        <h2 class="eyebrow" data-i18n="label_rule_check"></h2>
-        <div id="level"></div>
+        <h1 id="title" data-i18n="int_title"></h1>
+        <p class="int-going"><span data-i18n="int_you_were_going"></span></p>
+        <p class="int-domain"><span class="label" data-i18n="int_real_site"></span><strong id="domain"></strong></p>
+        <p class="int-target mono" id="target"></p>
       </div>
     </section>
 
-    <h2 class="eyebrow" data-i18n="label_reasons"></h2>
-    <ul id="reasons"></ul>
-    <p class="small muted" id="interception"></p>
-    <p class="small muted" id="cache"></p>
-    <p class="small muted" data-i18n="disclaimer"></p>
+    <div class="int-grid">
+      <section class="int-facts">
+        <div class="fact">
+          <h2 class="label" data-i18n="label_network_status"></h2>
+          <div id="status" data-testid="status"></div>
+          <p class="note" id="status-note"></p>
+        </div>
+        <div class="fact">
+          <h2 class="label" data-i18n="label_rule_check"></h2>
+          <div id="level"></div>
+          <p class="tag" data-i18n="tag_rules"></p>
+        </div>
+      </section>
 
-    <div class="actions">
-      <button id="back" class="primary"><span data-i18n="btn_go_back"></span> <i class="cta-arrow" aria-hidden="true">↖</i></button>
-      <button id="report" class="secondary" data-i18n="btn_report"></button>
-      <button id="recover" class="danger" data-i18n="btn_lost_money"></button>
+      <section class="int-why">
+        <h2 class="label" data-i18n="label_reasons"></h2>
+        <ul id="reasons"></ul>
+        <p class="int-tip" data-i18n="int_tip"></p>
+      </section>
+    </div>
+
+    <div class="int-actions">
+      <button id="back" class="go-safe"><span data-i18n="btn_go_back"></span> <i aria-hidden="true">↩</i></button>
+      <button id="report" class="ghost" data-i18n="btn_report"></button>
+      <button id="recover" class="ghost danger" data-i18n="btn_lost_money"></button>
       <a id="recover-fallback" hidden target="_blank" rel="noopener" data-i18n="link_recovery_no_account"></a>
     </div>
     <p id="msg" class="msg" role="status" aria-live="polite"></p>
 
-    <details id="override-box">
-      <summary data-i18n="int_override_summary"></summary>
-      <label class="check"><input type="checkbox" id="understand"> <span data-i18n="int_override_ack"></span></label>
-      <button id="continue" class="secondary" data-i18n="btn_continue"></button>
-      <p class="small muted" data-i18n="int_override_scope"></p>
-    </details>
-    <p id="no-override" hidden class="note" data-i18n="int_no_override"></p>
-    <p class="helpline small" data-i18n="helpline"></p>
+    <footer class="int-foot">
+      <p class="small" id="interception"></p>
+      <p class="small" id="cache"></p>
+      <p class="small" data-i18n="disclaimer"></p>
+      <details id="override-box">
+        <summary data-i18n="int_override_summary"></summary>
+        <label class="check"><input type="checkbox" id="understand"> <span data-i18n="int_override_ack"></span></label>
+        <button id="continue" class="ghost" data-i18n="btn_continue"></button>
+        <p class="small" data-i18n="int_override_scope"></p>
+      </details>
+      <p id="no-override" hidden class="note" data-i18n="int_no_override"></p>
+      <p class="helpline" data-i18n="helpline"></p>
+    </footer>
   </main>
   <script type="module" src="interstitial.js"></script>
 </body>
