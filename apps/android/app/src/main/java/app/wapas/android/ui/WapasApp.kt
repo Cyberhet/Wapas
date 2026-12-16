@@ -1,5 +1,7 @@
 package app.wapas.android.ui
 
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -112,25 +114,10 @@ private fun WapasShell(vm: MainViewModel, actions: PlatformActions) {
     val p = LocalPalette.current
     val reduce = LocalReduceMotion.current
     val accent = vm.tab.accent()
-    val glow by animateColorAsState(accent.glow, tween(700), label = "bgGlow")
-    val main by animateColorAsState(accent.main, tween(700), label = "bgMain")
-    // Static per tab (only the colours cross-fade), so the full-screen backdrop never repaints every frame.
-    val d = 0.5f
     Box(
         Modifier
             .fillMaxSize()
-            .background(p.bg)
-            .drawBehind {
-                // The aurora: three soft blobs in the tab's colours, drifting slowly behind everything.
-                val w = size.width; val h = size.height
-                fun blob(c: Color, x: Float, y: Float, r: Float, a: Float) {
-                    val o = Offset(w * x, h * y)
-                    drawCircle(Brush.radialGradient(listOf(c.copy(alpha = a), Color.Transparent), o, w * r), w * r, o)
-                }
-                blob(glow, 0.1f + 0.25f * d, 0.06f, 0.9f, 0.30f)
-                blob(main, 0.95f - 0.2f * d, 0.42f + 0.1f * d, 0.75f, 0.13f)
-                blob(glow, 0.2f + 0.3f * (1f - d), 0.92f, 0.8f, 0.20f)
-            },
+            .background(p.bg),
     ) {
         AnimatedContent(
             targetState = vm.tab,
@@ -140,9 +127,11 @@ private fun WapasShell(vm: MainViewModel, actions: PlatformActions) {
                     fadeIn(tween(0)) togetherWith fadeOut(tween(0))
                 } else {
                     val dir = if (targetState.ordinal > initialState.ordinal) 1 else -1
-                    (slideInHorizontally(spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)) { w -> dir * w / 4 } +
-                        fadeIn(tween(260)) + scaleIn(tween(360), initialScale = 0.96f)) togetherWith
-                        (slideOutHorizontally(tween(220)) { w -> -dir * w / 6 } + fadeOut(tween(160)) + scaleOut(tween(220), targetScale = 0.97f))
+                    // The website's screen-in: a short rise and fade on cubic-bezier(.2,.8,.2,1).
+                    val ease = CubicBezierEasing(.2f, .8f, .2f, 1f)
+                    (slideInHorizontally(tween(420, easing = ease)) { w -> dir * w / 10 } + slideInVertically(tween(420, easing = ease)) { 24 } +
+                        fadeIn(tween(320, easing = ease))) togetherWith
+                        (slideOutHorizontally(tween(200)) { w -> -dir * w / 14 } + fadeOut(tween(150)))
                 }
             },
             label = "tabs",
@@ -193,47 +182,43 @@ private val NavItems = listOf(
     NavSpec(Tab.Help, Icons.Outlined.Sos, Icons.Filled.Sos, R.string.tab_help),
 )
 
-/** Floating glass bar; a gradient capsule in the tab's colours springs to the selected icon. */
+/** White sheet bar with the website's hairline; a solid green block springs to the selected tab (brick on Help). */
 @Composable
 private fun FloatingNav(vm: MainViewModel, modifier: Modifier) {
     val p = LocalPalette.current
-    val accent = vm.tab.accent()
-    val c0 by animateColorAsState(accent.deep, tween(450), label = "n0")
-    val c1 by animateColorAsState(accent.main, tween(450), label = "n1")
-    val c2 by animateColorAsState(accent.glow, tween(450), label = "n2")
+    val block by animateColorAsState(vm.tab.accent().main, tween(300), label = "navBlock")
     val idx = NavItems.indexOfFirst { it.tab == vm.tab }
     BoxWithConstraints(
         modifier
             .navigationBarsPadding()
             .padding(start = 14.dp, end = 14.dp, bottom = 10.dp)
             .fillMaxWidth()
-            .floatShadow(c1, 30.dp, 22.dp)
-            .clip(RoundedCornerShape(30.dp))
-            .background(Color.White.copy(alpha = 0.97f))
-            .border(1.dp, Color.White, RoundedCornerShape(30.dp))
+            .floatShadow(Color.Unspecified, 18.dp, 22.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White)
+            .border(1.dp, p.separator, RoundedCornerShape(18.dp))
             .padding(6.dp),
     ) {
         val slot = maxWidth / NavItems.size
-        val x by animateDpAsState(slot * idx, spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMediumLow), label = "navx")
+        val x by animateDpAsState(slot * idx, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "navx")
         Box(
             Modifier
-                .offset(x = x + 4.dp)
-                .width(slot - 8.dp)
+                .offset(x = x + 3.dp)
+                .width(slot - 6.dp)
                 .height(62.dp)
-                .shadow(10.dp, RoundedCornerShape(24.dp), ambientColor = c1, spotColor = c1)
-                .clip(RoundedCornerShape(24.dp))
-                .background(Brush.linearGradient(listOf(c0, c1, c2))),
+                .clip(RoundedCornerShape(12.dp))
+                .background(block),
         )
         Row(Modifier.fillMaxWidth()) {
             NavItems.forEach { spec ->
                 val selected = vm.tab == spec.tab
-                val scale by animateFloatAsState(if (selected) 1.15f else 1f, spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium), label = "nav")
-                val tint by animateColorAsState(if (selected) Color.White else p.ink3, label = "navc")
+                val scale by animateFloatAsState(if (selected) 1.08f else 1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium), label = "nav")
+                val tint by animateColorAsState(if (selected) Press.cream else p.ink3, label = "navc")
                 Column(
                     Modifier
                         .weight(1f)
                         .height(62.dp)
-                        .clip(RoundedCornerShape(24.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .selectable(selected = selected, onClick = { vm.tab = spec.tab }, role = Role.Tab),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,

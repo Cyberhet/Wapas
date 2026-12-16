@@ -392,18 +392,11 @@ fun NetworkScreen(vm: MainViewModel) {
     } else {
         SectionCard(header = stringResource(R.string.account_title), footer = stringResource(R.string.pair_code_hint), modifier = Modifier.appear(2)) {
             Body(stringResource(R.string.account_intro))
-            TextField(
+            WapasField(
                 value = vm.pairCode,
                 onValueChange = { vm.pairCode = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(8) },
-                placeholder = { Text(stringResource(R.string.pair_code), color = p.ink3) },
-                singleLine = true,
+                placeholder = stringResource(R.string.pair_code),
                 textStyle = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Monospace, letterSpacing = 4.sp),
-                shape = RoundedCornerShape(12.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = p.fill, unfocusedContainerColor = p.fill,
-                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, cursorColor = p.primary,
-                ),
-                modifier = Modifier.fillMaxWidth(),
             )
             PrimaryButton(stringResource(R.string.pair_button), vm::pair, busy = vm.accountBusy)
             SecondaryButton(stringResource(R.string.create_account), vm::createAccount, enabled = !vm.accountBusy)
@@ -476,10 +469,10 @@ fun HelpScreen(vm: MainViewModel, actions: PlatformActions) {
                     Modifier
                         .size(144.dp)
                         .pressScale(src, 0.9f)
-                        .floatShadow(Accents.Help.main, 72.dp, 26.dp)
+                        .floatShadow(Accents.Help.main, 72.dp, 20.dp)
                         .clip(CircleShape)
-                        .background(Brush.linearGradient(listOf(Accents.Help.glow, Accents.Help.main, Accents.Help.deep)))
-                        .glint()
+                        .background(Accents.Help.main)
+
                         .clickable(src, LocalIndication.current, role = Role.Button, onClick = actions::dial1930)
                         .semantics { contentDescription = callLabel },
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -526,9 +519,9 @@ fun HelpScreen(vm: MainViewModel, actions: PlatformActions) {
 @Composable
 fun NumberBadge(n: Int, accent: Accent, size: androidx.compose.ui.unit.Dp = 26.dp) {
     Box(
-        Modifier.size(size).clip(CircleShape).background(Brush.linearGradient(listOf(accent.glow, accent.main, accent.deep))),
+        Modifier.size(size).clip(CircleShape).background(accent.main),
         contentAlignment = Alignment.Center,
     ) { Text("$n", color = Color.White, style = TextStyle(fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Black)) }
 }
 
-private val Amber500 = Color(0xFFF59E0B)
+private val Amber500 = Color(0xFF8A4A06)

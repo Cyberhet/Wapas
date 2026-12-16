@@ -149,6 +149,8 @@ S = {
  "web_base": ("Website address (blank = default)", "वेबसाइट पता (खाली = डिफ़ॉल्ट)"),
  "save": ("Save", "सहेजें"),
  "app_version": ("W.A.P.A.S. for Android · version %1$s", "W.A.P.A.S. Android · संस्करण %1$s"),
+ "slip_label": ("Live status", "लाइव स्थिति"),
+ "slip_phone": ("This phone", "यह फ़ोन"),
  "hero_stat_saved": ("Saved list", "सहेजी सूची"),
  "hero_stat_account": ("Account", "खाता"),
  "hero_stat_sync": ("Last sync", "आख़िरी सिंक"),

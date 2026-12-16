@@ -139,6 +139,8 @@
     <string name="web_base">वेबसाइट पता (खाली = डिफ़ॉल्ट)</string>
     <string name="save">सहेजें</string>
     <string name="app_version">W.A.P.A.S. Android · संस्करण %1$s</string>
+    <string name="slip_label">लाइव स्थिति</string>
+    <string name="slip_phone">यह फ़ोन</string>
     <string name="hero_stat_saved">सहेजी सूची</string>
     <string name="hero_stat_account">खाता</string>
     <string name="hero_stat_sync">आख़िरी सिंक</string>

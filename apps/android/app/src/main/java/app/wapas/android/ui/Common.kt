@@ -9,6 +9,9 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -74,38 +77,38 @@ fun Color.lighten(f: Float) = lerp(this, Color.White, f)
 fun Color.darken(f: Float) = lerp(this, Color.Black, f)
 fun brushOf(c: Color) = Brush.linearGradient(listOf(c.darken(0.12f), c, c.lighten(0.28f)))
 
-/** Soft shadow tinted with the tab's colour, so cards float on the aurora instead of sitting on grey. */
+/** The website's sheet shadow: a hairline and a soft, cool drop. [color] is kept for callers and ignored. */
+@Suppress("UNUSED_PARAMETER")
 fun Modifier.floatShadow(color: Color, radius: Dp = Radius.md, elevation: Dp = 18.dp): Modifier =
-    shadow(elevation, RoundedCornerShape(radius), clip = false, ambientColor = color.copy(alpha = 0.22f), spotColor = color.copy(alpha = 0.34f))
+    shadow((elevation.value * 0.45f).dp, RoundedCornerShape(radius), clip = false,
+        ambientColor = Color(0xFF13233F).copy(alpha = 0.10f), spotColor = Color(0xFF13233F).copy(alpha = 0.30f))
 
 // ---------------------------------------------------------------- page structure
 
-/** Section label: a small gradient dot and a tracked, accent-coloured caption. */
+/** Section label: the website's monospace, tracked, green eyebrow. */
 @Composable
 fun SectionLabel(text: String, color: Color = LocalAccent.current.main) {
-    Row(Modifier.padding(start = Space.s2), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(brushOf(color)))
-        Text(text.uppercase(), color = color, style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp))
-    }
+    Text(text.uppercase(), color = color, modifier = Modifier.padding(start = 4.dp),
+        style = TextStyle(fontFamily = Mono, fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp))
 }
 
-/** Floating white card with a tinted shadow, optional label above and grey footnote below. */
+/** White sheet with a hairline border; [glow] becomes a coloured top edge, like the website's letter cards. */
 @Composable
 fun Section(header: String? = null, footer: String? = null, modifier: Modifier = Modifier, glow: Color? = null, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalPalette.current
-    val shadowColor = glow ?: LocalAccent.current.main
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         header?.let { SectionLabel(it) }
         Column(
             Modifier
                 .fillMaxWidth()
-                .floatShadow(shadowColor, elevation = if (glow != null) 26.dp else 16.dp)
+                .floatShadow(Color.Unspecified, elevation = 16.dp)
                 .clip(RoundedCornerShape(Radius.md))
                 .background(p.surface)
-                .border(1.dp, if (glow != null) glow.copy(alpha = 0.22f) else Color.White, RoundedCornerShape(Radius.md))
-                .padding(vertical = 4.dp),
-            content = content,
-        )
+                .border(1.dp, p.separator, RoundedCornerShape(Radius.md)),
+        ) {
+            if (glow != null) Box(Modifier.fillMaxWidth().height(6.dp).background(glow))
+            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), content = content)
+        }
         footer?.let {
             Text(it, style = MaterialTheme.typography.bodySmall, color = p.ink3, modifier = Modifier.padding(horizontal = Space.s3))
         }
@@ -121,7 +124,7 @@ fun SectionCard(header: String? = null, footer: String? = null, modifier: Modifi
 
 /** Hairline between rows, inset to line up with row text. */
 @Composable
-fun RowDivider(inset: Dp = 72.dp) = HorizontalDivider(Modifier.padding(start = inset, end = 16.dp), thickness = 1.dp, color = LocalPalette.current.separator.copy(alpha = 0.7f))
+fun RowDivider(inset: Dp = 72.dp) = HorizontalDivider(Modifier.padding(start = inset, end = 16.dp), thickness = 1.dp, color = LocalPalette.current.separator)
 
 /** One row: gradient icon tile, title/subtitle, trailing slot. Tappable when [onClick] is set. */
 @Composable
@@ -154,25 +157,23 @@ fun ListRow(
         }
         trailing?.invoke(this)
         if (chevron) {
-            Box(Modifier.size(28.dp).clip(CircleShape).background(tint.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
-                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = tint, modifier = Modifier.size(20.dp))
-            }
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = tint, modifier = Modifier.size(22.dp))
         }
     }
 }
 
-/** Rounded-square tile with a gradient of [tint] and a white glyph. */
+/** Rounded-square tile: a soft wash of [tint] with the glyph in [tint]. */
 @Composable
 fun IconTile(icon: ImageVector, tint: Color, size: Dp = 42.dp) {
     Box(
         Modifier
             .size(size)
-            .shadow(6.dp, RoundedCornerShape(size * 0.32f), ambientColor = tint, spotColor = tint)
-            .clip(RoundedCornerShape(size * 0.32f))
-            .background(Brush.linearGradient(listOf(tint.lighten(0.22f), tint, tint.darken(0.18f)))),
+            .clip(RoundedCornerShape(size * 0.24f))
+            .background(tint.lighten(0.86f))
+            .border(1.dp, tint.copy(alpha = 0.16f), RoundedCornerShape(size * 0.24f)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.54f))
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size * 0.54f))
     }
 }
 
@@ -198,8 +199,10 @@ fun Fine(text: String) = Text(text, style = MaterialTheme.typography.bodySmall)
 @Composable
 fun CheckLine(ok: Boolean, text: String) {
     val p = LocalPalette.current
+    val bar = if (ok) p.ok else p.warn
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (ok) p.okSoft else p.warnSoft).padding(12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(topEnd = 7.dp, bottomEnd = 7.dp)).background(if (ok) p.okSoft else p.warnSoft)
+            .drawBehind { drawRect(bar, Offset.Zero, Size(4.dp.toPx(), size.height)) }.padding(start = 14.dp, top = 11.dp, end = 12.dp, bottom = 11.dp),
         verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Space.s2),
     ) {
         Icon(
@@ -214,46 +217,46 @@ fun CheckLine(ok: Boolean, text: String) {
 
 // ---------------------------------------------------------------- controls
 
-/** Gradient button with a glint that sweeps across it. [color] overrides the tab's accent. */
+/** The website's primary button: solid forest green, 7dp corners, white label and a lime arrow. */
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true, modifier: Modifier = Modifier.fillMaxWidth(),
                   color: Color? = null, busy: Boolean = false) {
     val a = LocalAccent.current
     val src = remember { MutableInteractionSource() }
     val live = enabled && !busy
-    val colors = if (color != null) listOf(color.darken(0.18f), color, color.lighten(0.25f)) else listOf(a.deep, a.main, a.glow)
-    val glowColor = color ?: a.main
+    val fill = color ?: a.main
+    val arrow = if (fill == Press.green || fill == Press.ink) Press.lime else Color.White.copy(alpha = 0.85f)
     Box(
         modifier
-            .height(56.dp)
-            .pressScale(src, 0.95f)
+            .height(54.dp)
+            .pressScale(src, 0.97f)
             .graphicsLayer { alpha = if (enabled) 1f else 0.42f }
-            .then(if (enabled) Modifier.floatShadow(glowColor, 18.dp, 14.dp) else Modifier)
-            .clip(RoundedCornerShape(18.dp))
-            .background(Brush.horizontalGradient(colors))
-            .glint(live)
+            .clip(RoundedCornerShape(Radius.sm))
+            .background(fill)
             .clickable(src, LocalIndication.current, enabled = live, role = Role.Button, onClick = onClick)
             .padding(horizontal = Space.s4),
         contentAlignment = Alignment.Center,
     ) {
         if (busy) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.5.dp)
-        else Text(text, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(text, color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            Text("↗", color = arrow, style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Black))
+        }
     }
 }
 
-/** Tinted secondary button. */
+/** The website's secondary button: transparent with a 2dp outline in the action colour. */
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true, modifier: Modifier = Modifier.fillMaxWidth(),
-                    color: Color = LocalAccent.current.main, bg: Color = LocalAccent.current.soft) {
+                    color: Color = LocalAccent.current.main, @Suppress("UNUSED_PARAMETER") bg: Color = Color.Transparent) {
     val src = remember { MutableInteractionSource() }
     Box(
         modifier
-            .height(56.dp)
-            .pressScale(src, 0.95f)
+            .height(54.dp)
+            .pressScale(src, 0.97f)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
-            .clip(RoundedCornerShape(18.dp))
-            .background(bg)
-            .border(1.5.dp, color.copy(alpha = 0.18f), RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(Radius.sm))
+            .border(2.dp, color, RoundedCornerShape(Radius.sm))
             .clickable(src, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = Space.s4),
         contentAlignment = Alignment.Center,
@@ -272,7 +275,7 @@ fun PillButton(text: String, onClick: () -> Unit, enabled: Boolean = true, busy:
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
             .clip(RoundedCornerShape(999.dp))
             .background(bg)
-            .border(1.dp, color.copy(alpha = 0.2f), RoundedCornerShape(999.dp))
+            .border(1.5.dp, color.copy(alpha = 0.55f), RoundedCornerShape(999.dp))
             .clickable(src, LocalIndication.current, enabled = enabled && !busy, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
@@ -285,9 +288,9 @@ fun PillButton(text: String, onClick: () -> Unit, enabled: Boolean = true, busy:
 /** Plain accent-coloured text button. */
 @Composable
 fun PlainButton(text: String, onClick: () -> Unit, color: Color = LocalAccent.current.main, enabled: Boolean = true) =
-    TextButton(onClick = onClick, enabled = enabled) { Text(text, color = color, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold) }
+    TextButton(onClick = onClick, enabled = enabled) { Text(text, color = color, style = MaterialTheme.typography.bodyLarge.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline), fontWeight = FontWeight.Bold) }
 
-/** Text field on a soft fill; a gradient ring grows around it while it has focus. */
+/** White field with the website's sage-grey rule; it turns green with a soft ring while focused. */
 @Composable
 fun WapasField(
     value: String, onValueChange: (String) -> Unit, placeholder: String,
@@ -301,7 +304,8 @@ fun WapasField(
     val src = remember { MutableInteractionSource() }
     val focused by src.collectIsFocusedAsState()
     val ring by animateDpAsState(if (focused) 2.dp else 1.dp, label = "ring")
-    val fill by animateColorAsState(if (focused) Color.White else p.fill, label = "fill")
+    val edge by animateColorAsState(if (focused) a.main else Press.rule, label = "edge")
+    val halo by animateColorAsState(if (focused) a.main.copy(alpha = 0.14f) else Color.Transparent, label = "halo")
     TextField(
         value = value, onValueChange = onValueChange,
         placeholder = { Text(placeholder, color = p.ink3, style = textStyle.copy(fontWeight = FontWeight.Normal)) },
@@ -309,53 +313,46 @@ fun WapasField(
         textStyle = textStyle,
         keyboardOptions = keyboardOptions,
         interactionSource = src,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(Radius.sm),
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = fill, unfocusedContainerColor = fill, disabledContainerColor = fill,
+            focusedContainerColor = Color.White, unfocusedContainerColor = Color.White, disabledContainerColor = Color.White,
             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, disabledIndicatorColor = Color.Transparent,
             cursorColor = a.main, focusedTextColor = p.ink, unfocusedTextColor = p.ink,
         ),
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = minHeight)
-            .then(if (focused) Modifier.floatShadow(a.main, 18.dp, 10.dp) else Modifier)
-            .border(ring, if (focused) Brush.linearGradient(a.gradient) else Brush.linearGradient(listOf(p.separator, p.separator)), RoundedCornerShape(18.dp)),
+            .border(4.dp, halo, RoundedCornerShape(Radius.sm + 3.dp))
+            .padding(3.dp)
+            .border(ring, edge, RoundedCornerShape(Radius.sm)),
     )
 }
 
-/** Segmented control; a gradient capsule springs to the selected option. */
+/** The website's "Today / Day 5 / Day 9" switch: a green block springs to the chosen option. */
 @Composable
 fun Segmented(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
     val p = LocalPalette.current
     val a = LocalAccent.current
     val idx = options.indexOfFirst { it.first == selected }.coerceAtLeast(0)
     BoxWithConstraints(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.fill).padding(4.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).background(Color(0xFFE6EBDD)).border(1.dp, Press.rule, RoundedCornerShape(11.dp)).padding(4.dp),
     ) {
         val segW = maxWidth / options.size
-        val x by animateDpAsState(segW * idx, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow), label = "seg")
-        Box(
-            Modifier
-                .offset(x = x)
-                .width(segW)
-                .height(42.dp)
-                .floatShadow(a.main, 12.dp, 8.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Brush.horizontalGradient(a.gradient)),
-        )
+        val x by animateDpAsState(segW * idx, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "seg")
+        Box(Modifier.offset(x = x).width(segW).height(42.dp).clip(RoundedCornerShape(Radius.sm + 1.dp)).background(a.main))
         Row(Modifier.fillMaxWidth()) {
             options.forEachIndexed { i, (key, label) ->
                 val on = i == idx
-                val color by animateColorAsState(if (on) Color.White else p.ink2, label = "segc")
+                val color by animateColorAsState(if (on) Press.cream else p.ink2, label = "segc")
                 Box(
                     Modifier
                         .weight(1f)
                         .height(42.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(Radius.sm))
                         .clickable(role = Role.Tab) { onSelect(key) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(label, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                    Text(label, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold),
                         color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 4.dp))
                 }

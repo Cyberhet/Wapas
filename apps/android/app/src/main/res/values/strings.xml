@@ -139,6 +139,8 @@
     <string name="web_base">Website address (blank = default)</string>
     <string name="save">Save</string>
     <string name="app_version">W.A.P.A.S. for Android · version %1$s</string>
+    <string name="slip_label">Live status</string>
+    <string name="slip_phone">This phone</string>
     <string name="hero_stat_saved">Saved list</string>
     <string name="hero_stat_account">Account</string>
     <string name="hero_stat_sync">Last sync</string>
