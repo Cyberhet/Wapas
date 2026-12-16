@@ -37,7 +37,23 @@ const S = {
   "common.signinNeeded": ["Create or pair a network account to use this.", "इसके लिए नेटवर्क खाता बनाएं या इस ब्राउज़र को जोड़ें।"],
   "common.signinLink": ["Join the network", "नेटवर्क से जुड़ें"],
 
-  "signin.title": ["Join the W.A.P.A.S. Network", "W.A.P.A.S. नेटवर्क से जुड़ें"],
+  "nav.home": ["Wapas home", "Wapas मुखपृष्ठ"],
+  "welcome.demo": ["Product demo", "डेमो देखें"],
+  "welcome.headline": ["Suspicious message?", "संदिग्ध संदेश मिला?"],
+  "welcome.headlineEnd": ["Check it first.", "पहले उसे जाँचें।"],
+  "welcome.intro": ["Check a message or link, look up known reports, or link your phone and browser to see your alerts in one place.",
+    "संदेश या लिंक जाँचें, मौजूदा रिपोर्ट खोजें या अपने फ़ोन और ब्राउज़र को जोड़कर सभी चेतावनियाँ एक जगह देखें।"],
+  "welcome.lookup": ["Look up a report", "रिपोर्ट खोजें"],
+  "welcome.connect": ["Connect a device", "डिवाइस जोड़ें"],
+  "welcome.quick": ["Check a message", "संदेश जाँचें"],
+  "welcome.quickHint": ["Rule-based analysis. Works without an account.", "नियम-आधारित जाँच। खाते के बिना भी काम करती है।"],
+  "welcome.privacy": ["Leave out passwords, PINs and one-time codes.", "पासवर्ड, PIN और OTP शामिल न करें।"],
+  "welcome.run": ["Check message", "संदेश जाँचें"],
+  "welcome.sample": ["Use a sample", "नमूना इस्तेमाल करें"],
+  "welcome.sampleText": ["Your SBI KYC is expiring. Update now at https://sbi-kyc-update.example/login or your account will be blocked. Share the OTP with our officer.",
+    "आपके SBI खाते की KYC समाप्त होने वाली है। https://sbi-kyc-update.example पर अभी अपडेट करें, वरना खाता बंद हो जाएगा। हमारे अधिकारी को OTP बताएँ।"],
+  "welcome.access": ["Your devices, one account", "सभी डिवाइस, एक खाता"],
+  "welcome.signinNeeded": ["Sign in or pair this browser to open this section.", "यह सेक्शन खोलने के लिए खाता बनाएँ या इस ब्राउज़र को जोड़ें।"],
   "signin.lede": ["Connect this browser, your Android phone and the browser extension to one private account. No name, phone number or email is asked for.",
     "इस ब्राउज़र, अपने Android फ़ोन और ब्राउज़र एक्सटेंशन को एक निजी खाते से जोड़ें। नाम, फ़ोन नंबर या ईमेल नहीं माँगा जाता।"],
   "signin.createTitle": ["New here", "पहली बार"],
@@ -57,9 +73,6 @@ const S = {
     "Android: Android 10 या उससे नया फ़ोन चाहिए। फ़ोन पर फ़ाइल खोलें और पूछे जाने पर उस ऐप से इंस्टॉल की अनुमति दें। अभी Play Store पर नहीं है।"],
   "apps.extHow": ["Chrome: unzip the file, open chrome://extensions, turn on Developer mode, choose Load unpacked and pick the unzipped folder. Not on the Chrome Web Store yet.",
     "Chrome: फ़ाइल अनज़िप करें, chrome://extensions खोलें, Developer mode चालू करें, Load unpacked चुनें और अनज़िप किया फ़ोल्डर चुनें। अभी Chrome Web Store पर नहीं है।"],
-  "signin.needed": ["Dashboard, Incidents and Settings need a network account. Create one below in a few seconds. Check and Fraud intelligence work without one.",
-    "डैशबोर्ड, घटनाएँ और सेटिंग्स के लिए नेटवर्क खाता चाहिए। नीचे कुछ सेकंड में बनाएँ। जाँच और धोखाधड़ी जानकारी बिना खाते के चलती हैं।"],
-  "signin.tryCheck": ["Check a message now", "अभी कोई संदेश जाँचें"],
   "signin.emergency": ["You do not need an account for emergency help. Lost money? Call 1930 or report at cybercrime.gov.in now.",
     "आपातकालीन मदद के लिए खाते की ज़रूरत नहीं। पैसे गए? अभी 1930 पर कॉल करें या cybercrime.gov.in पर शिकायत करें।"],
   "signin.created": ["Network account created for this browser.", "इस ब्राउज़र के लिए नेटवर्क खाता बन गया।"],
@@ -465,8 +478,8 @@ function route() {
   const needsSignIn = AUTH_TABS.has(tab) && !state.session;
   $$(".net-panel").forEach((p) => { p.hidden = true; });
   const panel = needsSignIn ? $("#panel-signin") : $(`#panel-${tab}`);
-  $("#signinNeeded").hidden = !needsSignIn;
-  // network.html#apps (the home page's "Get the apps" link): show the downloads card of the visible panel.
+  $("#signinNeeded").hidden = !needsSignIn || !["#dashboard", "#incidents", "#settings"].includes(location.hash);
+  // Preserve the downloads link shared by existing releases.
   if (location.hash === "#apps") {
     $("#signinNeeded").hidden = true;
     requestAnimationFrame(() => { const c = $(".net-apps", panel); if (c) c.scrollIntoView({ block: "start" }); });
@@ -1064,6 +1077,22 @@ function wire() {
   $("#pairForm").addEventListener("submit", pairBrowser);
   $("#makePairCode").addEventListener("click", (e) => makePairCode(e.currentTarget));
   $("#checkForm").addEventListener("submit", runCheck);
+  $("#quickCheckSample").addEventListener("click", () => {
+    const input = $("#quickCheckInput");
+    input.value = t("welcome.sampleText");
+    input.focus();
+  });
+  $("#quickCheckForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = $("#quickCheckInput").value.trim();
+    if (!input) return;
+    $("input[name=checkKind][value=message]").checked = true;
+    $("#checkInput").value = input;
+    syncCheckLabel();
+    history.pushState(null, "", "#check");
+    route();
+    $("#checkForm").requestSubmit($("#checkForm button[type=submit]"));
+  });
   $$("input[name=checkKind]").forEach((r) => r.addEventListener("change", syncCheckLabel));
   $("#lookupForm").addEventListener("submit", lookup);
   $("#incidentForm").addEventListener("submit", createIncident);
@@ -1120,7 +1149,11 @@ function wire() {
 function init() {
   try { state.lang = localStorage.getItem(LANG_KEY) === "hi" ? "hi" : "en"; } catch { /* default English */ }
   loadSession();
-  // Hand-off from Android/extension: network.html?incident=<id> opens that incident.
+  // Keep bookmarks and existing clients working while showing the clean URL.
+  if (location.pathname.endsWith("/network.html")) {
+    const clean = location.pathname.slice(0, -".html".length);
+    history.replaceState(null, "", clean + location.search + location.hash);
+  }
   const params = new URLSearchParams(location.search);
   const handoff = params.get("incident");
   if (handoff && /^inc_[A-Za-z0-9_-]{1,64}$/.test(handoff)) {

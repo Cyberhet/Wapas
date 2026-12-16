@@ -108,7 +108,7 @@ textarea.net-input { resize: vertical; }
 .net-list .net-item-main { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
 .net-empty { color: var(--ink3); font-style: italic; }
 
-.net-badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--r-pill); font-size: 14px; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
+.net-badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--r-pill); font-size: 14px; font-weight: 700; border: 1px solid currentColor; max-width: 100%; overflow-wrap: anywhere; }
 .net-badge-quiet { color: var(--ink2); background: var(--surface2); border-color: var(--rule); font-weight: 500; }
 .net-badge-ok { color: var(--brand); background: var(--surface2); }
 .net-badge-orig { color: var(--ink2); background: var(--surface2); }
@@ -150,3 +150,101 @@ textarea.net-input { resize: vertical; }
 /* Signed-out note on account-only tabs */
 .net-notice { background: var(--primary-soft); border-left: 4px solid var(--primary); border-radius: var(--r-sm); padding: 12px 16px; color: var(--ink); max-width: 70ch; }
 .net-notice a { font-weight: 700; color: var(--primary); }
+
+/* Network landing and device access */
+.net-header { background: #fcfefb; }
+.net-header-inner, .net-tabs, #main { max-width: 1220px; }
+.net-header .net-brand { font-size: 1.28rem; letter-spacing: -.045em; }
+.net-header .net-brand img { border-radius: 10px; }
+.net-header .net-header-actions { gap: 8px; }
+.net-tabs { scrollbar-width: thin; }
+.net-recovery-link { color: var(--primary); }
+#main { padding-inline: clamp(15px, 3vw, 38px); }
+.net-welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .94fr);
+  gap: clamp(16px, 4vw, 60px);
+  align-items: center;
+  padding: clamp(18px, 3.4vw, 52px) 0 clamp(24px, 4vw, 56px);
+}
+.net-welcome-content { min-width: 0; }
+.net-welcome-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 15px;
+  color: #276044;
+  font: 700 .7rem/1.4 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.net-welcome-signal { width: 8px; height: 8px; background: #58a478; border-radius: 50%; box-shadow: 0 0 0 4px #e3f1e5; }
+.net-welcome h1 {
+  margin: 0;
+  font-size: clamp(2.55rem, 5.6vw, 5.4rem);
+  letter-spacing: -.074em;
+  line-height: .99;
+}
+.net-welcome h1 span, .net-welcome h1 em { display: block; }
+.net-welcome h1 em {
+  margin-top: .1em;
+  color: #196245;
+  font: italic 400 .96em/1.02 Georgia, "Noto Sans Devanagari", serif;
+  letter-spacing: -.062em;
+}
+.net-welcome .net-lede { max-width: 38ch; margin: 18px 0 0; font-size: 1.02rem; line-height: 1.6; }
+.net-welcome-actions, .net-quick-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; }
+.net-welcome-actions { margin-top: 16px; }
+.net-welcome-actions .net-btn, .net-quick-actions .net-btn { margin: 0; }
+.net-welcome-visual {
+  min-width: 0;
+  padding: clamp(16px, 4vw, 44px);
+  border: 1px solid #cfe2d4;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 0 95%, #d0e9dc, transparent 60%),
+    radial-gradient(ellipse at 92% 9%, #e8f3c8, transparent 69%), #eff6ec;
+}
+.net-quick-form {
+  padding: clamp(13px, 2.8vw, 26px);
+  border: 1px solid #d6e4da;
+  border-top: 4px solid #216447;
+  border-radius: 16px;
+  background: #fcfefb;
+  box-shadow: 0 16px 30px -22px #143c2b80;
+}
+.net-quick-form h2 { margin: 0 0 4px; font-size: 1.3rem; }
+.net-quick-form p { color: #486258; font-size: .83rem; }
+.net-quick-form .net-input { min-height: 82px; }
+#quickCheckPrivacy { margin: 3px 0 12px; font-size: .76rem; }
+.net-access { scroll-margin-top: 132px; padding-top: clamp(16px,3vw,29px); border-top: 1px solid var(--rule-soft); }
+.net-access-head h2 { font-size: clamp(1.6rem, 3.2vw, 2.45rem); }
+.net-access-head .net-lede { font-size: 1rem; }
+.net-access .net-card { display: flex; flex-direction: column; align-items: flex-start; }
+.net-access .net-card h2 { font-size: 1.15rem; }
+.net-access .net-card p { margin-bottom: 0; }
+.net-access .net-input { width: 100%; }
+.net-access .net-code-input { max-width: 18ch; }
+#checkResult:focus { outline-offset: 3px; }
+@media (max-width: 800px) {
+  .net-welcome { grid-template-columns: 1fr; gap: 22px; }
+  .net-welcome h1 { font-size: clamp(2.6rem, 8vw, 4.4rem); }
+  .net-welcome-visual { padding: 13px; }
+  .net-recovery-link { display: none; }
+  .net-access { scroll-margin-top: 12px; }
+}
+@media (max-width: 460px) {
+  .net-header-inner { flex-wrap: wrap; gap: 4px; }
+  .net-header .net-header-actions { justify-content: space-between; flex-wrap: wrap; }
+  .net-header .net-header-actions .net-btn { padding-inline: 8px; }
+  #netLang { min-width: 0; }
+  .net-welcome h1 { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .net-welcome-content, .net-quick-form { animation: net-welcome-in .42s cubic-bezier(.2,.75,.26,1) both; }
+  .net-welcome-visual { animation: net-welcome-in .5s cubic-bezier(.2,.75,.26,1) both; }
+  @keyframes net-welcome-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+}

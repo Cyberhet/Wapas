@@ -17,6 +17,7 @@ PUBLIC_FILES: dict[str, tuple[str, str]] = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/emergency.html": ("emergency.html", "text/html; charset=utf-8"),
+    "/network": ("network.html", "text/html; charset=utf-8"),
     "/network.html": ("network.html", "text/html; charset=utf-8"),
     "/network.js": ("network.js", "text/javascript; charset=utf-8"),
     "/network.css": ("network.css", "text/css; charset=utf-8"),

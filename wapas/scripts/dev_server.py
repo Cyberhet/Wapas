@@ -53,7 +53,7 @@ class Handler(BaseHTTPRequestHandler):
             body = gzip.compress(body)
         self.send_response(out["statusCode"])
         for k, v in (out.get("headers") or {}).items():
-            self.send_header(k, v)
+            self.send_header(k, "no-store" if k.lower() == "cache-control" else v)
         if gz:
             self.send_header("content-encoding", "gzip")
         self.send_header("content-length", str(len(body)))
@@ -75,5 +75,6 @@ if __name__ == "__main__":
     # (demo use; anyone on that network can then reach the dev server too).
     host = os.environ.get("WAPAS_HOST", "127.0.0.1")
     server = serve(int(sys.argv[1]) if len(sys.argv) > 1 else 8765, host)
-    print(f"Wapas local preview on http://{host}:{server.server_port}/")
+    display_host = "localhost" if host == "127.0.0.1" else host
+    print(f"Wapas local preview on http://{display_host}:{server.server_port}/", flush=True)
     server.serve_forever()

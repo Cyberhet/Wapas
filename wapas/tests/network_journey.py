@@ -106,7 +106,12 @@ def main(argv: list[str] | None = None) -> int:
         page.on("console", lambda m: problems.append(f"console {m.type}: {m.text}") if m.type == "error" else None)
         try:
             # 1. Sign in: create a network account for this browser.
-            page.goto(f"{base}/network.html")
+            page.goto(f"{base}/network")
+            page.locator("#quickCheckSample").click()
+            page.locator("#quickCheckForm button[type=submit]").click()
+            expect(page.locator("#checkResult [data-signal]").first).to_be_visible()
+            assert page.url.endswith("/network#check")
+            page.goto(f"{base}/network")
             expect(page.locator("#panel-signin")).to_be_visible()
             page.fill("#deviceLabel", "Journey browser")
             page.click("#createAccount")
@@ -247,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
             expect(page.locator("#netIncidentBanner")).to_contain_text("linked")
             page.goto(f"{base}/")
             expect(page.locator("#screen-act")).to_be_visible()
-            expect(page.locator('.main-nav a[href="./network.html"]')).to_be_visible()
+            expect(page.locator('.main-nav a[href="./network"]')).to_be_visible()
             ok("Start recovery opens the recovery workspace; case id saved on the incident; home still default")
 
             # 9. Hindi.

@@ -6,7 +6,7 @@ import { initRecoveryScene } from "./hero_fx.js?v=press1";
 import { initScam, renderScam } from "./scam.js";
 import { initShelf, renderShelf } from "./shelf.js";
 import { initStage } from "./stage.js?v=press2";
-import { initNetworkLink } from "./net_link.js";
+import { initNetworkLink } from "./net_link.js?v=2";
 import { initShowcase } from "./showcase.js?v=2";
 
 /* English first. The language choice is persisted in this browser only.

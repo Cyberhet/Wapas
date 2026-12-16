@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <meta name="description" content="W.A.P.A.S. Network command centre: your devices, alerts, rule-based checks, reports and Evidence Capsules.">
   <title>W.A.P.A.S. Network — command centre</title>
-  <link rel="stylesheet" href="./network.css?v=showcase1">
+  <link rel="stylesheet" href="./network.css?v=console2">
   <link rel="icon" href="./wapas-mark.svg" type="image/svg+xml">
 </head>
 <body>
@@ -14,12 +14,13 @@
 
   <header class="net-header">
     <div class="net-header-inner">
-      <a class="net-brand" href="./network.html" aria-label="W.A.P.A.S. Network">
-        <img src="./wapas-mark.svg" alt="" width="40" height="40">
-        <span><b>W.A.P.A.S.</b> <span data-n="brand.network">Network</span><small data-n="brand.tagline">Collective Protection. Individual Privacy.</small></span>
+      <a class="net-brand" href="./" aria-label="Wapas home" data-n-aria="nav.home">
+        <img src="./wapas-mark.svg" alt="" width="38" height="38">
+        <span><b>Wapas</b></span>
       </a>
       <div class="net-header-actions">
-        <a class="net-btn net-btn-quiet" href="./index.html" data-n="nav.recovery">Money gone? Start here</a>
+        <a class="net-btn net-btn-quiet" href="./#product-demo" data-n="welcome.demo">Product demo</a>
+        <a class="net-btn net-btn-quiet net-recovery-link" href="./" data-n="nav.recovery">Money gone? Start here</a>
         <a class="net-btn net-btn-danger" href="tel:1930" data-n="nav.call">Call 1930</a>
         <label for="netLang" class="sr-only" data-n="lang.label">Choose language</label>
         <select id="netLang" class="net-select">
@@ -47,25 +48,53 @@
   <main id="main" tabindex="-1">
     <!-- Signed out: create an account or pair this browser -->
     <section id="panel-signin" class="net-panel" aria-labelledby="signinTitle" hidden>
-      <h1 id="signinTitle" data-n="signin.title">Join the W.A.P.A.S. Network</h1>
-      <p class="net-notice" id="signinNeeded" hidden><span data-n="signin.needed">Dashboard, Incidents and Settings need a network account. Create one below in a few seconds. Check and Fraud intelligence work without one.</span> <a href="#check" data-n="signin.tryCheck">Check a message now</a></p>
-      <p class="net-lede" data-n="signin.lede">Connect this browser, your Android phone and the browser extension to one private account. No name, phone number or email is asked for.</p>
-      <div class="net-grid net-grid-2">
-        <div class="net-card">
-          <h2 data-n="signin.createTitle">New here</h2>
-          <p data-n="signin.createBody">Creates an account and keeps a device key in this browser only.</p>
-          <label for="deviceLabel" data-n="signin.label">Name for this browser</label>
-          <input id="deviceLabel" class="net-input" type="text" maxlength="60" autocomplete="off" value="Web browser">
-          <button type="button" class="net-btn net-btn-primary" id="createAccount" data-n="signin.create">Create network account</button>
+      <div class="net-welcome">
+        <div class="net-welcome-content">
+          <div class="net-welcome-kicker"><span class="net-welcome-signal" aria-hidden="true"></span><span data-n="brand.network">Network</span></div>
+          <h1 id="signinTitle"><span data-n="welcome.headline">Suspicious message?</span> <em data-n="welcome.headlineEnd">Check it first.</em></h1>
+          <p class="net-lede" data-n="welcome.intro">Check a message or link, look up known reports, or link your phone and browser to see your alerts in one place.</p>
+          <div class="net-welcome-actions">
+            <a class="net-btn net-btn-primary" href="#intel" data-n="welcome.lookup">Look up a report</a>
+            <a class="net-btn" href="#network-access" data-n="welcome.connect">Connect a device</a>
+          </div>
         </div>
-        <form class="net-card" id="pairForm">
-          <h2 data-n="signin.pairTitle">Already use W.A.P.A.S. on another device?</h2>
-          <p data-n="signin.pairBody">On that device choose “Connect a device” and type the 8-character code here.</p>
-          <label for="pairCode" data-n="signin.code">Pair code</label>
-          <input id="pairCode" class="net-input net-code-input" type="text" inputmode="latin" autocomplete="one-time-code" maxlength="8" pattern="[A-Za-z2-9]{8}" required spellcheck="false" autocapitalize="characters">
-          <button type="submit" class="net-btn net-btn-primary" data-n="signin.pair">Pair this browser</button>
-        </form>
+        <div class="net-welcome-visual">
+          <form class="net-quick-form" id="quickCheckForm" aria-labelledby="quickCheckTitle">
+            <h2 id="quickCheckTitle" data-n="welcome.quick">Check a message</h2>
+            <p data-n="welcome.quickHint">Rule-based analysis. Works without an account.</p>
+            <label for="quickCheckInput" data-n="check.inputMessage">Paste the message</label>
+            <textarea id="quickCheckInput" class="net-input" rows="3" maxlength="5000" required aria-describedby="quickCheckPrivacy"></textarea>
+            <p id="quickCheckPrivacy" data-n="welcome.privacy">Leave out passwords, PINs and one-time codes.</p>
+            <div class="net-quick-actions">
+              <button type="submit" class="net-btn net-btn-primary" data-n="welcome.run">Check message</button>
+              <button type="button" class="net-btn net-btn-quiet" id="quickCheckSample" data-n="welcome.sample">Use a sample</button>
+            </div>
+          </form>
+        </div>
       </div>
+      <section class="net-access" id="network-access" aria-labelledby="netAccessTitle">
+        <header class="net-access-head">
+          <h2 id="netAccessTitle" data-n="welcome.access">Your devices, one account</h2>
+          <p class="net-lede" data-n="signin.lede">Connect this browser, your Android phone and the browser extension to one private account. No name, phone number or email is asked for.</p>
+          <p class="net-notice" id="signinNeeded" hidden data-n="welcome.signinNeeded">Sign in or pair this browser to open this section.</p>
+        </header>
+        <div class="net-grid net-grid-2">
+          <div class="net-card">
+            <h2 data-n="signin.createTitle">New here</h2>
+            <p data-n="signin.createBody">Creates an account and keeps a device key in this browser only.</p>
+            <label for="deviceLabel" data-n="signin.label">Name for this browser</label>
+            <input id="deviceLabel" class="net-input" type="text" maxlength="60" autocomplete="off" value="Web browser">
+            <button type="button" class="net-btn net-btn-primary" id="createAccount" data-n="signin.create">Create network account</button>
+          </div>
+          <form class="net-card" id="pairForm">
+            <h2 data-n="signin.pairTitle">Already use W.A.P.A.S. on another device?</h2>
+            <p data-n="signin.pairBody">On that device choose “Connect a device” and type the 8-character code here.</p>
+            <label for="pairCode" data-n="signin.code">Pair code</label>
+            <input id="pairCode" class="net-input net-code-input" type="text" inputmode="latin" autocomplete="one-time-code" maxlength="8" pattern="[A-Za-z2-9]{8}" required spellcheck="false" autocapitalize="characters">
+            <button type="submit" class="net-btn net-btn-primary" data-n="signin.pair">Pair this browser</button>
+          </form>
+        </div>
+      </section>
       <section class="net-card net-apps" id="apps" aria-labelledby="appsTitleSignin">
         <h2 id="appsTitleSignin" data-n="apps.title">Get the apps</h2>
         <p data-n="apps.body">The Android app and the Chrome extension connect to this same network. Both are free downloads from this project's GitHub release.</p>
@@ -146,7 +175,7 @@
           <button type="submit" class="net-btn net-btn-primary" data-n="check.run">Run rule-based check</button>
         </div>
       </form>
-      <div id="checkResult" aria-live="polite"></div>
+      <div id="checkResult" aria-live="polite" tabindex="-1"></div>
     </section>
 
     <!-- Fraud intelligence -->
@@ -245,8 +274,8 @@
 
   <footer class="net-footer">
     <p data-n="footer.honest">W.A.P.A.S. checks are rule-based. They can miss scams and can flag genuine messages. W.A.P.A.S never contacts your bank, blocks a card or files a police report for you.</p>
-    <p><a href="tel:1930" data-n="footer.call">Call 1930 (National Cyber Crime Helpline)</a> · <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener" data-n="footer.portal">Report at cybercrime.gov.in</a> · <a href="./index.html" data-n="nav.recovery">Money gone? Start here</a></p>
+    <p><a href="tel:1930" data-n="footer.call">Call 1930 (National Cyber Crime Helpline)</a> · <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener" data-n="footer.portal">Report at cybercrime.gov.in</a> · <a href="./" data-n="nav.recovery">Money gone? Start here</a></p>
   </footer>
-  <script type="module" src="./network.js?v=net1"></script>
+  <script type="module" src="./network.js?v=console1"></script>
 </body>
 </html>
