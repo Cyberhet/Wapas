@@ -56,8 +56,8 @@ def run():
                 page.locator('.footer-base [data-go="privacy"]').click()
                 expect(page.locator("#screen-privacy")).to_be_visible()
                 if width > 1000:
-                    page.locator('.main-nav a[href="#scamcheck"]').click()
-                    expect(page.locator("#scamTitle")).to_be_in_viewport()
+                    page.locator('.main-nav a[href="#how"]').click()
+                    expect(page.locator("#how")).to_be_in_viewport()
                 context.close()
             browser.close()
     finally:
