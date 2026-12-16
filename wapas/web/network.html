@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <meta name="description" content="W.A.P.A.S. Network command centre: your devices, alerts, rule-based checks, reports and Evidence Capsules.">
   <title>W.A.P.A.S. Network — command centre</title>
-  <link rel="stylesheet" href="./network.css?v=console2">
+  <link rel="stylesheet" href="./network.css?v=wx1">
   <link rel="icon" href="./wapas-mark.svg" type="image/svg+xml">
 </head>
 <body>
@@ -18,15 +18,20 @@
         <img src="./wapas-mark.svg" alt="" width="38" height="38">
         <span><b>Wapas</b></span>
       </a>
+      <nav class="net-mainnav" aria-label="Primary" data-n-aria="nav.primary">
+        <a href="./#product-demo" data-n="nav.demo">Interactive demo</a>
+        <a href="./#how" data-n="nav.how">How it works</a>
+        <a href="./network" aria-current="page" data-n="nav.network">W.A.P.A.S. Network</a>
+        <a href="#apps" data-n="nav.apps">Get the apps</a>
+      </nav>
       <div class="net-header-actions">
-        <a class="net-btn net-btn-quiet" href="./#product-demo" data-n="welcome.demo">Product demo</a>
-        <a class="net-btn net-btn-quiet net-recovery-link" href="./" data-n="nav.recovery">Money gone? Start here</a>
-        <a class="net-btn net-btn-danger" href="tel:1930" data-n="nav.call">Call 1930</a>
+        <a class="net-btn net-btn-danger net-call" href="tel:1930" data-n="nav.call">Call 1930</a>
         <label for="netLang" class="sr-only" data-n="lang.label">Choose language</label>
         <select id="netLang" class="net-select">
           <option value="en" lang="en">English</option>
           <option value="hi" lang="hi">हिन्दी</option>
         </select>
+        <a class="net-btn net-btn-primary net-recovery-link" href="./#recover" data-n="nav.start">Start recovery</a>
       </div>
     </div>
     <nav class="net-tabs" aria-label="Command centre sections" data-n-aria="nav.aria">
@@ -274,8 +279,8 @@
 
   <footer class="net-footer">
     <p data-n="footer.honest">W.A.P.A.S. checks are rule-based. They can miss scams and can flag genuine messages. W.A.P.A.S never contacts your bank, blocks a card or files a police report for you.</p>
-    <p><a href="tel:1930" data-n="footer.call">Call 1930 (National Cyber Crime Helpline)</a> · <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener" data-n="footer.portal">Report at cybercrime.gov.in</a> · <a href="./" data-n="nav.recovery">Money gone? Start here</a></p>
+    <p><a href="tel:1930" data-n="footer.call">Call 1930 (National Cyber Crime Helpline)</a> · <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener" data-n="footer.portal">Report at cybercrime.gov.in</a> · <a href="./#recover" data-n="nav.recovery">Money gone? Start here</a></p>
   </footer>
-  <script type="module" src="./network.js?v=console1"></script>
+  <script type="module" src="./network.js?v=wx1"></script>
 </body>
 </html>

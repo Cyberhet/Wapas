@@ -1,6 +1,13 @@
 package app.wapas.android.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import kotlinx.coroutines.delay
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.graphics.drawscope.translate
@@ -289,11 +296,7 @@ fun HomeHero(vm: MainViewModel) {
     val reduce = LocalReduceMotion.current
     val feed = remember { Animatable(if (reduce) 1f else 0f) }
     LaunchedEffect(Unit) {
-        if (!reduce) feed.animateTo(1f, keyframes {
-            durationMillis = 1200
-            0.9f at 816 using CubicBezierEasing(.18f, .75f, .25f, 1f)
-            0.9f at 900
-        })
+        if (!reduce) feed.animateTo(1f, tween(800, easing = CubicBezierEasing(.2f, .8f, .2f, 1f)))
     }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -303,99 +306,101 @@ fun HomeHero(vm: MainViewModel) {
                 Text(stringResource(R.string.tagline), color = Press.ink.copy(alpha = 0.7f), style = TextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.Medium))
             }
         }
-        Box(Modifier.fillMaxWidth().receiptPress().padding(top = 34.dp, bottom = 26.dp), contentAlignment = Alignment.TopCenter) {
-            Box(Modifier.fillMaxWidth(0.84f).graphicsLayer { rotationZ = -3f }) {
-                Box(Modifier.padding(top = 14.dp).padding(horizontal = 12.dp).fillMaxWidth().clipToBounds().padding(bottom = 14.dp, end = 6.dp)) {
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .graphicsLayer { translationY = -(1f - feed.value) * size.height * 0.97f }
-                            .drawBehind {
-                                val tooth = 8.dp.toPx(); val depth = 8.dp.toPx()
-                                val edge = Path().apply {
-                                    moveTo(0f, size.height - 1f)
-                                    var x = 0f
-                                    while (x < size.width) { lineTo(x + tooth / 2, size.height + depth); lineTo((x + tooth).coerceAtMost(size.width), size.height - 1f); x += tooth }
-                                    close()
-                                }
-                                drawRect(Color(0x3D283E2D), Offset(5.dp.toPx(), 6.dp.toPx()), size)
-                                drawPath(edge, Press.paperEnd)
-                            }
-                            .background(Brush.verticalGradient(0f to Color(0xFFCBCABE), 0.06f to Press.paper, 0.76f to Color(0xFFFAF8E8), 1f to Press.paperEnd))
-                            .padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text(stringResource(R.string.app_name), color = Press.slipInk, modifier = Modifier.weight(1f),
-                                style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Black, letterSpacing = (-1.2).sp))
-                            Text(stringResource(R.string.slip_label), color = Press.slipInk, style = TextStyle(fontFamily = Mono, fontSize = 11.sp))
-                        }
-                        DashedRule()
-                        Text(stringResource(R.string.slip_phone), color = Press.slipInk, style = TextStyle(fontFamily = Mono, fontSize = 11.sp))
-                        HighlightText(
-                            stringResource(if (on) R.string.protection_on_title else R.string.protection_off_title),
-                            TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Black, lineHeight = 29.sp, letterSpacing = (-1).sp),
-                            color = if (on) Press.slipInk else Press.brick, mark = if (on) Press.lime else Press.pink, delayMs = if (reduce) 0 else 1050,
-                        )
-                        Text(
-                            if (on) stringResource(R.string.protection_on_sub, s.feedEntries) else stringResource(R.string.protection_off_sub),
-                            color = Press.slipInk.copy(alpha = 0.8f), style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp),
-                        )
-                        DashedRule()
-                        SlipLine(stringResource(R.string.hero_stat_saved)) {
-                            CountUp(s.feedEntries, TextStyle(fontFamily = Mono, fontSize = 13.sp, fontWeight = FontWeight.Bold), Press.slipInk)
-                        }
-                        SlipLine(stringResource(R.string.hero_stat_account)) { SlipValue(stringResource(if (vm.paired) R.string.state_linked else R.string.state_not_linked)) }
-                        SlipLine(stringResource(R.string.hero_stat_sync)) { SlipValue(shortTime(vm.feed.lastSyncAt) ?: stringResource(R.string.never_short)) }
-                        Barcode(Modifier.padding(top = 4.dp).fillMaxWidth(0.7f).height(20.dp))
+        StatusCard(vm, on, reduce, feed.value)
+    }
+}
+
+/** Dark status card, matching the website's ink panels: live chip, pulsing shield, three stats. */
+@Composable
+private fun StatusCard(vm: MainViewModel, on: Boolean, reduce: Boolean, enter: Float) {
+    val s = vm.protection
+    val pulse = rememberInfiniteTransition(label = "status")
+    val ringAnim by pulse.animateFloat(0f, 1f, infiniteRepeatable(tween(2200, easing = LinearEasing), RepeatMode.Restart), label = "ring")
+    val ring = if (reduce) 0.55f else ringAnim
+    val accent = if (on) Press.lime else Color(0xFFF97066)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .graphicsLayer { alpha = 0.2f + 0.8f * enter; translationY = (1f - enter) * 28.dp.toPx() }
+            .shadow(18.dp, RoundedCornerShape(28.dp), ambientColor = Press.ink, spotColor = Press.ink)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Press.ink)
+            .drawBehind {
+                val glow = Offset(size.width * 0.92f, size.height * 0.04f)
+                drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.30f), Color.Transparent), glow, size.width * 0.8f), size.width * 0.8f, glow)
+                val step = 22.dp.toPx(); val dot = Color(0x12FFFFFF); val r = 1.2.dp.toPx()
+                var y = step
+                while (y < size.height) { var x = step; while (x < size.width) { drawCircle(dot, r, Offset(x, y)); x += step }; y += step }
+            }
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.clip(CircleShape).background(Color(0x1AFFFFFF)).padding(horizontal = 11.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(accent))
+                Text(stringResource(R.string.slip_label), color = Color.White.copy(alpha = 0.88f), style = TextStyle(fontFamily = Mono, fontSize = 11.sp, fontWeight = FontWeight.Bold))
+            }
+            Spacer(Modifier.weight(1f))
+            Text(stringResource(R.string.slip_phone), color = Color.White.copy(alpha = 0.6f), style = TextStyle(fontFamily = Mono, fontSize = 11.sp))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Box(
+                Modifier.size(78.dp).drawBehind {
+                    val r0 = size.minDimension / 2
+                    for (k in 0..1) {
+                        val p = (ring + k * 0.5f) % 1f
+                        drawCircle(accent.copy(alpha = (1f - p) * 0.5f), r0 * (0.68f + 0.32f * p), style = Stroke(2.dp.toPx()))
                     }
+                },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(52.dp).clip(CircleShape).background(accent), contentAlignment = Alignment.Center) {
+                    Icon(if (on) Icons.Outlined.GppGood else Icons.Outlined.GppMaybe, null, tint = Press.ink, modifier = Modifier.size(28.dp))
                 }
-                PrinterSlot(Modifier.fillMaxWidth().height(32.dp))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    stringResource(if (on) R.string.protection_on_title else R.string.protection_off_title), color = Color.White,
+                    style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Black, lineHeight = 27.sp, letterSpacing = (-0.8).sp),
+                )
+                Text(
+                    if (on) stringResource(R.string.protection_on_sub, s.feedEntries) else stringResource(R.string.protection_off_sub),
+                    color = Color.White.copy(alpha = 0.72f), style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp),
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            StatTile(stringResource(R.string.hero_stat_saved), Modifier.weight(1f)) {
+                CountUp(s.feedEntries, TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Black), Color.White)
+            }
+            StatTile(stringResource(R.string.hero_stat_account), Modifier.weight(1f)) {
+                StatValue(stringResource(if (vm.paired) R.string.state_linked else R.string.state_not_linked))
+            }
+            StatTile(stringResource(R.string.hero_stat_sync), Modifier.weight(1f)) {
+                StatValue(shortTime(vm.feed.lastSyncAt) ?: stringResource(R.string.never_short))
             }
         }
     }
 }
 
 @Composable
-private fun PrinterSlot(modifier: Modifier) = Box(
-    modifier
-        .shadow(6.dp, RoundedCornerShape(12.dp), ambientColor = Color(0xFF162A22), spotColor = Color(0xFF162A22))
-        .clip(RoundedCornerShape(12.dp))
-        .background(Brush.verticalGradient(0f to Color(0xFF497359), 0.46f to Color(0xFF2B513F), 0.47f to Color(0xFF182E24), 1f to Color(0xFF264233)))
-        .border(2.dp, Color(0xFF162D24), RoundedCornerShape(12.dp))
-        .drawBehind {
-            val inset = size.width * 0.05f
-            drawRoundRect(Color(0xFF0B1913), Offset(inset, 10.dp.toPx()), Size(size.width - inset * 2, 8.dp.toPx()), CornerRadius(6.dp.toPx()))
-        },
-)
-
-@Composable
-private fun DashedRule() = Canvas(Modifier.fillMaxWidth().height(2.dp)) {
-    drawLine(Color(0xFF8D9987), Offset(0f, center.y), Offset(size.width, center.y), 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(7f, 6f)))
-}
-
-@Composable
-private fun SlipLine(label: String, value: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = Press.slipInk.copy(alpha = 0.8f), style = TextStyle(fontFamily = Mono, fontSize = 12.sp), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+private fun StatTile(label: String, modifier: Modifier, value: @Composable () -> Unit) {
+    Column(
+        modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(Color(0x14FFFFFF))
+            .border(1.dp, Color(0x1FFFFFFF), RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(label, color = Color.White.copy(alpha = 0.62f), style = TextStyle(fontFamily = Mono, fontSize = 10.5.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
         value()
     }
 }
 
 @Composable
-private fun SlipValue(text: String) =
-    Text(text, color = Press.slipInk, style = TextStyle(fontFamily = Mono, fontSize = 13.sp, fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-
-@Composable
-private fun Barcode(modifier: Modifier) = Canvas(modifier) {
-    val pattern = intArrayOf(2, 2, 1, 3, 3, 1, 1, 2, 2, 1, 1, 3, 2, 2, 3, 1, 1, 1, 2, 3)
-    var x = 0f; var i = 0; val u = 1.6.dp.toPx()
-    while (x < size.width) {
-        val w = pattern[i % pattern.size] * u
-        if (i % 2 == 0) drawRect(Press.slipInk, Offset(x, 0f), Size(w.coerceAtMost(size.width - x), size.height))
-        x += w; i++
-    }
-}
+private fun StatValue(text: String) =
+    Text(text, color = Color.White, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
 
 /** The website's dark band link ("Estimate your recovery ↘"): ink stock, white label, lime arrow. Help uses brick. */
 @Composable
@@ -407,7 +412,7 @@ fun ActionTile(icon: ImageVector, label: String, accent: Accent, onClick: () -> 
         modifier
             .heightIn(min = 124.dp)
             .pressScale(src, 0.95f)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(22.dp))
             .background(if (help) Press.brick else Press.ink)
             .clickable(src, LocalIndication.current, role = Role.Button, onClick = onClick)
             .padding(14.dp),

@@ -25,6 +25,7 @@ let saveTimer = null;
 let saveState = "local";   // local | saving | saved | error
 let lastHelperUrl = null;
 let pendingEvidence = null;
+let oneClickDemo = false;  // the ready-made sample cases are never kept as a draft
 let changeReceipt = null;  // what one confirmation changed; shown once on the evidence panel
 
 /* ───────────── text ───────────── */
@@ -565,7 +566,7 @@ export async function resumeSaved() {
     const out = await api(`cases/${encodeURIComponent(ref.caseId)}`);
     const restored = W.restoreModel(out.facts);
     if (!restored) throw new Error("unreadable case");
-    model = restored; saveState = "saved"; helper = null;
+    model = restored; saveState = "saved"; helper = null; oneClickDemo = false;
     open();
     return true;
   } catch {
@@ -580,7 +581,7 @@ export async function openShared(caseId, token, scope) {
   const out = await api(`cases/${encodeURIComponent(caseId)}`);
   const restored = W.restoreModel(out.facts);
   if (!restored) throw new Error("unreadable case");
-  model = restored;
+  model = restored; oneClickDemo = false;
   open();
 }
 
@@ -596,12 +597,12 @@ function update(next) { model = next; render(); persist(); }
 /* ───────────── public entry points ───────────── */
 export function initWorkspace(helpers) { ctx = helpers; }
 export function openCase(newModel) {
-  model = newModel; saved = null; helper = null; saveState = "local"; lastHelperUrl = null;
+  model = newModel; oneClickDemo = false; saved = null; helper = null; saveState = "local"; lastHelperUrl = null;
   current = "overview"; twin = {}; twinReply = "none"; selectedVersion = null;
   open();
 }
 export function openDemo({ readOnly: ro = false } = {}) {
-  model = demoModel();
+  model = demoModel(); oneClickDemo = true;
   saved = null; saveState = "local"; lastHelperUrl = null; current = "overview"; twin = {}; twinReply = "none";
   helper = ro ? { token: null, scope: "read" } : null;
   open();
@@ -612,6 +613,7 @@ export function hasCase() { return Boolean(model); }
 export function continueFromGuide(guideModel, change, module = "overview") {
   if (!model && change) {
     try { model = W.restoreModel(JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null") ?? {}); } catch { model = null; }
+    oneClickDemo = false;
   }
   const same = change && model && !model.synthetic && !helper && model.facts.transactions.some((t) => t.id === change.txnId);
   if (!same) {
@@ -627,20 +629,20 @@ export function continueFromGuide(guideModel, change, module = "overview") {
   if (module !== "overview") go(module);
 }
 function stashDraft() {
-  if (!model || helper || model.synthetic) return;
+  if (!model || helper || oneClickDemo) return;
   try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(W.toStored(model))); } catch { /* storage unavailable */ }
 }
 export function draftAvailable() {
   try {
     const draft = W.restoreModel(JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null") ?? {});
-    return Boolean(draft && !draft.synthetic);
+    return Boolean(draft);
   } catch { return false; }
 }
 export function resumeDraft() {
   try {
     const restored = W.restoreModel(JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null") ?? {});
-    if (!restored || restored.synthetic) return false;
-    model = restored; saved = null; helper = null; saveState = "local";
+    if (!restored) return false;
+    model = restored; oneClickDemo = false; saved = null; helper = null; saveState = "local";
     open();
     return true;
   } catch { return false; }
@@ -729,6 +731,7 @@ export function openContradictionDemo() {
   const txnId = base.facts.transactions[0]?.id ?? "UPI634100218893";
   const second = { id: "UPI634100219104", occurredAt: `${day(-2)}T11:05:00+05:30`, amountPaise: 600000, bankAlertAt: `${day(-2)}T11:05:00+05:30` };
   const facts = { ...base.facts, transactions: [...base.facts.transactions, second], reportedToBankAt: `${day(-3)}T21:20:00+05:30` };
+  oneClickDemo = true;
   model = W.recordChange({
     ...base,
     provenance: { ...base.provenance, [`${txnId}:amountPaise`]: "sample", [`${second.id}:amountPaise`]: "sample", [`${second.id}:occurredAt`]: "sample", [`${second.id}:bankAlertAt`]: "sample", "case:reportedToBankAt": "manual" },

@@ -19,6 +19,12 @@ const S = {
   "brand.network": ["Network", "नेटवर्क"],
   "brand.tagline": ["Collective Protection. Individual Privacy.", "सामूहिक सुरक्षा। व्यक्तिगत निजता।"],
   "nav.recovery": ["Money gone? Start here", "पैसे गए? यहाँ से शुरू करें"],
+  "nav.start": ["Start recovery", "रिकवरी शुरू करें"],
+  "nav.primary": ["Primary", "मुख्य मेनू"],
+  "nav.demo": ["Interactive demo", "इंटरैक्टिव डेमो"],
+  "nav.how": ["How it works", "कैसे काम करता है"],
+  "nav.network": ["W.A.P.A.S. Network", "W.A.P.A.S. नेटवर्क"],
+  "nav.apps": ["Get the apps", "ऐप डाउनलोड करें"],
   "nav.call": ["Call 1930", "1930 पर कॉल करें"],
   "nav.aria": ["Command centre sections", "कमांड सेंटर के भाग"],
   "lang.label": ["Choose language", "भाषा चुनें"],
@@ -651,6 +657,7 @@ function renderCheck() {
         <span>${esc(t("check.risk"))}:</span> ${levelBadge(a.risk?.level)}
         <span class="net-muted">${esc(t("check.score", { n: a.risk?.score ?? 0 }))}</span>
       </div>
+      <div class="net-meter" aria-hidden="true" data-meter="${esc(a.risk?.level || "")}"><span style="--v:${Math.max(0, Math.min(100, Number(a.risk?.score) || 0))}"></span></div>
       <h3>${esc(t("check.signals"))}</h3>
       ${signals.length ? `<ul class="net-signals">${signals.map((s) => `<li data-signal="${esc(s.id)}">${esc(hi() && s.label_hi ? s.label_hi : s.label)}${s.excerpt ? `<span class="net-excerpt">“${esc(s.excerpt)}”</span>` : ""}</li>`).join("")}</ul>`
         : `<p>${esc(t("check.noSignals"))}</p>`}

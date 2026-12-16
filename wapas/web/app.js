@@ -1,13 +1,13 @@
 import { initWorkspace, openCase, openDemo, openContradictionDemo, openShared, resumeSaved, savedCaseRef, forgetCase, hasCase,
-  render as renderWorkspace, isOpen as workspaceOpen, draftAvailable, resumeDraft } from "./workspace.js?v=showcase1";
+  render as renderWorkspace, isOpen as workspaceOpen, draftAvailable, resumeDraft } from "./workspace.js";
 import * as W from "./engine/workspace.js";
-import { initGuide, renderGuide, renderCalc, heroScenes } from "./guide.js?v=showcase1";
+import { initGuide, renderGuide, renderCalc, heroScenes } from "./guide.js";
 import { initRecoveryScene } from "./hero_fx.js?v=press1";
 import { initScam, renderScam } from "./scam.js";
 import { initShelf, renderShelf } from "./shelf.js";
 import { initStage } from "./stage.js?v=press2";
 import { initNetworkLink } from "./net_link.js?v=2";
-import { initShowcase } from "./showcase.js?v=2";
+import { initShowcase } from "./showcase.js?v=wx1";
 
 /* English first. The language choice is persisted in this browser only.
    Engine outputs stay canonical; only their presentation is translated. */
@@ -17,6 +17,12 @@ const SIZE_KEY = "wapas-big-text";
 const languageLabels = { en: "Choose language", hi: "भाषा चुनें", mr: "भाषा निवडा", kn: "ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ" };
 const I18N = {
   mr: {
+    "wx.badge": "AWS वर लाइव्ह · नियमांवर आधारित तपासणी · English आणि हिन्दी",
+    "wx.watch": "हे कसे काम करते ते पाहा",
+    "wx.proof.android": "Android ॲप",
+    "wx.proof.chrome": "Chrome एक्स्टेंशन",
+    "wx.proof.web": "वेब डॅशबोर्ड",
+    "wx.em.lead": "खात्यातून पैसे गेले? लगेच तक्रार करा.",
     "showcase.category": "UPI आणि कार्ड फसवणुकीपासून संरक्षण",
     "showcase.intro": "Android वर संशयास्पद संदेश तपासा, Chrome मध्ये धोकादायक लिंकच्या सूचना पाहा आणि वेबसाइटवर पैसे परत मिळवण्यासाठी तुमचे प्रकरण तयार करा.",
     "showcase.nav": "प्रात्यक्षिक पाहा",
@@ -35,6 +41,12 @@ const I18N = {
     "nav.privacy": "गोपनीयता"
   },
   kn: {
+    "wx.badge": "AWS ನಲ್ಲಿ ಲೈವ್ · ನಿಯಮ ಆಧಾರಿತ ಪರಿಶೀಲನೆ · English ಮತ್ತು हिन्दी",
+    "wx.watch": "ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ ನೋಡಿ",
+    "wx.proof.android": "Android ಆ್ಯಪ್",
+    "wx.proof.chrome": "Chrome ಎಕ್ಸ್‌ಟೆನ್ಶನ್",
+    "wx.proof.web": "ವೆಬ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+    "wx.em.lead": "ಖಾತೆಯಿಂದ ಹಣ ಹೋಯಿತೇ? ಈಗಲೇ ದೂರು ನೀಡಿ.",
     "showcase.category": "UPI ಮತ್ತು ಕಾರ್ಡ್ ವಂಚನೆಯಿಂದ ರಕ್ಷಣೆ",
     "showcase.intro": "Android ನಲ್ಲಿ ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶಗಳನ್ನು ಪರಿಶೀಲಿಸಿ, Chrome ನಲ್ಲಿ ಅಪಾಯಕಾರಿ ಲಿಂಕ್‌ಗಳ ಎಚ್ಚರಿಕೆಗಳನ್ನು ನೋಡಿ ಮತ್ತು ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಹಣ ವಾಪಸ್ ಪಡೆಯಲು ನಿಮ್ಮ ಪ್ರಕರಣವನ್ನು ಸಿದ್ಧಪಡಿಸಿ.",
     "showcase.nav": "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ನೋಡಿ",
@@ -53,6 +65,111 @@ const I18N = {
     "nav.privacy": "ಗೌಪ್ಯತೆ"
   },
   en: {
+    "wx.tools.title": "Money already gone? Start with these.",
+    "wx.tools.lede": "Free tools that work in your browser, in English and Hindi. Nothing you type here leaves this page unless you choose to save a case.",
+    "wx.badge": "Live on AWS · rule-based checks · English and हिन्दी",
+    "wx.watch": "See how it works",
+    "wx.proof.android": "Android app",
+    "wx.proof.chrome": "Chrome extension",
+    "wx.proof.web": "Web dashboard",
+    "wx.em.lead": "Money just left your account? Report it now.",
+    "wx.rule": "Rule-based check · not AI",
+    "wx.hv.reports": "3 reports",
+    "wx.hv.alert": "Alert sent to your dashboard",
+    "wx.hv.net": "Reported by 3 separate accounts",
+    "wx.status.no_known_reports": "No known reports",
+    "wx.status.unverified_report": "Unverified report",
+    "wx.status.suspicious": "Suspicious",
+    "wx.status.high_risk": "High risk",
+    "wx.lab.title": "One scam. Three devices. One network.",
+    "wx.lab.lede": "Follow one fake KYC message from a phone to a browser to your dashboard. The checks run on the real Wapas rules. Nothing you do here is shared or saved.",
+    "wx.lab.play": "Play the whole story",
+    "wx.lab.stop": "Stop the story",
+    "wx.tab.network": "Network",
+    "wx.step.android": "A scam SMS arrives",
+    "wx.step.network": "People report it",
+    "wx.step.chrome": "The link is stopped",
+    "wx.step.web": "Your dashboard and case",
+    "wx.phone.sms": "Text message · now",
+    "wx.phone.share": "Share to",
+    "wx.phone.checked": "Message check",
+    "wx.phone.found": "What Wapas found",
+    "wx.phone.links": "Links in the message",
+    "wx.phone.score": "Risk score",
+    "wx.android.kicker": "On the phone",
+    "wx.android.body": "Share any SMS or WhatsApp message to the Wapas app. It reads the message against fixed rules and explains every warning sign. No AI decides the result.",
+    "wx.android.next": "Report it to the network",
+    "wx.android.caption": "Only this sample message is sent, to the same rule-based check the app uses.",
+    "wx.net.you": "Your phone",
+    "wx.net.b": "Another account",
+    "wx.net.c": "A third account",
+    "wx.net.reports": "reports",
+    "wx.net.kicker": "On the W.A.P.A.S. Network",
+    "wx.net.title": "Reports from separate people, not one loud voice",
+    "wx.ladder.1": "1 account. Kept private.",
+    "wx.ladder.2": "2 separate accounts. Sent to linked devices.",
+    "wx.ladder.3": "3 or more separate accounts.",
+    "wx.net.add": "Add a report",
+    "wx.net.full": "Three reports added",
+    "wx.net.reset": "Start again",
+    "wx.net.next": "Now open the link in Chrome",
+    "wx.net.caption": "Simulation. Nothing is sent to the real network. Reports are claims, not proof, and no reporter's identity is ever shown.",
+    "wx.chrome.newtab": "New tab",
+    "wx.chrome.blank": "Click the link in the message to open it.",
+    "wx.chrome.kicker": "In the browser",
+    "wx.chrome.body": "The Chrome extension keeps the network's warning list on your computer. When a listed link is opened, the warning appears before the site loads, so the scam page never gets a chance.",
+    "wx.chrome.open": "Open the link",
+    "wx.chrome.next": "See it on your dashboard",
+    "wx.chrome.caption": "The link is checked by the rules without visiting it. The warning page is a copy of the real extension's.",
+    "wx.chrome.reportsLine": "{n} separate accounts reported this site",
+    "wx.chrome.noReports": "No shared reports yet. Add reports in step 2 to see the network warning.",
+    "wx.ext.eyebrow": "Warning before this site opens",
+    "wx.ext.title": "Stop: this site may be a scam",
+    "wx.ext.going": "You were about to open",
+    "wx.ext.netstatus": "W.A.P.A.S. Network status",
+    "wx.ext.rule": "Rule-based check",
+    "wx.ext.back": "Go back",
+    "wx.ext.lost": "I lost money — start recovery",
+    "wx.ext.disclaimer": "Rule-based check and community reports. They can miss scams and can flag genuine sites.",
+    "wx.dash.devices": "Your devices",
+    "wx.dash.connected": "Connected",
+    "wx.dash.web": "This browser",
+    "wx.dash.alerts": "Alerts",
+    "wx.dash.warn": "Warning shown",
+    "wx.dash.match": "Network match",
+    "wx.dash.matchBody": "A link you saw is now high risk",
+    "wx.dash.report": "Your report",
+    "wx.dash.reportBody": "Message from AD-KYCUPD · received",
+    "wx.web.kicker": "On the web",
+    "wx.web.body": "Every device you link reports to one private dashboard. If money has already gone, the same website builds your case for the bank: what to say, which RBI rules apply, and a packet you can print.",
+    "wx.web.dash": "Open the dashboard",
+    "wx.dl.eyebrow": "Free downloads",
+    "wx.dl.android": "Android 10 or newer · 0.6.0",
+    "wx.dl.chrome": "Load unpacked in Chrome · 0.2.0",
+    "wx.dl.web": "No name, phone number or email needed",
+    "wx.rp.step": "Step 1 of 5 · Report",
+    "wx.rp.title": "Report it first.",
+    "wx.rp.titleEnd": "Every hour counts.",
+    "wx.rp.callTitle": "Call the national helpline, 1930",
+    "wx.rp.callBody": "Tell them the amount, the time and the transaction reference. Write down the acknowledgement number they give you.",
+    "wx.rp.bankTitle": "Tell your bank and block card and UPI",
+    "wx.rp.bankBody": "Use the number in your bank app or on the back of your card, never a number from a message. Ask for a complaint number.",
+    "wx.rp.onlineTitle": "File the report online",
+    "wx.rp.onlineBody": "On cybercrime.gov.in, the government's reporting portal. Keep the complaint number it shows at the end.",
+    "wx.rp.done": "Mark as done",
+    "wx.rp.undo": "Done",
+    "wx.rp.progress0": "Start with the call. It takes a few minutes.",
+    "wx.rp.progress1": "Good start. Keep going.",
+    "wx.rp.progress2": "One more to go.",
+    "wx.rp.progress3": "All three reports made. Now build your case.",
+    "wx.rp.whyKicker": "Why speed matters",
+    "wx.rp.why": "If someone else took the money and you tell your bank within 3 working days of its alert, the RBI rules say you may lose nothing. Waiting longer can cost you part of it.",
+    "wx.rp.keepKicker": "Keep these ready",
+    "wx.rp.keepTime": "Date and time",
+    "wx.rp.keepSms": "The bank's SMS",
+    "wx.rp.otp": "Never share an OTP or PIN. Your bank will never ask for one, not even to send money back.",
+    "wx.rp.nextHint": "Done, or will do it right after? Next, Wapas reads your bank SMS or screenshot.",
+    "wx.rp.continue": "Continue to evidence",
     "showcase.nav": "Interactive demo",
     "showcase.category": "UPI & card fraud protection",
     "showcase.headline": "Spot the scam.",
@@ -511,6 +628,111 @@ const I18N = {
     "intake.dropHint": "Replace the screenshot",
   },
   hi: {
+    "wx.tools.title": "पैसे कट चुके हैं? इनसे शुरू करें।",
+    "wx.tools.lede": "मुफ़्त टूल जो आपके ब्राउज़र में हिन्दी और English में चलते हैं। जब तक आप केस सहेजना न चुनें, यहाँ लिखी कोई बात इस पेज से बाहर नहीं जाती।",
+    "wx.badge": "AWS पर लाइव · नियम-आधारित जाँच · हिन्दी और English",
+    "wx.watch": "देखें यह कैसे काम करता है",
+    "wx.proof.android": "Android ऐप",
+    "wx.proof.chrome": "Chrome एक्सटेंशन",
+    "wx.proof.web": "वेब डैशबोर्ड",
+    "wx.em.lead": "अभी खाते से पैसे कटे? तुरंत रिपोर्ट करें।",
+    "wx.rule": "नियम-आधारित जाँच · AI नहीं",
+    "wx.hv.reports": "3 रिपोर्ट",
+    "wx.hv.alert": "आपके डैशबोर्ड पर अलर्ट भेजा गया",
+    "wx.hv.net": "3 अलग-अलग खातों ने रिपोर्ट किया",
+    "wx.status.no_known_reports": "कोई रिपोर्ट नहीं",
+    "wx.status.unverified_report": "असत्यापित रिपोर्ट",
+    "wx.status.suspicious": "संदिग्ध",
+    "wx.status.high_risk": "उच्च जोखिम",
+    "wx.lab.title": "एक धोखा। तीन डिवाइस। एक नेटवर्क।",
+    "wx.lab.lede": "एक नकली KYC संदेश को फ़ोन से ब्राउज़र और फिर आपके डैशबोर्ड तक पहुँचते देखें। जाँच असली Wapas नियमों पर चलती है। यहाँ आप जो भी करें, वह न साझा होता है न सहेजा जाता है।",
+    "wx.lab.play": "पूरी कहानी चलाएँ",
+    "wx.lab.stop": "कहानी रोकें",
+    "wx.tab.network": "नेटवर्क",
+    "wx.step.android": "धोखे का SMS आता है",
+    "wx.step.network": "लोग रिपोर्ट करते हैं",
+    "wx.step.chrome": "लिंक रोका जाता है",
+    "wx.step.web": "आपका डैशबोर्ड और केस",
+    "wx.phone.sms": "टेक्स्ट संदेश · अभी",
+    "wx.phone.share": "इसमें शेयर करें",
+    "wx.phone.checked": "संदेश जाँच",
+    "wx.phone.found": "Wapas को क्या मिला",
+    "wx.phone.links": "संदेश में लिंक",
+    "wx.phone.score": "जोखिम स्कोर",
+    "wx.android.kicker": "फ़ोन पर",
+    "wx.android.body": "कोई भी SMS या WhatsApp संदेश Wapas ऐप में शेयर करें। ऐप उसे तय नियमों से जाँचता है और हर चेतावनी का कारण बताता है। नतीजा कोई AI तय नहीं करता।",
+    "wx.android.next": "इसे नेटवर्क को रिपोर्ट करें",
+    "wx.android.caption": "सिर्फ़ यह नमूना संदेश भेजा जाता है, उसी नियम-आधारित जाँच को जो ऐप इस्तेमाल करता है।",
+    "wx.net.you": "आपका फ़ोन",
+    "wx.net.b": "दूसरा खाता",
+    "wx.net.c": "तीसरा खाता",
+    "wx.net.reports": "रिपोर्ट",
+    "wx.net.kicker": "W.A.P.A.S. नेटवर्क पर",
+    "wx.net.title": "अलग-अलग लोगों की रिपोर्ट, किसी एक की ज़ोरदार आवाज़ नहीं",
+    "wx.ladder.1": "1 खाता। निजी रखा जाता है।",
+    "wx.ladder.2": "2 अलग-अलग खाते। जुड़े डिवाइस पर भेजा जाता है।",
+    "wx.ladder.3": "3 या ज़्यादा अलग-अलग खाते।",
+    "wx.net.add": "एक रिपोर्ट जोड़ें",
+    "wx.net.full": "तीन रिपोर्ट जुड़ गईं",
+    "wx.net.reset": "फिर से शुरू करें",
+    "wx.net.next": "अब लिंक को Chrome में खोलें",
+    "wx.net.caption": "यह सिमुलेशन है। असली नेटवर्क पर कुछ नहीं भेजा जाता। रिपोर्ट एक दावा है, सबूत नहीं, और रिपोर्ट करने वाले की पहचान कभी नहीं दिखाई जाती।",
+    "wx.chrome.newtab": "नया टैब",
+    "wx.chrome.blank": "लिंक खोलने के लिए संदेश में दिए लिंक पर क्लिक करें।",
+    "wx.chrome.kicker": "ब्राउज़र में",
+    "wx.chrome.body": "Chrome एक्सटेंशन नेटवर्क की चेतावनी सूची आपके कंप्यूटर पर रखता है। सूची वाला लिंक खुलते ही साइट लोड होने से पहले चेतावनी दिखती है, ताकि धोखे वाले पेज को मौका ही न मिले।",
+    "wx.chrome.open": "लिंक खोलें",
+    "wx.chrome.next": "इसे अपने डैशबोर्ड पर देखें",
+    "wx.chrome.caption": "लिंक को खोले बिना नियमों से जाँचा जाता है। चेतावनी पेज असली एक्सटेंशन के पेज की नकल है।",
+    "wx.chrome.reportsLine": "{n} अलग-अलग खातों ने इस साइट को रिपोर्ट किया",
+    "wx.chrome.noReports": "अभी कोई साझा रिपोर्ट नहीं। नेटवर्क चेतावनी देखने के लिए चरण 2 में रिपोर्ट जोड़ें।",
+    "wx.ext.eyebrow": "यह साइट खुलने से पहले चेतावनी",
+    "wx.ext.title": "रुकिए: यह साइट धोखाधड़ी हो सकती है",
+    "wx.ext.going": "आप यह खोलने वाले थे",
+    "wx.ext.netstatus": "W.A.P.A.S. नेटवर्क स्थिति",
+    "wx.ext.rule": "नियम-आधारित जाँच",
+    "wx.ext.back": "वापस जाएँ",
+    "wx.ext.lost": "मेरा पैसा गया — रिकवरी शुरू करें",
+    "wx.ext.disclaimer": "नियम-आधारित जाँच और समुदाय की रिपोर्ट। ये धोखाधड़ी से चूक सकते हैं और असली साइटों को भी चिह्नित कर सकते हैं।",
+    "wx.dash.devices": "आपके डिवाइस",
+    "wx.dash.connected": "जुड़ा है",
+    "wx.dash.web": "यह ब्राउज़र",
+    "wx.dash.alerts": "अलर्ट",
+    "wx.dash.warn": "चेतावनी दिखाई गई",
+    "wx.dash.match": "नेटवर्क मिलान",
+    "wx.dash.matchBody": "आपने जो लिंक देखा था, वह अब उच्च जोखिम है",
+    "wx.dash.report": "आपकी रिपोर्ट",
+    "wx.dash.reportBody": "AD-KYCUPD का संदेश · मिल गया",
+    "wx.web.kicker": "वेब पर",
+    "wx.web.body": "आपके जुड़े सभी डिवाइस एक निजी डैशबोर्ड पर रिपोर्ट करते हैं। अगर पैसे कट चुके हैं, तो यही वेबसाइट बैंक के लिए आपका केस तैयार करती है: क्या कहना है, कौन-से RBI नियम लागू होते हैं, और प्रिंट करने लायक केस पैकेट।",
+    "wx.web.dash": "डैशबोर्ड खोलें",
+    "wx.dl.eyebrow": "मुफ़्त डाउनलोड",
+    "wx.dl.android": "Android 10 या नया · 0.6.0",
+    "wx.dl.chrome": "Chrome में Load unpacked से जोड़ें · 0.2.0",
+    "wx.dl.web": "नाम, फ़ोन नंबर या ईमेल की ज़रूरत नहीं",
+    "wx.rp.step": "चरण 5 में से 1 · रिपोर्ट",
+    "wx.rp.title": "पहले रिपोर्ट करें।",
+    "wx.rp.titleEnd": "हर घंटा मायने रखता है।",
+    "wx.rp.callTitle": "राष्ट्रीय हेल्पलाइन 1930 पर कॉल करें",
+    "wx.rp.callBody": "उन्हें रकम, समय और लेन-देन का रेफ़रेंस बताएँ। वे जो पावती नंबर दें, उसे लिख लें।",
+    "wx.rp.bankTitle": "बैंक को बताएँ और कार्ड व UPI ब्लॉक करें",
+    "wx.rp.bankBody": "बैंक ऐप में या कार्ड के पीछे लिखा नंबर ही इस्तेमाल करें, किसी संदेश में आया नंबर कभी नहीं। शिकायत नंबर ज़रूर माँगें।",
+    "wx.rp.onlineTitle": "ऑनलाइन रिपोर्ट दर्ज करें",
+    "wx.rp.onlineBody": "सरकारी रिपोर्टिंग पोर्टल cybercrime.gov.in पर। आख़िर में दिखने वाला शिकायत नंबर सँभालकर रखें।",
+    "wx.rp.done": "हो गया, चिह्नित करें",
+    "wx.rp.undo": "हो गया",
+    "wx.rp.progress0": "कॉल से शुरू करें। इसमें कुछ ही मिनट लगते हैं।",
+    "wx.rp.progress1": "अच्छी शुरुआत। आगे बढ़ते रहें।",
+    "wx.rp.progress2": "बस एक और बाकी है।",
+    "wx.rp.progress3": "तीनों रिपोर्ट हो गईं। अब अपना केस तैयार करें।",
+    "wx.rp.whyKicker": "जल्दी क्यों ज़रूरी है",
+    "wx.rp.why": "अगर पैसे किसी और ने निकाले और आप बैंक के अलर्ट के 3 कार्यदिवसों के भीतर बैंक को बता देते हैं, तो RBI नियमों के अनुसार आपको कुछ भी गँवाना नहीं पड़ सकता। देर करने पर उसका कुछ हिस्सा जा सकता है।",
+    "wx.rp.keepKicker": "ये तैयार रखें",
+    "wx.rp.keepTime": "तारीख़ और समय",
+    "wx.rp.keepSms": "बैंक का SMS",
+    "wx.rp.otp": "OTP या PIN कभी साझा न करें। बैंक इसे कभी नहीं माँगता, पैसे वापस भेजने के लिए भी नहीं।",
+    "wx.rp.nextHint": "हो गया, या ठीक बाद करेंगे? आगे Wapas आपका बैंक SMS या स्क्रीनशॉट पढ़ेगा।",
+    "wx.rp.continue": "सबूत की ओर बढ़ें",
     "showcase.nav": "इंटरैक्टिव डेमो",
     "showcase.category": "UPI और कार्ड धोखाधड़ी से सुरक्षा",
     "showcase.headline": "धोखाधड़ी पहचानें।",
@@ -1785,6 +2007,15 @@ renderI18n();
 show("act");
 // Hand-off from the W.A.P.A.S. Network (?incident=<id>#recover); runs before initHelper clears the fragment.
 initNetworkLink({ lang: () => hi() ? "hi" : "en", show });
+// ./#recover (from the Network page, the extension or the Android app) opens Start recovery directly.
+function openRecoverFromHash() {
+  if (location.hash !== "#recover") return;
+  if ($("#screen-report").hidden) show("report");
+  history.replaceState(null, "", location.pathname + location.search);
+}
+openRecoverFromHash();
+window.addEventListener("hashchange", openRecoverFromHash);
+initReportSteps();
 const landingTarget = document.getElementById(location.hash.slice(1));
 if (landingTarget?.closest("#screen-act")) landingTarget.scrollIntoView({ behavior: "instant" });
 // The first-screen entrance plays once per visit; returning home later should feel instant.
@@ -1811,6 +2042,31 @@ void initHelper().finally(() => {
     revealables.forEach((el) => observer.observe(el));
   }
 });
+
+/* Start recovery: three reports to make now. Ticks live in this tab only and are never sent anywhere. */
+function initReportSteps() {
+  const ticks = $$("[data-rp-done]");
+  const paint = () => {
+    const done = ticks.filter((b) => b.getAttribute("aria-pressed") === "true").length;
+    $("#wxRpCount").textContent = String(done);
+    $(".wx-rp-progress .wx-ring").style.setProperty("--p", String(done / ticks.length));
+    const label = $("#wxRpLabel");
+    label.dataset.i18n = `wx.rp.progress${done}`;
+    label.textContent = t(label.dataset.i18n);
+    ticks.forEach((b) => {
+      const on = b.getAttribute("aria-pressed") === "true";
+      const span = b.querySelector("span");
+      span.dataset.i18n = on ? "wx.rp.undo" : "wx.rp.done";
+      span.textContent = t(span.dataset.i18n);
+      b.closest(".wx-rp-card").classList.toggle("wx-rp-ok", on);
+    });
+  };
+  ticks.forEach((b) => b.addEventListener("click", () => {
+    b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+    paint();
+  }));
+  paint();
+}
 
 /* Report first: "Call 1930" is always on screen; the button opens the note and the online report.
    Escape, a second tap, or a tap outside closes it. */
