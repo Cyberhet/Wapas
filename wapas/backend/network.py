@@ -141,6 +141,10 @@ class MemoryStore:
         with self.lock:
             self.items.pop((pk, sk), None)
 
+    def take(self, pk: str, sk: str) -> dict | None:
+        with self.lock:
+            return self.items.pop((pk, sk), None)
+
     def query(self, pk: str, prefix: str = "") -> list[dict]:
         with self.lock:
             return [copy.deepcopy(v) for (p, s), v in sorted(self.items.items())
@@ -188,6 +192,11 @@ class DynamoStore:
 
     def delete(self, pk: str, sk: str) -> None:
         self.table.delete_item(Key={"pk": pk, "sk": sk})
+
+    def take(self, pk: str, sk: str) -> dict | None:
+        response = self.table.delete_item(Key={"pk": pk, "sk": sk}, ReturnValues="ALL_OLD")
+        item = response.get("Attributes")
+        return _plain(item) if item is not None else None
 
     def query(self, pk: str, prefix: str = "") -> list[dict]:
         from boto3.dynamodb.conditions import Key
@@ -417,10 +426,8 @@ def pair(body: dict, ip: str) -> tuple[int, dict]:
         raise NetError(400, "code must be the 8-character pairing code")
     platform, label = _device_body(body)
     s = store()
-    key = (f"PAIR#{code.strip().upper()}", "PAIR")
-    item = s.get(*key)
-    # single use: delete first, then check
-    s.delete(*key)
+    # Only the request that removes the code can receive its stored value.
+    item = s.take(f"PAIR#{code.strip().upper()}", "PAIR")
     if not item or float(item["expires_at"]) < now():
         raise NetError(404, "pairing code not found or expired")
     if not s.get(f"ACC#{item['account_id']}", "META"):

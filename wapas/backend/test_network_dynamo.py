@@ -41,6 +41,16 @@ class DynamoPath(unittest.TestCase):
     def tearDown(self) -> None:
         network.reset()
 
+    def test_pairing_code_can_be_consumed_once(self) -> None:
+        owner = t.account("web")
+        status, issued = t.call("POST", "/v1/devices/pair-codes", token=owner["device_token"])
+        self.assertEqual(status, 201)
+        body = {"code": issued["code"], "device": {"platform": "android"}}
+        status, linked = t.call("POST", "/v1/devices/pair", body)
+        self.assertEqual(status, 201)
+        self.assertEqual(linked["account_id"], owner["account_id"])
+        self.assertEqual(t.call("POST", "/v1/devices/pair", body)[0], 404)
+
     def test_full_flow_on_dynamodb(self) -> None:
         a, b, viewer = t.account(), t.account("extension"), t.account("web")
         ind = {"type": "url", "value": t.DEMO["phish_url"]}

@@ -553,3 +553,7 @@ Verification on an isolated `git archive` export of `6f848f0` (wapas + packages)
 - Android: unit tests pass; debug and release APKs build. Home and Check were checked on the `cp34` emulator, where the rule check returned a real result.
 
 Not done: nothing is deployed or published. The release APK falls back to the debug signing key because no release keystore is configured, as before.
+
+## 17 December 2026 · Local pairing hardening
+
+The local branch `codex/atomic-pairing-code` makes pairing code consumption atomic in the in-memory and DynamoDB stores. The Network API suite passed 40 checks. The Moto-backed DynamoDB and S3 suite passed two checks, including single-use pairing. This branch is pending private review.
