@@ -9,7 +9,7 @@ import { initStage } from "./stage.js?v=press2";
 import { initNetworkLink } from "./net_link.js?v=2";
 import { initShowcase } from "./showcase.js?v=wx1";
 import { initHow } from "./how.js?v=1";
-import { renderAppsBand } from "./apps_band.js?v=1";
+import { renderAppsBand } from "./apps_band.js?v=2";
 
 /* English first. The language choice is persisted in this browser only.
    Engine outputs stay canonical; only their presentation is translated. */
@@ -196,7 +196,7 @@ const I18N = {
     "wx.web.dash": "Open the dashboard",
     "wx.dl.eyebrow": "Free downloads",
     "wx.dl.android": "Android 10 or newer · 0.6.0",
-    "wx.dl.chrome": "Load unpacked in Chrome · 0.2.0",
+    "wx.dl.chrome": "Load unpacked in Chrome · 0.3.0",
     "wx.dl.web": "No name, phone number or email needed",
     "wx.rp.step": "Step 1 of 5 · Report",
     "wx.rp.title": "Report it first.",
@@ -808,7 +808,7 @@ const I18N = {
     "wx.web.dash": "डैशबोर्ड खोलें",
     "wx.dl.eyebrow": "मुफ़्त डाउनलोड",
     "wx.dl.android": "Android 10 या नया · 0.6.0",
-    "wx.dl.chrome": "Chrome में Load unpacked से जोड़ें · 0.2.0",
+    "wx.dl.chrome": "Chrome में Load unpacked से जोड़ें · 0.3.0",
     "wx.dl.web": "नाम, फ़ोन नंबर या ईमेल की ज़रूरत नहीं",
     "wx.rp.step": "चरण 5 में से 1 · रिपोर्ट",
     "wx.rp.title": "पहले रिपोर्ट करें।",

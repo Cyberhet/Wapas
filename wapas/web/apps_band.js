@@ -3,7 +3,7 @@
 
 const RELEASE = "https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/";
 const APK = `${RELEASE}WAPAS-android-0.6.0.apk`;
-const ZIP = `${RELEASE}wapas-extension-0.2.0.zip`;
+const ZIP = `${RELEASE}wapas-extension-0.3.0.zip`;
 
 const L = {
   eyebrow: ["Get the apps", "ऐप पाएँ"],
@@ -25,7 +25,7 @@ const L = {
   chromeTitle: ["Chrome extension", "Chrome एक्सटेंशन"],
   chromeBody: ["Stops a reported or risky link before the page opens, and tells you in plain words why.",
     "रिपोर्ट किया गया या जोखिम वाला लिंक पेज खुलने से पहले रोकता है, और आसान शब्दों में बताता है क्यों।"],
-  chromeMeta: ["v0.2.0 · 37 KB · Google Chrome", "v0.2.0 · 37 KB · Google Chrome"],
+  chromeMeta: ["v0.3.0 · 98 KB · Google Chrome", "v0.3.0 · 98 KB · Google Chrome"],
   chromeCta: ["Download the ZIP", "ZIP डाउनलोड करें"],
   c1: ["Unzip the downloaded file", "डाउनलोड की गई फ़ाइल अनज़िप करें"],
   c2: ["Open chrome://extensions and turn on Developer mode", "chrome://extensions खोलें और Developer mode चालू करें"],

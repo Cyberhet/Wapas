@@ -2,7 +2,7 @@
 // (packages/contracts/NETWORK_API.md). Shows real backend data only: no sample
 // numbers, no statistics that the server did not return.
 
-import { renderAppsBand } from "./apps_band.js?v=1";
+import { renderAppsBand } from "./apps_band.js?v=2";
 const TOKEN_KEY = "wapas-net-device";      // {token, account_id, device_id}
 const LANG_KEY = "wapas-language";          // shared with the recovery app
 const FEED_KEY = "wapas-net-feed";          // last feed response, shown when offline
