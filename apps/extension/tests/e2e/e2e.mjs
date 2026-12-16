@@ -59,7 +59,10 @@ async function main() {
   const ctx = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "wapas-ext-")), {
     executablePath: CHROME,
     headless: false,
-    args: ["--headless=new", `--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--no-first-run"],
+    // RISKY is a real-looking domain that started resolving on the public internet (Dec 2026). Never contact it:
+    // the browser treats it as non-existent, so the test is hermetic and the result does not depend on the network.
+    args: ["--headless=new", `--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--no-first-run",
+      `--host-resolver-rules=MAP ${new URL(RISKY).hostname} ~NOTFOUND`],
   });
   try {
     await ctx.route(/^https:\/\/(example\.com|sbi\.co\.in\.verify-account\.xyz|sbi-kyc-update\.example)\//, (route) => {
@@ -204,7 +207,12 @@ async function main() {
     await step("deterministic-high URL not in the network → interstitial via webNavigation (best-effort wording)", async () => {
       const p = await ctx.newPage();
       await p.goto(RISKY).catch(() => {});
-      await p.waitForURL(/interstitial\.html/, { timeout: 10000 });
+      // The redirect can land while the failed lookup is still settling, which aborts waitForURL's own wait.
+      // Poll the tab's URL instead: what matters is that the warning page ends up in this tab.
+      for (const until = Date.now() + 10000; !/interstitial\.html/.test(p.url()); await p.waitForTimeout(100)) {
+        if (Date.now() > until) throw new Error(`no interstitial, tab is at ${p.url()}`);
+      }
+      await p.waitForLoadState("domcontentloaded");
       await p.waitForSelector("#status .badge");
       assert.equal((await p.textContent("#status .badge")).trim().replace(/^\W+/, ""), "Unknown");
       assert.match(await p.textContent("#status-note"), /does not mean it is safe/);
