@@ -27,8 +27,8 @@ body[data-view="workspace"] .site-header {
   -webkit-backdrop-filter: saturate(1.4) blur(14px) !important; backdrop-filter: saturate(1.4) blur(14px) !important;
 }
 body[data-view="workspace"] .site-header .header-inner {
-  width: min(100%, 1660px) !important; height: 70px !important; margin: 0 auto !important;
-  padding: 0 clamp(16px, 3vw, 40px) !important; border: 0 !important; border-radius: 0 !important;
+  width: var(--wrap) !important; height: 70px !important; margin: 0 auto !important;
+  padding: 0 !important; border: 0 !important; border-radius: 0 !important;
   background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
 body[data-view="workspace"] .main-nav { background: transparent !important; }
