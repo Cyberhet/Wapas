@@ -7,68 +7,171 @@
   <link rel="stylesheet" href="ui.css">
 </head>
 <body class="popup press">
-  <header class="topbar">
-    <img src="icons/wapas-mark.svg" alt="" width="26" height="26"><b data-i18n="brand_name"></b>
+  <header class="hero" id="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-top">
+      <img src="icons/wapas-mark.svg" alt="" width="28" height="28">
+      <b class="brand" data-i18n="brand_name"></b>
+      <select id="lang" class="lang" data-i18n-aria="lang_label">
+        <option value="auto" data-i18n="lang_auto"></option>
+        <option value="en">English</option>
+        <option value="hi">हिंदी</option>
+      </select>
+      <a id="options" class="icon-btn" href="options.html" data-i18n-aria="link_privacy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </a>
+    </div>
+    <div class="hero-main">
+      <div class="shield" aria-hidden="true">
+        <i class="ring"></i><i class="ring"></i>
+        <span class="shield-core">
+          <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg>
+          <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z" stroke-linejoin="round"/><path d="M10 9.5v5M14 9.5v5"/></svg>
+        </span>
+        <i class="sweep"></i>
+      </div>
+      <div class="hero-copy">
+        <p class="hero-k" data-i18n="slip_status"></p>
+        <strong id="protection" role="status"></strong>
+        <p id="sync" class="hero-sync"></p>
+      </div>
+    </div>
+    <dl class="stats" aria-describedby="stat-note">
+      <div><dd id="stat-warnings">0</dd><dt data-i18n="stat_warnings"></dt></div>
+      <div><dd id="stat-xray">0</dd><dt data-i18n="stat_xray"></dt></div>
+      <div><dd id="stat-reports">0</dd><dt data-i18n="stat_reports"></dt></div>
+    </dl>
+    <p id="stat-note" class="stat-note" data-i18n="stat_note"></p>
+    <div class="hero-actions">
+      <button id="pause" class="ghost"></button>
+      <button id="sync-now" class="ghost" data-i18n="btn_sync"></button>
+    </div>
   </header>
 
-  <div class="popup-protection">
-    <span data-i18n="slip_status"></span>
-    <strong id="protection" role="status"></strong>
-  </div>
+  <nav class="tabs" role="tablist" aria-label="W.A.P.A.S.">
+    <button role="tab" id="tab-site" aria-controls="panel-site" aria-selected="true" data-i18n="popup_this_site"></button>
+    <button role="tab" id="tab-scan" aria-controls="panel-scan" aria-selected="false" tabindex="-1" data-i18n="tab_message"></button>
+    <button role="tab" id="tab-gold" aria-controls="panel-gold" aria-selected="false" tabindex="-1"><span data-i18n="tab_golden"></span><i id="gold-dot" class="gold-dot" hidden></i></button>
+    <i class="tab-ink" aria-hidden="true"></i>
+  </nav>
 
-  <section id="site" class="card" aria-labelledby="site-h">
-    <h2 id="site-h" class="eyebrow" data-i18n="popup_this_site"></h2>
-    <p id="site-domain" class="domain"></p>
-    <div class="row tight">
-      <div><span class="label" data-i18n="label_network_status"></span><div id="site-status" data-testid="site-status"></div></div>
-      <div><span class="label" data-i18n="label_rule_check"></span><div id="site-level"></div></div>
-    </div>
-    <p class="small muted" id="site-source"></p>
-    <p class="note" id="site-note"></p>
-    <ul id="site-signals" class="small"></ul>
-    <div id="site-actions">
-      <label class="label" for="category" data-i18n="label_category"></label>
-      <div class="row tight">
-        <select id="category">
-          <option value="phishing" data-i18n="cat_phishing"></option>
-          <option value="fake_kyc" data-i18n="cat_fake_kyc"></option>
-          <option value="payment_fraud" data-i18n="cat_payment_fraud"></option>
-          <option value="impersonation" data-i18n="cat_impersonation"></option>
-          <option value="job_investment" data-i18n="cat_job_investment"></option>
-          <option value="other" data-i18n="cat_other"></option>
-          <option value="not_scam" data-i18n="cat_not_scam"></option>
+  <main class="panels">
+    <section id="panel-site" role="tabpanel" aria-labelledby="tab-site" class="panel">
+      <section id="site" class="card verdict" aria-labelledby="verdict">
+        <div class="gauge" aria-hidden="true">
+          <svg viewBox="0 0 200 112">
+            <defs>
+              <linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#2f9e6b"/><stop offset=".5" stop-color="#e0a526"/><stop offset="1" stop-color="#d4372a"/></linearGradient>
+            </defs>
+            <path class="g-track" d="M16 100a84 84 0 0 1 168 0"/>
+            <path class="g-fill" id="g-fill" d="M16 100a84 84 0 0 1 168 0" pathLength="100"/>
+            <g class="g-ticks"><path d="M100 22v8M41 43l6 6M159 43l-6 6M22 100h8M170 100h8"/></g>
+          </svg>
+          <i class="needle" id="needle"></i><i class="hub"></i>
+        </div>
+        <p id="verdict" class="verdict-h"></p>
+        <p class="label" data-i18n="xray_real_site"></p>
+        <p id="site-domain" class="domain"></p>
+        <div class="facts">
+          <div><span class="label" data-i18n="label_network_status"></span><div id="site-status" data-testid="site-status"></div></div>
+          <div><span class="label" data-i18n="label_rule_check"></span><div id="site-level"></div></div>
+        </div>
+        <p class="note" id="site-note"></p>
+        <ul id="site-signals" class="signals"></ul>
+        <p class="small muted" id="site-source"></p>
+        <div id="site-actions" class="site-actions">
+          <label class="label" for="category" data-i18n="label_category"></label>
+          <div class="report-row">
+            <select id="category">
+              <option value="phishing" data-i18n="cat_phishing"></option>
+              <option value="fake_kyc" data-i18n="cat_fake_kyc"></option>
+              <option value="payment_fraud" data-i18n="cat_payment_fraud"></option>
+              <option value="impersonation" data-i18n="cat_impersonation"></option>
+              <option value="job_investment" data-i18n="cat_job_investment"></option>
+              <option value="other" data-i18n="cat_other"></option>
+              <option value="not_scam" data-i18n="cat_not_scam"></option>
+            </select>
+            <button id="report" class="secondary" data-i18n="btn_report"></button>
+          </div>
+          <button id="recover" class="danger full" data-i18n="btn_lost_money"></button>
+        </div>
+      </section>
+    </section>
+
+    <section id="panel-scan" role="tabpanel" aria-labelledby="tab-scan" class="panel" hidden>
+      <section class="card scan">
+        <h2 class="card-h" data-i18n="scan_title"></h2>
+        <p class="small muted" data-i18n="scan_help"></p>
+        <div class="scan-box">
+          <textarea id="scan-text" rows="5" maxlength="5000" spellcheck="false" data-i18n-placeholder="scan_placeholder" data-i18n-aria="scan_placeholder"></textarea>
+          <i class="scan-beam" aria-hidden="true"></i>
+        </div>
+        <div class="scan-row">
+          <button id="scan-sample" class="link" data-i18n="btn_sample"></button>
+          <button id="scan-go" class="primary"><span data-i18n="btn_scan"></span></button>
+        </div>
+        <div id="scan-out" class="scan-out" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section id="panel-gold" role="tabpanel" aria-labelledby="tab-gold" class="panel" hidden>
+      <section class="card gold" id="gold-start">
+        <h2 class="card-h" data-i18n="gold_title"></h2>
+        <p class="small" data-i18n="gold_lede"></p>
+        <label class="label" for="gold-ago" data-i18n="gold_when"></label>
+        <select id="gold-ago">
+          <option value="0" data-i18n="gold_now"></option>
+          <option value="15" data-i18n="gold_15"></option>
+          <option value="30" data-i18n="gold_30"></option>
+          <option value="60" data-i18n="gold_60"></option>
+          <option value="180" data-i18n="gold_180"></option>
         </select>
-        <button id="report" class="secondary" data-i18n="btn_report"></button>
-      </div>
-      <button id="recover" class="danger full" data-i18n="btn_lost_money"></button>
-    </div>
-  </section>
-  <p id="msg" class="msg" role="status" aria-live="polite"></p>
+        <button id="gold-go" class="danger-solid full" data-i18n="btn_gold_start"></button>
+        <p class="small muted" data-i18n="gold_never"></p>
+      </section>
+      <section class="card gold-run" id="gold-run" hidden>
+        <div class="clock">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="c-track" cx="60" cy="60" r="52"/><circle class="c-fill" id="gold-ring" cx="60" cy="60" r="52" pathLength="100"/></svg>
+          <div class="clock-in">
+            <span class="label" data-i18n="gold_running"></span>
+            <time id="gold-time" class="clock-t">00:00:00</time>
+          </div>
+        </div>
+        <p id="gold-state" class="gold-state"></p>
+        <p class="small muted" data-i18n="gold_badge_note"></p>
+        <p id="gold-count" class="label"></p>
+        <ol class="steps" id="gold-steps">
+          <li><label><input type="checkbox" data-step="s1"><span><b data-i18n="gold_s1"></b><small data-i18n="gold_s1_d"></small></span></label><a class="pill" href="tel:1930">1930</a></li>
+          <li><label><input type="checkbox" data-step="s2"><span><b data-i18n="gold_s2"></b><small data-i18n="gold_s2_d"></small></span></label></li>
+          <li><label><input type="checkbox" data-step="s3"><span><b data-i18n="gold_s3"></b><small data-i18n="gold_s3_d"></small></span></label><a class="pill" href="https://cybercrime.gov.in/" target="_blank" rel="noopener" data-i18n="gold_open"></a></li>
+          <li><label><input type="checkbox" data-step="s4"><span><b data-i18n="gold_s4"></b><small data-i18n="gold_s4_d"></small></span></label></li>
+          <li><label><input type="checkbox" data-step="s5"><span><b data-i18n="gold_s5"></b><small data-i18n="gold_s5_d"></small></span></label><button class="pill" id="gold-case" data-i18n="gold_open"></button></li>
+        </ol>
+        <button id="gold-stop" class="link" data-i18n="btn_gold_stop"></button>
+        <p class="small muted" data-i18n="gold_never"></p>
+      </section>
+    </section>
 
-  <section class="card">
-    <p id="sync" class="small"></p>
-    <div class="row tight">
-      <button id="pause" class="secondary"></button>
-      <button id="sync-now" class="secondary" data-i18n="btn_sync"></button>
-    </div>
-  </section>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
 
-  <section class="card" id="unpaired" hidden>
-    <h2 class="eyebrow" data-i18n="popup_connect"></h2>
-    <p class="small muted" data-i18n="popup_connect_help"></p>
-    <form id="pair-form" class="row tight">
-      <input id="pair-code" maxlength="9" autocomplete="off" spellcheck="false" data-i18n-placeholder="pair_placeholder" data-i18n-aria="pair_placeholder">
-      <button type="submit" class="primary" data-i18n="btn_pair"></button>
-    </form>
-    <button id="create" class="link" data-i18n="btn_create_account"></button>
-  </section>
-  <section class="card" id="paired" hidden>
-    <p class="small"><span data-i18n="paired_as"></span> <code id="account-id"></code></p>
-  </section>
+    <section class="card account" id="unpaired" hidden>
+      <h2 class="card-h" data-i18n="popup_connect"></h2>
+      <p class="small muted" data-i18n="popup_connect_help"></p>
+      <form id="pair-form" class="pair-row">
+        <input id="pair-code" maxlength="9" autocomplete="off" spellcheck="false" data-i18n-placeholder="pair_placeholder" data-i18n-aria="pair_placeholder">
+        <button type="submit" class="primary" data-i18n="btn_pair"></button>
+      </form>
+      <button id="create" class="link" data-i18n="btn_create_account"></button>
+    </section>
+    <section class="card account paired" id="paired" hidden>
+      <span class="ok-dot" aria-hidden="true"></span>
+      <p class="small"><span data-i18n="paired_as"></span> <code id="account-id"></code></p>
+    </section>
+  </main>
 
-  <footer class="band">
-    <a id="dashboard" target="_blank" rel="noopener"><span data-i18n="link_dashboard"></span><i aria-hidden="true">↘</i></a>
-    <a id="options" href="options.html"><span data-i18n="link_privacy"></span><i aria-hidden="true">↘</i></a>
+  <footer class="foot">
+    <a id="dashboard" target="_blank" rel="noopener"><span data-i18n="link_dashboard"></span> <i aria-hidden="true">↗</i></a>
+    <span class="tag" data-i18n="tag_rules"></span>
   </footer>
   <script type="module" src="popup.js"></script>
 </body>

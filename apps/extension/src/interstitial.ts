@@ -1,4 +1,4 @@
-import { $, applyI18n, errorText, fmtTime, send, statusBadge, t } from "./ui.ts";
+import { $, applyI18n, errorText, fmtTime, hostXray, initLang, send, severity, statusBadge, t } from "./ui.ts";
 
 const target = decodeURIComponentSafe(location.hash.slice(1));
 function decodeURIComponentSafe(s: string): string {
@@ -7,6 +7,7 @@ function decodeURIComponentSafe(s: string): string {
 }
 
 async function main(): Promise<void> {
+  await initLang();
   applyI18n();
   document.title = t("int_page_title");
   $("#target").textContent = target || "—";
@@ -26,7 +27,8 @@ function render(a: any, state: any): void {
   document.body.dataset.status = status;
   document.body.dataset.decision = a.decision.action;
   $("#title").textContent = verified ? t("int_title_block") : t("int_title");
-  $("#domain").textContent = a.domain ?? "";
+  document.body.dataset.sev = String(severity(status, level));
+  $("#domain").replaceChildren(hostXray(a.heuristics?.host || a.domain || ""));
   $("#status").replaceChildren(statusBadge(status));
   if (status === "unknown" || status === "no_known_reports") {
     $("#status-note").textContent = t("note_not_safe");
@@ -35,6 +37,7 @@ function render(a: any, state: any): void {
   const reasons = $("#reasons");
   if (a.match) {
     const li = document.createElement("li");
+    li.className = "net";
     li.textContent = t("reason_network", [t(`status_${a.match.status}`), String(a.match.report_count ?? 0)]);
     reasons.append(li);
   }
@@ -50,10 +53,12 @@ function render(a: any, state: any): void {
   }
   $("#interception").textContent = a.decision.preRequest ? t("int_prerequest") : t("int_bestEffort");
   $("#cache").textContent = t("int_cache", [fmtTime(state.feed.generated_at), fmtTime(state.feed.last_sync_at)]);
+  [...reasons.children].forEach((li, i) => ((li as HTMLElement).style.animationDelay = `${0.35 + i * 0.09}s`));
   if (verified) {
     $("#override-box").hidden = true;
     $("#no-override").hidden = false;
   }
+  requestAnimationFrame(() => document.body.classList.add("ready"));
 }
 
 function msg(text: string, error = false): void {

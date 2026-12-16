@@ -1,6 +1,6 @@
 {
   "name": "wapas-extension",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "W.A.P.A.S. browser extension (Chromium MV3)",
   "type": "module",

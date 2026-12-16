@@ -80,9 +80,9 @@ for (const [lang, i] of [["en", 0], ["hi", 1]]) {
   writeFileSync(join(dir, "messages.json"), JSON.stringify(json, null, 2));
 }
 
-// Icons: a shield-ish rounded square in the brand primary, drawn into PNGs (no image deps).
+// Icons: an ink rounded square with a lime mark, the website's colours, drawn into PNGs (no image deps).
 function png(size) {
-  const [r, g, b] = [0x4b, 0x33, 0xc4];
+  const [r, g, b] = [0x0f, 0x24, 0x1c];
   const raw = Buffer.alloc(size * (size * 4 + 1));
   const rad = size * 0.22;
   for (let y = 0; y < size; y++) {
@@ -95,7 +95,7 @@ function png(size) {
       const u = (x + 0.5) / size, v = (y + 0.5) / size;
       const mark = v > 0.3 && v < 0.72 && (Math.abs((u - 0.5) * 2.2 - (0.72 - v) * 1.1) < 0.12 || Math.abs((u - 0.5) * 2.2 + (0.72 - v) * 1.1) < 0.12 || Math.abs(Math.abs((u - 0.5) * 2.2) - 0.75 + (0.72 - v) * 0.4) < 0.1);
       const o = y * (size * 4 + 1) + 1 + x * 4;
-      if (inside && mark) raw.set([255, 255, 255, 255], o);
+      if (inside && mark) raw.set([0xd6, 0xf4, 0x80, 255], o);
       else raw.set(inside ? [r, g, b, 255] : [0, 0, 0, 0], o);
     }
   }

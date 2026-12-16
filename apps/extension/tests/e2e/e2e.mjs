@@ -67,6 +67,12 @@ async function main() {
   try {
     await ctx.route(/^https:\/\/(example\.com|sbi\.co\.in\.verify-account\.xyz|sbi-kyc-update\.example)\//, (route) => {
       const u = new URL(route.request().url());
+      if (u.hostname === "example.com" && u.pathname === "/links") {
+        return route.fulfill({ contentType: "text/html", body: stub("Links", `<h1>Links</h1><p style="margin:40px">
+          <a id="fake" href="https://kyc-refund-help.example/verify">www.onlinesbi.sbi</a> ·
+          <a id="phish" href="${PHISH}">Update KYC</a> ·
+          <a id="fine" href="https://example.com/about">example.com/about</a></p>`) });
+      }
       if (u.hostname === "example.com") return route.fulfill({ contentType: "text/html", body: stub("Example Domain", "<h1>Example Domain</h1>") });
       return route.fulfill({
         contentType: "text/html",
@@ -298,6 +304,97 @@ async function main() {
       await p.waitForURL(/interstitial\.html/, { timeout: 10000 });
       await p.close();
       await pop.close();
+    });
+
+    const stats = async () => (await swEval(() => chrome.storage.local.get("stats"))).stats ?? { warnings: 0, xray: 0, reports: 0 };
+
+    await step("Link X-ray: hovering a disguised or reported link shows the card, a plain link does not, no request sent", async () => {
+      const p = await ctx.newPage();
+      await p.goto("https://example.com/links");
+      await p.waitForLoadState("domcontentloaded");
+      const sent = [];
+      p.on("request", (r) => { if (r.url().startsWith(API)) sent.push(r.url()); });
+      const before = (await stats()).xray;
+      await p.hover("#fine");
+      await p.waitForTimeout(700);
+      assert.equal((await stats()).xray, before, "plain link should not be flagged");
+      await p.hover("#fake"); // text names onlinesbi.sbi, link opens another site
+      await p.waitForSelector("wapas-link-xray", { state: "attached", timeout: 5000 });
+      for (let i = 0; i < 20 && (await stats()).xray === before; i++) await p.waitForTimeout(100);
+      assert.equal((await stats()).xray, before + 1);
+      await p.hover("#phish"); // high_risk in the network cache
+      for (let i = 0; i < 20 && (await stats()).xray === before + 1; i++) await p.waitForTimeout(100);
+      assert.equal((await stats()).xray, before + 2);
+      assert.deepEqual(sent, [], "Link X-ray must not contact the server");
+      await p.close();
+    });
+
+    await step("message scanner: rule-based result for a pasted SMS (POST /v1/analyze/message)", async () => {
+      const p = await ctx.newPage();
+      await p.goto(extUrl(`popup.html?url=${encodeURIComponent(LEGIT)}`));
+      await p.click("#tab-scan");
+      assert.ok(await p.isVisible("#panel-scan"));
+      await p.click("#scan-sample");
+      await p.waitForSelector(".scan-head .badge", { timeout: 10000 });
+      assert.match(await p.textContent(".scan-head .badge"), /High/);
+      assert.match(await p.textContent("#scan-out"), /OTP/);
+      assert.match(await p.textContent("#scan-out"), /Rule-based · not AI/);
+      await p.close();
+    });
+
+    await step("right-click check: a selection handed over in session storage opens the scanner", async () => {
+      await swEval(() => chrome.storage.session.set({ pendingCheck: { kind: "text", value: "Your electricity will be cut tonight. Pay now at http://bescom-bill-pay.xyz or share OTP" } }));
+      const p = await ctx.newPage();
+      await p.goto(extUrl("popup.html?pending=1"));
+      await p.waitForSelector(".scan-head .badge", { timeout: 10000 });
+      assert.ok(await p.isVisible("#panel-scan"));
+      assert.equal((await swEval(() => chrome.storage.session.get("pendingCheck"))).pendingCheck, undefined, "hand-over is consumed");
+      await p.close();
+    });
+
+    await step("golden hour: timer starts, the toolbar badge counts minutes, steps persist, stop clears it", async () => {
+      const p = await ctx.newPage();
+      await p.goto(extUrl(`popup.html?url=${encodeURIComponent(LEGIT)}`));
+      await p.click("#tab-gold");
+      await p.selectOption("#gold-ago", "15");
+      await p.click("#gold-go");
+      await p.waitForSelector("#gold-run:not([hidden])");
+      assert.match(await swEval(() => chrome.action.getBadgeText({})), /^1[56]m$/);
+      assert.match(await p.textContent("#gold-time"), /^00:1[56]:\d\d$/);
+      await p.check("#gold-steps input[data-step=s1]");
+      await p.waitForFunction(() => /^1 of 5/.test(document.querySelector("#gold-count")?.textContent ?? ""));
+      assert.equal((await swEval(() => chrome.storage.local.get("golden"))).golden.steps.s1, true);
+      await p.click("#gold-stop");
+      await p.waitForSelector("#gold-start:not([hidden])");
+      assert.equal(await swEval(() => chrome.action.getBadgeText({})), "");
+      await p.close();
+    });
+
+    await step("language switch: Hindi in the popup and the warning page without restarting Chrome", async () => {
+      const p = await ctx.newPage();
+      await p.goto(extUrl(`popup.html?url=${encodeURIComponent(LEGIT)}`));
+      await p.waitForSelector("#protection:not(:empty)");
+      await p.selectOption("#lang", "hi");
+      await p.waitForFunction(() => document.querySelector("#protection")?.textContent === "सुरक्षा चालू");
+      const w = await ctx.newPage();
+      await w.goto(extUrl(`interstitial.html#${PHISH}`));
+      await w.waitForSelector("#status .badge");
+      assert.equal((await w.textContent("#title")).trim(), "रुकिए: यह साइट धोखाधड़ी हो सकती है");
+      assert.equal(await w.getAttribute("html", "lang"), "hi");
+      await p.selectOption("#lang", "auto");
+      await p.waitForFunction(() => document.querySelector("#protection")?.textContent === "Protection on");
+      await w.close();
+      await p.close();
+    });
+
+    await step("on-device counters reflect real warnings and reports", async () => {
+      const s = await stats();
+      assert.ok(s.warnings >= 3, JSON.stringify(s));
+      assert.ok(s.reports >= 1, JSON.stringify(s));
+      const p = await ctx.newPage();
+      await p.goto(extUrl(`popup.html?url=${encodeURIComponent(LEGIT)}`));
+      await p.waitForFunction((n) => document.querySelector("#stat-warnings")?.textContent === String(n), s.warnings);
+      await p.close();
     });
 
     await step("privacy centre: log_encounters off is saved to the server; devices list; logout", async () => {

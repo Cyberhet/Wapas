@@ -7,52 +7,72 @@
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="ui.css">
 </head>
-<body class="page options press">
-  <main class="wrap">
-    <header class="topbar">
-      <img src="icons/wapas-mark.svg" alt="" width="26" height="26"><b data-i18n="brand_name"></b>
-      <span class="eyebrow" data-i18n="slip_kind"></span>
-    </header>
-    <div class="opt-head">
-      <p class="eyebrow" data-i18n="opt_eyebrow"></p>
-      <h1><span class="hl" data-i18n="opt_title"></span></h1>
-      <p class="lede" data-i18n="opt_intro"></p>
+<body class="options press">
+  <header class="opt-hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="opt-wrap">
+      <div class="hero-top">
+        <img src="icons/wapas-mark.svg" alt="" width="30" height="30"><b class="brand" data-i18n="brand_name"></b>
+        <span class="opt-kicker" data-i18n="opt_eyebrow"></span>
+      </div>
+      <div class="opt-head">
+        <div>
+          <h1 data-i18n="opt_title"></h1>
+          <p class="lede" data-i18n="opt_intro"></p>
+        </div>
+        <dl class="stats big">
+          <div><dd id="stat-warnings">0</dd><dt data-i18n="stat_warnings"></dt></div>
+          <div><dd id="stat-xray">0</dd><dt data-i18n="stat_xray"></dt></div>
+          <div><dd id="stat-reports">0</dd><dt data-i18n="stat_reports"></dt></div>
+        </dl>
+      </div>
+      <p class="stat-note"><span id="stats-since"></span> · <span data-i18n="stat_note"></span> <button id="reset-stats" class="link light" data-i18n="btn_reset_stats"></button></p>
     </div>
+  </header>
 
+  <main class="opt-wrap opt-grid">
     <section class="card">
-      <h2 class="eyebrow" data-i18n="opt_modules"></h2>
-      <label class="check"><input type="checkbox" id="mod-preclick"> <span><b data-i18n="mod_preclick"></b><br><small data-i18n="mod_preclick_help"></small></span></label>
-      <label class="check"><input type="checkbox" id="mod-financial"> <span><b data-i18n="mod_financial"></b><br><small data-i18n="mod_financial_help"></small></span></label>
-      <label class="check"><input type="checkbox" id="paused"> <span><b data-i18n="mod_paused"></b></span></label>
+      <h2 class="card-h" data-i18n="opt_modules"></h2>
+      <label class="check"><input type="checkbox" id="mod-preclick"> <span><b data-i18n="mod_preclick"></b><small data-i18n="mod_preclick_help"></small></span></label>
+      <label class="check"><input type="checkbox" id="mod-financial"> <span><b data-i18n="mod_financial"></b><small data-i18n="mod_financial_help"></small></span></label>
+      <label class="check"><input type="checkbox" id="mod-xray"> <span><b><span data-i18n="mod_xray"></span> <em class="new" data-i18n="badge_new"></em></b><small data-i18n="mod_xray_help"></small></span></label>
+      <label class="check warn"><input type="checkbox" id="paused"> <span><b data-i18n="mod_paused"></b></span></label>
       <p id="modules-msg" class="msg" role="status"></p>
     </section>
 
     <section class="card">
-      <h2 class="eyebrow" data-i18n="opt_privacy"></h2>
+      <h2 class="card-h" data-i18n="opt_privacy"></h2>
       <p id="privacy-unpaired" class="muted" data-i18n="opt_privacy_unpaired"></p>
       <form id="privacy-form" hidden>
-        <label class="check"><input type="checkbox" id="log-encounters"> <span><b data-i18n="priv_log"></b><br><small data-i18n="priv_log_help"></small></span></label>
-        <label class="check"><input type="checkbox" id="share-reports"> <span><b data-i18n="priv_share"></b><br><small data-i18n="priv_share_help"></small></span></label>
+        <label class="check"><input type="checkbox" id="log-encounters"> <span><b data-i18n="priv_log"></b><small data-i18n="priv_log_help"></small></span></label>
+        <label class="check"><input type="checkbox" id="share-reports"> <span><b data-i18n="priv_share"></b><small data-i18n="priv_share_help"></small></span></label>
       </form>
       <p id="privacy-msg" class="msg" role="status"></p>
-      <p class="small muted" data-i18n="priv_never"></p>
+      <p class="promise" data-i18n="priv_never"></p>
     </section>
 
     <section class="card">
-      <h2 class="eyebrow" data-i18n="opt_cache"></h2>
+      <h2 class="card-h" data-i18n="lang_label"></h2>
+      <select id="lang" data-i18n-aria="lang_label">
+        <option value="auto" data-i18n="lang_auto"></option>
+        <option value="en">English</option>
+        <option value="hi">हिंदी</option>
+      </select>
+      <p class="small muted" data-i18n="opt_lang_help"></p>
+      <h2 class="card-h sp" data-i18n="opt_cache"></h2>
       <p id="cache-info" class="small"></p>
       <button id="clear-cache" class="secondary" data-i18n="btn_clear_cache"></button>
       <p id="cache-msg" class="msg" role="status"></p>
     </section>
 
     <section id="devices-box" class="card" hidden>
-      <h2 class="eyebrow" data-i18n="opt_devices"></h2>
+      <h2 class="card-h" data-i18n="opt_devices"></h2>
       <ul id="devices" class="devices"></ul>
       <p id="devices-msg" class="msg" role="status"></p>
     </section>
 
     <section class="card">
-      <h2 class="eyebrow" data-i18n="opt_server"></h2>
+      <h2 class="card-h" data-i18n="opt_server"></h2>
       <form id="server-form">
         <label class="label" for="api-base" data-i18n="opt_api_base"></label>
         <input id="api-base" type="url" spellcheck="false">

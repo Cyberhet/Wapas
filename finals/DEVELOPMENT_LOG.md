@@ -571,3 +571,28 @@ Deployed `feat/finale-polish` (PR 25, not merged) on the user's instruction. Sta
   - Product demo autoplay in English and Hindi: two analyze calls, no page errors.
 
 **Not done:** the GitHub release `apps-2026-12-16` still serves the earlier APK and extension builds.
+
+## 16 December 2026 (night) · Pages rebuilt and the extension redesigned (branch `feat/finale-pages`, not pushed)
+
+- **Web (`da3d5b0`).**
+  - How it works is now a five-step interactive story.
+  - Get the apps is one shared section on the homepage and the Network page.
+  - The Network page has an animated explainer of how reports become warnings.
+  - Everything is in English and Hindi. The Network journey passes 16/16.
+- **Extension 0.3.0.**
+  - New look: an animated shield popup with tabs, a full-screen warning page and a settings page.
+  - Link X-ray: an offline hover check that catches text/destination mismatches and shows the real site.
+  - Check a message: a popup tab that calls `POST /v1/analyze/message`.
+  - Right-click "Check with W.A.P.A.S.": adds the `contextMenus` permission.
+  - Golden-hour timer: a toolbar badge plus the 1930, bank, cybercrime.gov.in and evidence steps.
+  - Counters kept on the device only.
+  - An English/Hindi switch that works without restarting Chrome.
+  - New ink-and-lime icons.
+- **Extension checks.**
+  - Unit tests 29/29; manifest OK (5 permissions, 109 keys in en and hi); typecheck clean.
+  - End-to-end 20/20 against a local backend, 6 of them new.
+  - The production build was checked against the live stage.
+- **Not done.**
+  - The full `verify:all` gate has not been run on a clean export of this branch.
+  - The branch is not pushed and no PR is open.
+  - Not deployed. The GitHub release still serves extension 0.2.0, and the website's Get the apps card still says v0.2.0 · 37 KB.
