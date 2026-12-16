@@ -490,3 +490,17 @@ Approved by Kirtan (relayed in the session) at each step: the deploy, the review
 
 **Rollback.** Code: `aws lambda update-function-code` with the saved zip. Full template rollback would delete NetworkTable; do not use it unless the Network is withdrawn.
 
+## 16 December 2026 (afternoon) · App downloads, one look, edit conflicts fixed
+
+Approved by Kirtan and Ishan (relayed in the session). Two code-only change sets on stack `wapas`: `app-downloads-20261216-1307` (commit `ba8fe59`) and `look-and-backoff-20261216-1320` (`02a5fd3`). Rollback code zips saved outside the repo before each.
+
+- **Downloads.** GitHub release `apps-2026-12-16` (not marked latest): `WAPAS-android-0.6.0.apk` (release build, live server default, HTTPS-only), `wapas-extension-0.2.0.zip` (live server default), `SHA256SUMS.txt`. The Network page has a "Get the apps" card (sign-in view and dashboard); the home page top bar links to it (`network.html#apps`). The APK (43 MB) is over the Lambda response limit, hence GitHub. English and Hindi.
+- **One look.** `network.css` now uses the recovery site's print-desk palette and type and no longer switches to a navy/purple dark theme. Signed out, account-only tabs say so and point to Check.
+- **Edit conflicts.** On AWS, 16 simultaneous PATCHes to one case got 3 to 5 409s (nothing lost) because retries were immediate. Retries now back off with full jitter (15 ms doubling to 200 ms, 8 tries). Live API went from 67/68 to 68/68 on three consecutive runs.
+
+**Gate on `02a5fd3` (clean export).** `verify:all` exit 0 (229 engine, 65 API, 39 Network, 2,490 visual assertions, journeys 0 issues), Network journey 16/16, holdout 27/28 (WH24 only), signature contradiction OK, red-team 19/19.
+
+**Live after deploy.** `verify_live.py` 68/68 ×3, `live_features.py` 16/16, `network_journey.py` 16/16, `demo_flow.py --base` 26/26 with all test accounts and cases deleted; served `network.*` and `app.js` hashes equal the build. Network table holds no accounts.
+
+**Third change set `encounter-deletion-20261216-1332` (`fd7b8ee`).** Found by scanning the table after the live demo flow: an encounter row (`IND#… / ENC#<account>`) outlived account deletion, and a later escalation then wrote alerts under the deleted account. Encounters now carry an account-side pointer (`ENCREF#`) that `delete_account` follows, and escalation alerts skip accounts without `META`. Gate on `fd7b8ee`: `verify:all` exit 0, `test_network` 40/40 (the new test fails without the fix), journey 16/16, holdout 27/28 (WH24), red-team 19/19, demo flow 26/26. After deploy: the 4 orphan rows from earlier test runs (all on the reserved demo domain, no live accounts) were deleted; live API 68/68 ×2, features 16/16, journey 16/16, demo flow 26/26, and the table then held 0 orphan rows and 0 accounts.
+

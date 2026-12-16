@@ -44,7 +44,15 @@ FORM_TYPES = ("application/x-www-form-urlencoded", "multipart/form-data", "text/
 # Optimistic concurrency: every save is a compare-and-set on this counter.
 # Records written before versioning have no field and are treated as version 0.
 CASE_VERSION = "version"
-PATCH_RETRIES = 5
+PATCH_RETRIES = 8
+# Between conflicting PATCH retries: random wait, doubling from 15 ms up to 200 ms (full jitter),
+# so simultaneous writers spread out instead of colliding again. Worst case about 0.9 s in total.
+PATCH_BACKOFF_BASE_S = 0.015
+PATCH_BACKOFF_CAP_S = 0.2
+
+
+def _conflict_backoff(attempt: int) -> None:
+    time.sleep(secrets.SystemRandom().uniform(0, min(PATCH_BACKOFF_CAP_S, PATCH_BACKOFF_BASE_S * (2 ** attempt))))
 UPLOAD_TYPES = {
     "image/png": "screenshot", "image/jpeg": "screenshot", "image/webp": "screenshot",
     "audio/mp4": "voice", "audio/webm": "voice",
@@ -544,13 +552,15 @@ def route(method: str, path: str, body: dict, headers: dict[str, str],
     if action is None and method == "PATCH":
         # PATCH is a field merge, so on a version conflict it is safe to reload
         # the latest case and re-apply the same fields. Other writers get a 409.
-        for _ in range(PATCH_RETRIES):
+        for attempt in range(PATCH_RETRIES):
             case = _authorize(case_id, headers, write=True, query=query)
             case["facts"].update(body)
             case["updated_at"] = datetime.now(timezone.utc).isoformat()
             try:
                 _save_case(case)
             except CaseConflict:
+                if attempt + 1 < PATCH_RETRIES:
+                    _conflict_backoff(attempt)
                 continue
             return 200, case["facts"]
         raise CaseConflict()

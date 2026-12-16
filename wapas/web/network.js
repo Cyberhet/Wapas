@@ -48,6 +48,18 @@ const S = {
   "signin.pairBody": ["On that device choose “Connect a device” and type the 8-character code here.", "उस डिवाइस पर “डिवाइस जोड़ें” चुनें और 8 अक्षरों का कोड यहाँ लिखें।"],
   "signin.code": ["Pair code", "जोड़ने का कोड"],
   "signin.pair": ["Pair this browser", "यह ब्राउज़र जोड़ें"],
+  "apps.title": ["Get the apps", "ऐप डाउनलोड करें"],
+  "apps.body": ["The Android app and the Chrome extension connect to this same network. Both are free downloads from this project's GitHub release.",
+    "Android ऐप और Chrome एक्सटेंशन इसी नेटवर्क से जुड़ते हैं। दोनों इस प्रोजेक्ट के GitHub रिलीज़ से मुफ़्त डाउनलोड होते हैं।"],
+  "apps.android": ["Download Android app (APK)", "Android ऐप डाउनलोड करें (APK)"],
+  "apps.extension": ["Download Chrome extension (.zip)", "Chrome एक्सटेंशन डाउनलोड करें (.zip)"],
+  "apps.androidHow": ["Android: needs Android 10 or newer. Open the file on the phone and allow installs from that app when asked. Not on the Play Store yet.",
+    "Android: Android 10 या उससे नया फ़ोन चाहिए। फ़ोन पर फ़ाइल खोलें और पूछे जाने पर उस ऐप से इंस्टॉल की अनुमति दें। अभी Play Store पर नहीं है।"],
+  "apps.extHow": ["Chrome: unzip the file, open chrome://extensions, turn on Developer mode, choose Load unpacked and pick the unzipped folder. Not on the Chrome Web Store yet.",
+    "Chrome: फ़ाइल अनज़िप करें, chrome://extensions खोलें, Developer mode चालू करें, Load unpacked चुनें और अनज़िप किया फ़ोल्डर चुनें। अभी Chrome Web Store पर नहीं है।"],
+  "signin.needed": ["Dashboard, Incidents and Settings need a network account. Create one below in a few seconds. Check and Fraud intelligence work without one.",
+    "डैशबोर्ड, घटनाएँ और सेटिंग्स के लिए नेटवर्क खाता चाहिए। नीचे कुछ सेकंड में बनाएँ। जाँच और धोखाधड़ी जानकारी बिना खाते के चलती हैं।"],
+  "signin.tryCheck": ["Check a message now", "अभी कोई संदेश जाँचें"],
   "signin.emergency": ["You do not need an account for emergency help. Lost money? Call 1930 or report at cybercrime.gov.in now.",
     "आपातकालीन मदद के लिए खाते की ज़रूरत नहीं। पैसे गए? अभी 1930 पर कॉल करें या cybercrime.gov.in पर शिकायत करें।"],
   "signin.created": ["Network account created for this browser.", "इस ब्राउज़र के लिए नेटवर्क खाता बन गया।"],
@@ -453,6 +465,12 @@ function route() {
   const needsSignIn = AUTH_TABS.has(tab) && !state.session;
   $$(".net-panel").forEach((p) => { p.hidden = true; });
   const panel = needsSignIn ? $("#panel-signin") : $(`#panel-${tab}`);
+  $("#signinNeeded").hidden = !needsSignIn;
+  // network.html#apps (the home page's "Get the apps" link): show the downloads card of the visible panel.
+  if (location.hash === "#apps") {
+    $("#signinNeeded").hidden = true;
+    requestAnimationFrame(() => { const c = $(".net-apps", panel); if (c) c.scrollIntoView({ block: "start" }); });
+  }
   panel.hidden = false;
   if (state.session && tab === "dashboard") { void loadDashboard(); startPolling(); } else stopPolling();
   if (state.session && tab === "incidents") void loadIncidents();

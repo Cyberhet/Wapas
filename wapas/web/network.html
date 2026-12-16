@@ -48,6 +48,7 @@
     <!-- Signed out: create an account or pair this browser -->
     <section id="panel-signin" class="net-panel" aria-labelledby="signinTitle" hidden>
       <h1 id="signinTitle" data-n="signin.title">Join the W.A.P.A.S. Network</h1>
+      <p class="net-notice" id="signinNeeded" hidden><span data-n="signin.needed">Dashboard, Incidents and Settings need a network account. Create one below in a few seconds. Check and Fraud intelligence work without one.</span> <a href="#check" data-n="signin.tryCheck">Check a message now</a></p>
       <p class="net-lede" data-n="signin.lede">Connect this browser, your Android phone and the browser extension to one private account. No name, phone number or email is asked for.</p>
       <div class="net-grid net-grid-2">
         <div class="net-card">
@@ -65,6 +66,16 @@
           <button type="submit" class="net-btn net-btn-primary" data-n="signin.pair">Pair this browser</button>
         </form>
       </div>
+      <section class="net-card net-apps" id="apps" aria-labelledby="appsTitleSignin">
+        <h2 id="appsTitleSignin" data-n="apps.title">Get the apps</h2>
+        <p data-n="apps.body">The Android app and the Chrome extension connect to this same network. Both are free downloads from this project's GitHub release.</p>
+        <div class="net-actions">
+          <a class="net-btn net-btn-primary" href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/WAPAS-android-0.6.0.apk" rel="noopener" data-n="apps.android">Download Android app (APK)</a>
+          <a class="net-btn" href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/wapas-extension-0.2.0.zip" rel="noopener" data-n="apps.extension">Download Chrome extension (.zip)</a>
+        </div>
+        <p class="net-muted" data-n="apps.androidHow">Android: needs Android 10 or newer. Open the file on the phone and allow installs from that app when asked. Not on the Play Store yet.</p>
+        <p class="net-muted" data-n="apps.extHow">Chrome: unzip the file, open chrome://extensions, turn on Developer mode, choose Load unpacked and pick the unzipped folder. Not on the Chrome Web Store yet.</p>
+      </section>
       <p class="net-muted" data-n="signin.emergency">You do not need an account for emergency help. Lost money? Call 1930 or report at cybercrime.gov.in now.</p>
     </section>
 
@@ -90,6 +101,16 @@
           </div>
         </section>
       </div>
+      <section class="net-card net-apps" aria-labelledby="appsTitleDash">
+        <h2 id="appsTitleDash" data-n="apps.title">Get the apps</h2>
+        <p data-n="apps.body">The Android app and the Chrome extension connect to this same network. Both are free downloads from this project's GitHub release.</p>
+        <div class="net-actions">
+          <a class="net-btn net-btn-primary" href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/WAPAS-android-0.6.0.apk" rel="noopener" data-n="apps.android">Download Android app (APK)</a>
+          <a class="net-btn" href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/wapas-extension-0.2.0.zip" rel="noopener" data-n="apps.extension">Download Chrome extension (.zip)</a>
+        </div>
+        <p class="net-muted" data-n="apps.androidHow">Android: needs Android 10 or newer. Open the file on the phone and allow installs from that app when asked. Not on the Play Store yet.</p>
+        <p class="net-muted" data-n="apps.extHow">Chrome: unzip the file, open chrome://extensions, turn on Developer mode, choose Load unpacked and pick the unzipped folder. Not on the Chrome Web Store yet.</p>
+      </section>
       <section class="net-card" aria-labelledby="alertTitle">
         <div class="net-card-head">
           <h2 id="alertTitle" data-n="dash.alerts">Recent alerts across your devices</h2>

@@ -557,6 +557,8 @@ def _refresh(kind: str, value: str) -> dict:
         watchers = {r["account_id"] for r in s.query(_ikey(kind, value), "RPT#") if not r.get("withdrawn")}
         watchers |= {e["account_id"] for e in s.query(_ikey(kind, value), "ENC#")}
         for account_id in watchers:
+            if not s.get(f"ACC#{account_id}", "META"):
+                continue  # deleted account: never write new rows under it
             _add_alert(account_id, {"kind": "network_match", "platform": None, "device_id": None,
                                     "indicator": {"type": kind, "value": value}, "risk_level": None,
                                     "title": f"Now {st['status'].replace('_', ' ')} on the network: {value}"})
@@ -836,8 +838,11 @@ def post_alert(p: Principal, body: dict) -> tuple[int, dict]:
                                      "indicator": indicator, "risk_level": risk, "title": title})
     if indicator:
         for k, v in _derived(indicator["type"], indicator["value"]):
+            ttl = int(now() + REPORT_WINDOW)
             store().put({"pk": _ikey(k, v), "sk": f"ENC#{p.account_id}", "account_id": p.account_id,
-                         "created_at": now(), "ttl": int(now() + REPORT_WINDOW)})
+                         "created_at": now(), "ttl": ttl})
+            # Account-side pointer so that deleting the account also deletes this encounter.
+            store().put({"pk": f"ACC#{p.account_id}", "sk": f"ENCREF#{k}#{v}", "type": k, "value": v, "ttl": ttl})
     return 201, _alert_view(item)
 
 
@@ -1200,6 +1205,8 @@ def delete_account(p: Principal) -> tuple[int, None]:
     for item in s.query(f"ACC#{p.account_id}"):
         if item["sk"].startswith("DEV#"):
             s.delete(f"TOK#{item['token_hash']}", "TOK")
+        if item["sk"].startswith("ENCREF#"):
+            s.delete(_ikey(item["type"], item["value"]), f"ENC#{p.account_id}")
         s.delete(item["pk"], item["sk"])
     return 204, None
 

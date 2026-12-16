@@ -40,4 +40,6 @@ Not re-run on 16 Dec: the visual regression (2,490 checks) and the full `verify:
 
 Android 0.6.0 release build (16 Dec): `assembleRelease` defaults to the live AWS base, is not debuggable and is HTTPS-only; installed on the emulator it shows "Connected · engine 1.0.0". Without `-Pwapas.keystore` it is signed with the local debug key (fine for sideloading, not for Play).
 
+Downloads (16 Dec): GitHub release `apps-2026-12-16`, linked from the Network page and the home page. Live API 68/68 after the PATCH back-off fix.
+
 Known limitations: reputation is report counting with documented thresholds, not validated trust; Sybil resistance is limited to per-IP account-creation limits; "verified_malicious" ships empty; the Android app has run on an emulator only, not a physical phone.
