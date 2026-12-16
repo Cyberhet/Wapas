@@ -1,12 +1,13 @@
 import { initWorkspace, openCase, openDemo, openContradictionDemo, openShared, resumeSaved, savedCaseRef, forgetCase, hasCase,
-  render as renderWorkspace, isOpen as workspaceOpen, draftAvailable, resumeDraft } from "./workspace.js";
+  render as renderWorkspace, isOpen as workspaceOpen, draftAvailable, resumeDraft } from "./workspace.js?v=showcase1";
 import * as W from "./engine/workspace.js";
-import { initGuide, renderGuide, renderCalc, heroScenes } from "./guide.js";
+import { initGuide, renderGuide, renderCalc, heroScenes } from "./guide.js?v=showcase1";
 import { initRecoveryScene } from "./hero_fx.js?v=press1";
 import { initScam, renderScam } from "./scam.js";
 import { initShelf, renderShelf } from "./shelf.js";
 import { initStage } from "./stage.js?v=press2";
-import { initNetworkLink } from "./net_link.js";
+import { initNetworkLink } from "./net_link.js?v=2";
+import { initShowcase } from "./showcase.js?v=2";
 
 /* English first. The language choice is persisted in this browser only.
    Engine outputs stay canonical; only their presentation is translated. */
@@ -16,6 +17,11 @@ const SIZE_KEY = "wapas-big-text";
 const languageLabels = { en: "Choose language", hi: "भाषा चुनें", mr: "भाषा निवडा", kn: "ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ" };
 const I18N = {
   mr: {
+    "showcase.category": "UPI आणि कार्ड फसवणुकीपासून संरक्षण",
+    "showcase.intro": "Android वर संशयास्पद संदेश तपासा, Chrome मध्ये धोकादायक लिंकच्या सूचना पाहा आणि वेबसाइटवर पैसे परत मिळवण्यासाठी तुमचे प्रकरण तयार करा.",
+    "showcase.nav": "प्रात्यक्षिक पाहा",
+    "showcase.headline": "फसवणूक ओळखा.",
+    "showcase.headlineEnd": "पुढचे पाऊल ठरवा.",
     "landing.category": "UPI आणि कार्ड फसवणूक",
     "landing.h1": "पैसे गेले?",
     "landing.h1.end": "इथून सुरुवात करा.",
@@ -29,6 +35,11 @@ const I18N = {
     "nav.privacy": "गोपनीयता"
   },
   kn: {
+    "showcase.category": "UPI ಮತ್ತು ಕಾರ್ಡ್ ವಂಚನೆಯಿಂದ ರಕ್ಷಣೆ",
+    "showcase.intro": "Android ನಲ್ಲಿ ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶಗಳನ್ನು ಪರಿಶೀಲಿಸಿ, Chrome ನಲ್ಲಿ ಅಪಾಯಕಾರಿ ಲಿಂಕ್‌ಗಳ ಎಚ್ಚರಿಕೆಗಳನ್ನು ನೋಡಿ ಮತ್ತು ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಹಣ ವಾಪಸ್ ಪಡೆಯಲು ನಿಮ್ಮ ಪ್ರಕರಣವನ್ನು ಸಿದ್ಧಪಡಿಸಿ.",
+    "showcase.nav": "ಪ್ರಾತ್ಯಕ್ಷಿಕೆ ನೋಡಿ",
+    "showcase.headline": "ವಂಚನೆಯನ್ನು ಗುರುತಿಸಿ.",
+    "showcase.headlineEnd": "ಮುಂದಿನ ಹೆಜ್ಜೆ ಇಡಿ.",
     "landing.category": "UPI ಮತ್ತು ಕಾರ್ಡ್ ವಂಚನೆ",
     "landing.h1": "ಹಣ ಕಳೆದುಕೊಂಡಿದ್ದೀರಾ?",
     "landing.h1.end": "ಇಲ್ಲಿಂದ ಪ್ರಾರಂಭಿಸಿ.",
@@ -42,6 +53,48 @@ const I18N = {
     "nav.privacy": "ಗೌಪ್ಯತೆ"
   },
   en: {
+    "showcase.nav": "Interactive demo",
+    "showcase.category": "UPI & card fraud protection",
+    "showcase.headline": "Spot the scam.",
+    "showcase.headlineEnd": "Take your next step.",
+    "showcase.intro": "Check suspicious messages on Android, see risky link warnings in Chrome, and build your recovery case on the web.",
+    "showcase.sample": "Synthetic demo",
+    "showcase.demoTitle": "Follow a suspicious message",
+    "showcase.android": "Android",
+    "showcase.chrome": "Chrome",
+    "showcase.web": "Web recovery",
+    "showcase.checkMessage": "Check a message",
+    "showcase.sms": "Your SBI KYC is expiring. Update now at sbi-kyc-update.example or your account will be blocked. Share the OTP with our officer.",
+    "showcase.runMessage": "Run the message check",
+    "showcase.androidCaption": "Preview the Android check. Only this sample is sent to the live Wapas rules API.",
+    "showcase.linkCheck": "Inspect a link before opening it",
+    "showcase.runLink": "Check the sample link",
+    "showcase.chromeCaption": "The live API checks the sample URL without visiting it. The installed extension also uses its saved warning list.",
+    "showcase.caseTitle": "Build a recovery case",
+    "showcase.case1": "Prepare what to tell your bank.",
+    "showcase.case2": "Review the evidence and timeline.",
+    "showcase.case3": "Check a bank reply and build a case packet.",
+    "showcase.openCase": "Open the sample case",
+    "showcase.webCaption": "Explore synthetic evidence in the real recovery workspace.",
+    "showcase.downloads": "Use Wapas across your devices",
+    "showcase.downloadIntro": "Install a client and pair it from the Network dashboard.",
+    "showcase.androidDownload": "Android app",
+    "showcase.apk": "Download APK",
+    "showcase.chromeDownload": "Chrome extension",
+    "showcase.zip": "Download ZIP",
+    "showcase.network": "Network dashboard",
+    "showcase.pair": "Pair and manage devices",
+    "showcase.receiptTitle": "Keep the original payment alert",
+    "showcase.receiptCopy": "The amount, time and transaction reference help you build a clear record for the bank.",
+    "showcase.rules": "Rule-based check",
+    "showcase.running": "Checking the sample…",
+    "showcase.unavailable": "The demo service is unavailable. Try again.",
+    "showcase.risk.high": "High risk",
+    "showcase.risk.medium": "Potential risk",
+    "showcase.risk.low": "Low risk",
+    "showcase.risk.none_found": "No warning signs found",
+    "showcase.risk.unknown": "Result unavailable",
+
     "common.skip": "Skip to content",
     "common.synthetic": "Synthetic demo",
     "brand.tag": "recovery companion",
@@ -458,6 +511,48 @@ const I18N = {
     "intake.dropHint": "Replace the screenshot",
   },
   hi: {
+    "showcase.nav": "इंटरैक्टिव डेमो",
+    "showcase.category": "UPI और कार्ड धोखाधड़ी से सुरक्षा",
+    "showcase.headline": "धोखाधड़ी पहचानें।",
+    "showcase.headlineEnd": "अपना अगला कदम जानें।",
+    "showcase.intro": "Android पर संदिग्ध संदेश जाँचें, Chrome में जोखिम भरे लिंक की चेतावनी देखें और वेबसाइट पर अपना रिकवरी केस तैयार करें।",
+    "showcase.sample": "काल्पनिक डेमो",
+    "showcase.demoTitle": "एक संदिग्ध संदेश की जाँच देखें",
+    "showcase.android": "Android",
+    "showcase.chrome": "Chrome",
+    "showcase.web": "वेब रिकवरी",
+    "showcase.checkMessage": "संदेश जाँचें",
+    "showcase.sms": "आपके SBI खाते की KYC समाप्त होने वाली है। sbi-kyc-update.example पर अभी अपडेट करें, वरना खाता बंद हो जाएगा। हमारे अधिकारी को OTP बताएँ।",
+    "showcase.runMessage": "संदेश की जाँच करें",
+    "showcase.androidCaption": "Android की जाँच का उदाहरण देखें। केवल यह नमूना Wapas के लाइव नियम API को भेजा जाता है।",
+    "showcase.linkCheck": "लिंक खोलने से पहले जाँचें",
+    "showcase.runLink": "नमूना लिंक जाँचें",
+    "showcase.chromeCaption": "लाइव API लिंक खोले बिना उसकी जाँच करता है। इंस्टॉल किया गया एक्सटेंशन सहेजी गई चेतावनी सूची भी इस्तेमाल करता है।",
+    "showcase.caseTitle": "रिकवरी केस तैयार करें",
+    "showcase.case1": "बैंक को क्या बताना है, तैयार करें।",
+    "showcase.case2": "सबूत और घटनाओं का क्रम देखें।",
+    "showcase.case3": "बैंक का जवाब जाँचें और केस के दस्तावेज़ तैयार करें।",
+    "showcase.openCase": "नमूना केस खोलें",
+    "showcase.webCaption": "रिकवरी वर्कस्पेस में काल्पनिक सबूत देखें।",
+    "showcase.downloads": "अपने सभी डिवाइस पर Wapas इस्तेमाल करें",
+    "showcase.downloadIntro": "ऐप इंस्टॉल करें और नेटवर्क डैशबोर्ड से जोड़ें।",
+    "showcase.androidDownload": "Android ऐप",
+    "showcase.apk": "APK डाउनलोड करें",
+    "showcase.chromeDownload": "Chrome एक्सटेंशन",
+    "showcase.zip": "ZIP डाउनलोड करें",
+    "showcase.network": "नेटवर्क डैशबोर्ड",
+    "showcase.pair": "डिवाइस जोड़ें और प्रबंधित करें",
+    "showcase.receiptTitle": "भुगतान का मूल अलर्ट सँभालकर रखें",
+    "showcase.receiptCopy": "रकम, समय और लेन-देन का संदर्भ बैंक के लिए सही रिकॉर्ड बनाने में मदद करते हैं।",
+    "showcase.rules": "नियम-आधारित जाँच",
+    "showcase.running": "नमूने की जाँच हो रही है…",
+    "showcase.unavailable": "डेमो सेवा उपलब्ध नहीं है। फिर कोशिश करें।",
+    "showcase.risk.high": "ज़्यादा जोखिम",
+    "showcase.risk.medium": "संभावित जोखिम",
+    "showcase.risk.low": "कम जोखिम",
+    "showcase.risk.none_found": "कोई चेतावनी संकेत नहीं मिला",
+    "showcase.risk.unknown": "नतीजा उपलब्ध नहीं",
+
     "common.skip": "मुख्य सामग्री पर जाएँ",
     "common.synthetic": "नकली डेमो",
     "brand.tag": "रिकवरी साथी",
@@ -1082,6 +1177,8 @@ function makeEl(tag, className, text) {
   return node;
 }
 
+const renderShowcase = initShowcase(t);
+
 function renderI18n() {
   document.documentElement.lang = state.lang;
   document.body.classList.toggle("hi", ["hi", "mr"].includes(state.lang));
@@ -1092,6 +1189,7 @@ function renderI18n() {
   $$("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
   $("#langToggle").value = state.lang;
   $("#langToggle").setAttribute("aria-label", languageLabels[state.lang]);
+  renderShowcase();
   renderSizeToggle();
   renderBankScript();
   $("#uploadPreview").alt = t("intake.previewAlt");
@@ -1760,7 +1858,7 @@ function initBankDesk() {
   });
 
   // The same header stays visible while the landing sections are hidden.
-  for (const link of document.querySelectorAll('.main-nav a[href="#how"], .main-nav a[href="#scamcheck"], .main-nav a[href="#faq"]')) {
+  for (const link of document.querySelectorAll('.main-nav a[href="#how"], .main-nav a[href="#product-demo"], .main-nav a[href="#app-downloads"]')) {
     link.addEventListener("click", () => {
       if ($("#screen-act").hidden) show("act");
     });

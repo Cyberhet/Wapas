@@ -9,21 +9,12 @@
 <body class="popup press">
   <header class="topbar">
     <img src="icons/wapas-mark.svg" alt="" width="26" height="26"><b data-i18n="brand_name"></b>
-    <span class="eyebrow" data-i18n="slip_kind"></span>
   </header>
 
-  <section class="receipt-press">
-    <div class="printer-bed">
-      <div class="printer-slot" aria-hidden="true"></div>
-      <div class="paper-feed">
-        <div class="printed-slip">
-          <div class="slip-top"><b data-i18n="brand_name"></b><span data-i18n="slip_label"></span></div>
-          <div class="slip-value"><span data-i18n="slip_status"></span><strong id="protection" role="status"></strong></div>
-          <div class="receipt-barcode" aria-hidden="true"></div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <div class="popup-protection">
+    <span data-i18n="slip_status"></span>
+    <strong id="protection" role="status"></strong>
+  </div>
 
   <section id="site" class="card" aria-labelledby="site-h">
     <h2 id="site-h" class="eyebrow" data-i18n="popup_this_site"></h2>

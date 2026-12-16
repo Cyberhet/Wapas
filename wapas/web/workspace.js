@@ -627,16 +627,19 @@ export function continueFromGuide(guideModel, change, module = "overview") {
   if (module !== "overview") go(module);
 }
 function stashDraft() {
-  if (!model || helper) return;
+  if (!model || helper || model.synthetic) return;
   try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(W.toStored(model))); } catch { /* storage unavailable */ }
 }
 export function draftAvailable() {
-  try { return Boolean(W.restoreModel(JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null") ?? {})); } catch { return false; }
+  try {
+    const draft = W.restoreModel(JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null") ?? {});
+    return Boolean(draft && !draft.synthetic);
+  } catch { return false; }
 }
 export function resumeDraft() {
   try {
     const restored = W.restoreModel(JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null") ?? {});
-    if (!restored) return false;
+    if (!restored || restored.synthetic) return false;
     model = restored; saved = null; helper = null; saveState = "local";
     open();
     return true;

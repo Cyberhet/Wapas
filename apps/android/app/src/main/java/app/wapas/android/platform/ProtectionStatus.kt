@@ -37,7 +37,7 @@ data class ProtectionStatus(
                 screeningRoleHeld = held,
                 notificationsAllowed = notificationsAllowed(context),
                 callWarningsEnabled = Graph.prefs.callWarnings,
-                feedEntries = Graph.feedStore.load().indicators.size,
+                feedEntries = Graph.repository().feed().indicators.size,
                 paired = Graph.credentials.load() != null,
             )
         }

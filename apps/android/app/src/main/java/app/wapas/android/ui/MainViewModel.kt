@@ -52,7 +52,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshStatus() {
         protection = ProtectionStatus.read(getApplication())
-        feed = Graph.feedStore.load()
+        feed = Graph.repository().feed()
         syncError = Graph.prefs.lastSyncError
         lastSyncAttempt = Graph.prefs.lastSyncAttemptAt
         paired = Graph.credentials.load() != null

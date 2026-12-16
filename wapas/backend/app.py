@@ -820,7 +820,7 @@ def handle_event(event: dict) -> dict:
     if static is not None:
         # A stage URL without a trailing slash would otherwise resolve relative
         # imports against the parent path. Pin the document base explicitly.
-        if base_path and path in ("/", "/index.html") and not static["isBase64Encoded"]:
+        if base_path and path in ("/", "/index.html", "/network", "/network.html") and not static["isBase64Encoded"]:
             static["body"] = static["body"].replace(
                 "<head>", f'<head>\n    <base href="{base_path}/">', 1)
         return static

@@ -1,22 +1,20 @@
 /*
- * Print desk — the same look as the W.A.P.A.S. website (wapas/web/styles.css, "Wapas print desk"):
- * stock paper, ink text, forest-green actions, a lime highlighter, a sage receipt press with a printer
- * that feeds a slip, monospace eyebrows and heavy Helvetica headlines. Values are copied from the site.
+ * Light surfaces, forest-green actions and sage accents match the W.A.P.A.S. website.
  * Risk badge colours still come from packages/design-tokens/tokens.json (tokens.css).
  */
 :root {
   color-scheme: light;
-  --press-ink: #14251f;
-  --press-green: #174b3a;
-  --press-lime: #d1f65c;
-  --press-stock: #f5f4ec;
+  --press-ink: #102920;
+  --press-green: #176449;
+  --press-lime: #d6f480;
+  --press-stock: #f7faf6;
   --press-type: "Helvetica Neue", Arial, "Kohinoor Devanagari", sans-serif;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Avenir Next", "Segoe UI", Roboto, "Noto Sans", "Kohinoor Devanagari", "Nirmala UI", sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --ink-2: #35423c; --ink-3: #6E6E73;
-  --rule: #b8c1ad; --line: #DDD7CC;
-  --sage: #c9ddac; --sage-2: #b9d498;
-  --paper: #fbfaf7;
+  --ink-2: #355447; --ink-3: #4D685B;
+  --rule: #a9c6b3; --line: #d6e4da;
+  --sage: #dceade; --sage-2: #cbe7d7;
+  --paper: #fcfefa;
   --brick: #812f23; --red: #B4473E; --red-soft: #FBEDEA; --pink: #F9C9BF;
   --amber: #8A4A06; --amber-soft: #FDF1D6;
   --sheet-shadow: 0 1px 0 rgba(19, 35, 63, .05), 0 14px 32px -18px rgba(19, 35, 63, .35);
@@ -161,15 +159,31 @@ ul#reasons li:nth-child(n+4), ul#site-signals li:nth-child(n+4) { animation-dela
 .slip-value span { display: block; }
 .slip-value strong { display: inline; font: 850 28px/1.15 var(--press-type); letter-spacing: -.05em; }
 .slip-value strong { background: linear-gradient(var(--press-lime), var(--press-lime)) no-repeat 0 90% / 100% .38em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.popup[data-paused="true"] .slip-value strong { background-image: linear-gradient(var(--pink), var(--pink)); color: var(--brick); }
 .receipt-barcode {
   width: 70%; height: 20px; margin-top: 10px;
   background: repeating-linear-gradient(90deg, #1d2a21 0 2px, transparent 2px 4px, #1d2a21 4px 5px, transparent 5px 8px, #1d2a21 8px 11px, transparent 11px 12px);
 }
 
 /* ------------------------------------------------------------ popup */
-.popup { width: 380px; padding: 12px; display: grid; gap: 10px; }
+.popup { width: min(380px, 100vw); padding: 14px; display: grid; gap: 12px; }
 .popup .topbar { padding: 2px 2px 4px; }
+.popup-protection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #e6f2e8;
+  color: var(--press-ink);
+}
+.popup-protection :first-child { font-size: .78rem; font-weight: 650; }
+.popup-protection strong { color: var(--press-green); }
+.popup[data-paused="true"] .popup-protection { background: var(--red-soft); }
+.popup[data-paused="true"] .popup-protection strong { color: var(--brick); }
+
 #site[data-status="high_risk"], #site[data-status="verified_malicious"], #site[data-status="suspicious"] { border-top: 7px solid var(--brick); }
 #site[data-status="unverified_report"] { border-top: 7px solid var(--amber); }
 #site-actions select { flex: 1; }
@@ -228,7 +242,6 @@ body.interstitial[data-status="verified_malicious"] .sheet { border-top-color: #
 @media (prefers-reduced-motion: no-preference) {
   .printed-slip { animation: feed-receipt 1.2s cubic-bezier(.18, .75, .25, 1) both; }
   .hl, .slip-value strong { animation: mark-in .7s .35s cubic-bezier(.25, .75, .15, 1) both; }
-  .popup .slip-value strong { animation-delay: 1.05s; }
   .stamp { animation: stamp-land .55s .25s cubic-bezier(.2, .9, .3, 1.2) both; }
   .card, .facts > div, .slip-strip, .opt-head, .band { animation: rise-in .45s var(--ease) both; }
   .card:nth-of-type(2) { animation-delay: .05s; } .card:nth-of-type(3) { animation-delay: .1s; }

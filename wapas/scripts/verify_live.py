@@ -14,6 +14,7 @@ import base64
 import json
 import sys
 import time
+from contextlib import ExitStack
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -40,7 +41,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--report", default=str(ROOT / "artifacts" / "live_aws_report.json"))
     parser.add_argument("--png", default=str(ROOT / "artifacts" / "synthetic-upload.png"))
     args = parser.parse_args(argv)
+    try:
+        png = Path(args.png).read_bytes()
+    except OSError as err:
+        parser.error(f"cannot read the synthetic upload fixture: {err}")
+    with ExitStack() as cleanups:
+        return verify(args, png, cleanups)
+
+
+def verify(args: argparse.Namespace, png: bytes, cleanups: ExitStack) -> int:
     api = args.base.rstrip("/")
+    pending_cases: set[str] = set()
+
     report: dict = {"api": api, "region": "ap-south-1", "checks": [], "calls": [],
                     "not_executed": {
                         "bedrock_extraction": "NOT EXECUTED — invoke denied by AWS; manual fallback retained",
@@ -66,6 +78,17 @@ def main(argv: list[str] | None = None) -> int:
 
     def auth(token: str) -> dict:
         return {"Authorization": f"Bearer {token}"}
+
+    def cleanup_case(case_id: str, token: str) -> None:
+        if case_id not in pending_cases:
+            return
+        try:
+            result = requests.delete(f"{api}/cases/{case_id}", headers=auth(token), timeout=10)
+            if result.status_code in (204, 404):
+                return
+        except requests.RequestException:
+            pass
+        print("A synthetic recovery case could not be removed by the cleanup retry.", file=sys.stderr)
 
     # Public API and response hygiene.
     status, health, res = call("GET", "/health")
@@ -109,9 +132,13 @@ def main(argv: list[str] | None = None) -> int:
     status, a, _ = call("POST", "/cases", body={"facts": FACTS, "lang": "hi"})
     check("create_case_a", status == 201, f"status={status}")
     aid, atok = a["case_id"], a["case_token"]
+    pending_cases.add(aid)
+    cleanups.callback(cleanup_case, aid, atok)
     status, b, _ = call("POST", "/cases", body={"facts": FACTS, "lang": "hi"})
     check("create_case_b", status == 201, f"status={status}")
     bid, btok = b["case_id"], b["case_token"]
+    pending_cases.add(bid)
+    cleanups.callback(cleanup_case, bid, btok)
     fresh = requests.Session()
     status, loaded, _ = call("GET", f"/cases/{aid}", headers=auth(atok), session=fresh)
     check("persistence_fresh_session", status == 200 and loaded.get("facts") == FACTS, f"status={status}")
@@ -177,17 +204,20 @@ def main(argv: list[str] | None = None) -> int:
     check("revoked_helper_refused", status == 401, f"status={status}")
 
     # Real S3 upload; deletion must remove the object.
-    png = Path(args.png).read_bytes()
     status, up, _ = call("POST", f"/cases/{aid}/uploads", body={
         "kind": "screenshot", "content_type": "image/png", "bytes": base64.b64encode(png).decode()},
         headers=auth(atok))
     check("screenshot_upload", status == 200 and up.get("uploaded") is True, f"status={status}")
 
     status, _, _ = call("DELETE", f"/cases/{aid}", headers=auth(atok))
+    if status == 204:
+        pending_cases.discard(aid)
     check("delete_case", status == 204, f"status={status}")
     status, _, _ = call("GET", f"/cases/{aid}", headers=auth(atok))
     check("deleted_case_unavailable", status == 404, f"status={status}")
     status, _, _ = call("DELETE", f"/cases/{bid}", headers=auth(btok))
+    if status == 204:
+        pending_cases.discard(bid)
     check("delete_case_b", status == 204, f"status={status}")
 
     samples = [call("GET", "/health") for _ in range(20)]

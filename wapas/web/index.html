@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f4ec">
+  <meta name="theme-color" content="#f7faf6">
   <meta name="description" content="Wapas — a rule-based recovery companion for unauthorised UPI and card transactions.">
   <title>Wapas — UPI and card fraud help</title>
   <link rel="stylesheet" href="./styles.css?v=split1">
+  <link rel="stylesheet" href="./showcase.css?v=3">
   <link rel="icon" href="./wapas-mark.svg" type="image/svg+xml">
 </head>
 <body id="top" data-screen="act" data-view="landing">
@@ -14,17 +15,16 @@
 
   <header class="site-header topbar">
     <div class="header-inner">
-      <a class="brand" href="./index.html" data-go="act" aria-label="Wapas home">
+      <a class="brand" href="./" data-go="act" aria-label="Wapas home">
         <img class="identity-mark" src="./wapas-mark.svg" alt="" width="40" height="40">
         <span>Wapas<small data-i18n="brand.tag">recovery companion</small></span>
       </a>
       <nav class="main-nav" aria-label="Primary">
+        <a href="#product-demo" data-i18n="showcase.nav">Interactive demo</a>
         <a href="#how" data-i18n="nav.how">How it works</a>
-        <a href="#scamcheck" data-i18n="nav.check">Check a message</a>
-        <a href="#faq" data-i18n="nav.faq">Questions</a>
-        <a href="#app" data-go="privacy" data-i18n="nav.privacy">Privacy</a>
-        <a href="./network.html" data-i18n="nav.network">W.A.P.A.S. Network</a>
-        <a href="./network.html#apps" data-i18n="nav.apps">Get the apps</a>
+        <a href="./network" data-i18n="nav.network">W.A.P.A.S. Network</a>
+        <a href="#app-downloads" data-i18n="nav.apps">Get the apps</a>
+        <a class="workspace-privacy-link" href="#app" data-go="privacy" data-i18n="nav.privacy">Privacy</a>
       </nav>
       <div class="header-actions header-status">
         <span class="privacy-chip" data-i18n="header.privacy">Rule-based guidance</span>
@@ -77,16 +77,103 @@
         <button class="btn btn-primary" id="resumeCase" type="button" data-i18n="resume.button">Resume my case</button>
       </div>
 
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="hero showcase-hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="hero-category" data-i18n="landing.category">UPI &amp; CARD FRAUD DEFENCE</p>
-          <h1 id="hero-title"><span data-i18n="landing.h1">Money gone?</span> <em data-i18n="landing.h1.end">Start here.</em></h1>
-          <p class="lede" data-i18n="landing.lede">Tell us how the money left your account. We’ll help you report it to your bank, save the proof and work out what you could get back.</p>
+          <p class="hero-category" data-i18n="showcase.category">UPI &amp; card fraud protection</p>
+          <h1 id="hero-title"><span data-i18n="showcase.headline">Spot the scam.</span> <em data-i18n="showcase.headlineEnd">Take your next step.</em></h1>
+          <p class="lede" data-i18n="showcase.intro">Check suspicious messages on Android, see risky link warnings in Chrome, and build your recovery case on the web.</p>
           <div class="hero-actions">
             <button class="btn btn-primary button primary" id="toGuide" type="button"><span data-i18n="landing.cta.guide">Tell us what happened</span><span class="cta-arrow" aria-hidden="true">↗</span></button>
-            <button class="btn btn-quiet hero-form-link" id="toIntake" type="button" data-i18n="landing.cta.form">Fill in the form</button>
+            <a class="showcase-demo-link" href="#product-demo"><span data-i18n="showcase.nav">Interactive demo</span> <span aria-hidden="true">↘</span></a>
           </div>
+          <button class="btn btn-quiet hero-form-link" id="toIntake" type="button" data-i18n="landing.cta.form">Fill in the form</button>
         </div>
+        <section class="showcase-demo" id="product-demo" aria-labelledby="showcase-demo-title">
+          <header class="showcase-demo-header">
+            <div><p data-i18n="showcase.sample">Synthetic demo</p><h2 id="showcase-demo-title" data-i18n="showcase.demoTitle">Follow a suspicious message</h2></div>
+            <img src="./wapas-mark.svg" alt="" width="38" height="38">
+          </header>
+          <div class="showcase-tabs" role="tablist" aria-labelledby="showcase-demo-title">
+            <button type="button" role="tab" id="showcase-android-tab" aria-selected="true" aria-controls="showcase-android" data-i18n="showcase.android">Android</button>
+            <button type="button" role="tab" id="showcase-chrome-tab" aria-selected="false" aria-controls="showcase-chrome" tabindex="-1" data-i18n="showcase.chrome">Chrome</button>
+            <button type="button" role="tab" id="showcase-web-tab" aria-selected="false" aria-controls="showcase-web" tabindex="-1" data-i18n="showcase.web">Web recovery</button>
+          </div>
+          <div class="showcase-stage">
+            <section class="showcase-panel" id="showcase-android" role="tabpanel" aria-labelledby="showcase-android-tab" data-demo-panel="android">
+              <div class="showcase-interface showcase-phone">
+                <div class="showcase-interface-title"><span class="showcase-icon showcase-icon-phone" aria-hidden="true"></span><h3 data-i18n="showcase.checkMessage">Check a message</h3></div>
+                <p class="showcase-message" data-i18n="showcase.sms">Your SBI KYC is expiring. Update now at sbi-kyc-update.example or your account will be blocked. Share the OTP with our officer.</p>
+                <div class="showcase-result" role="status" aria-live="polite" hidden></div>
+                <button type="button" class="showcase-control" data-demo-check="android" data-i18n="showcase.runMessage">Run the message check</button>
+              </div>
+              <p class="showcase-caption" data-i18n="showcase.androidCaption">Preview the Android check. Only this sample is sent to the live Wapas rules API.</p>
+            </section>
+            <section class="showcase-panel" id="showcase-chrome" role="tabpanel" aria-labelledby="showcase-chrome-tab" data-demo-panel="chrome" hidden>
+              <div class="showcase-interface showcase-browser">
+                <div class="showcase-interface-title"><span class="showcase-icon showcase-icon-window" aria-hidden="true"></span><h3 data-i18n="showcase.linkCheck">Inspect a link before opening it</h3></div>
+                <p class="showcase-address" dir="ltr">sbi.co.in.verify-account.example/login</p>
+                <div class="showcase-result" role="status" aria-live="polite" hidden></div>
+                <button type="button" class="showcase-control" data-demo-check="chrome" data-i18n="showcase.runLink">Check the sample link</button>
+              </div>
+              <p class="showcase-caption" data-i18n="showcase.chromeCaption">The live API checks the sample URL without visiting it. The installed extension also uses its saved warning list.</p>
+            </section>
+            <section class="showcase-panel" id="showcase-web" role="tabpanel" aria-labelledby="showcase-web-tab" data-demo-panel="web" hidden>
+              <div class="showcase-interface showcase-workspace">
+                <div class="showcase-interface-title"><span class="showcase-icon showcase-icon-file" aria-hidden="true"></span><h3 data-i18n="showcase.caseTitle">Build a recovery case</h3></div>
+                <ul class="showcase-checklist">
+                  <li data-i18n="showcase.case1">Prepare what to tell your bank.</li>
+                  <li data-i18n="showcase.case2">Review the evidence and timeline.</li>
+                  <li data-i18n="showcase.case3">Check a bank reply and build a case packet.</li>
+                </ul>
+                <button type="button" class="showcase-control" data-go="demo" data-i18n="showcase.openCase">Open the sample case</button>
+              </div>
+              <p class="showcase-caption" data-i18n="showcase.webCaption">Explore synthetic evidence in the real recovery workspace.</p>
+            </section>
+          </div>
+        </section>
+      </section>
+
+      <section class="showcase-downloads" id="app-downloads" aria-labelledby="showcase-download-title">
+        <div class="showcase-download-intro"><h2 id="showcase-download-title" data-i18n="showcase.downloads">Use Wapas across your devices</h2><p data-i18n="showcase.downloadIntro">Install a client and pair it from the Network dashboard.</p></div>
+        <div class="showcase-download-grid">
+          <a class="showcase-download" href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/WAPAS-android-0.6.0.apk" rel="noopener">
+            <span class="showcase-icon showcase-icon-phone" aria-hidden="true"></span><span><strong data-i18n="showcase.androidDownload">Android app</strong><small data-i18n="showcase.apk">Download APK</small></span><span class="showcase-download-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="showcase-download" href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/wapas-extension-0.2.0.zip" rel="noopener">
+            <span class="showcase-icon showcase-icon-window" aria-hidden="true"></span><span><strong data-i18n="showcase.chromeDownload">Chrome extension</strong><small data-i18n="showcase.zip">Download ZIP</small></span><span class="showcase-download-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="showcase-download" href="./network">
+            <span class="showcase-icon showcase-icon-file" aria-hidden="true"></span><span><strong data-i18n="showcase.network">Network dashboard</strong><small data-i18n="showcase.pair">Pair and manage devices</small></span><span class="showcase-download-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+
+      <nav class="chapter-links" aria-label="Recovery tools">
+        <a href="#recoveryScene"><span data-i18n="landing.link.estimate">Estimate your recovery</span><b aria-hidden="true">↘</b></a>
+        <a href="#lockdown"><span data-i18n="landing.link.secure">Secure your account</span><b aria-hidden="true">↘</b></a>
+        <a href="#scamcheck"><span data-i18n="nav.check">Check a message</span><b aria-hidden="true">↘</b></a>
+      </nav>
+      <div class="recovery-tools">
+        <section class="recovery-scene" id="recoveryScene" aria-labelledby="sceneTitle">
+          <header class="scene-heading">
+            <h2 id="sceneTitle" data-i18n="landing.dial.title">What changes if you wait?</h2>
+            <p data-i18n="landing.dial.example">Example: Money taken without your OTP or PIN</p>
+          </header>
+          <div class="scene-read" role="status" aria-atomic="true">
+            <p class="scene-day" id="sceneDay"></p>
+            <p class="scene-amount" id="sceneAmount" hidden></p>
+            <p class="scene-caption" id="sceneCaption"></p>
+          </div>
+          <ol class="scene-steps" id="sceneSteps"></ol>
+        </section>
+
+        <div class="hero-visual">
+          <div class="hero-calc" id="heroCalc" aria-labelledby="calcTitle"></div>
+        </div>
+      </div>
+
+      <div class="showcase-receipt">
+        <div><h2 data-i18n="showcase.receiptTitle">Keep the original payment alert</h2><p data-i18n="showcase.receiptCopy">The amount, time and transaction reference help you build a clear record for the bank.</p></div>
         <figure class="hero-art" id="heroArt">
           <div class="receipt-press">
             <div class="printer-bed">
@@ -120,30 +207,6 @@
             </div>
           </figcaption>
         </figure>
-      </section>
-
-      <nav class="chapter-links" aria-label="Recovery tools">
-        <a href="#recoveryScene"><span data-i18n="landing.link.estimate">Estimate your recovery</span><b aria-hidden="true">↘</b></a>
-        <a href="#lockdown"><span data-i18n="landing.link.secure">Secure your account</span><b aria-hidden="true">↘</b></a>
-        <a href="#scamcheck"><span data-i18n="nav.check">Check a message</span><b aria-hidden="true">↘</b></a>
-      </nav>
-      <div class="recovery-tools">
-        <section class="recovery-scene" id="recoveryScene" aria-labelledby="sceneTitle">
-          <header class="scene-heading">
-            <h2 id="sceneTitle" data-i18n="landing.dial.title">What changes if you wait?</h2>
-            <p data-i18n="landing.dial.example">Example: Money taken without your OTP or PIN</p>
-          </header>
-          <div class="scene-read" role="status" aria-atomic="true">
-            <p class="scene-day" id="sceneDay"></p>
-            <p class="scene-amount" id="sceneAmount" hidden></p>
-            <p class="scene-caption" id="sceneCaption"></p>
-          </div>
-          <ol class="scene-steps" id="sceneSteps"></ol>
-        </section>
-
-        <div class="hero-visual">
-          <div class="hero-calc" id="heroCalc" aria-labelledby="calcTitle"></div>
-        </div>
       </div>
 
       <section class="bank-desk" id="bankDesk" aria-labelledby="bankDeskTitle">
@@ -614,7 +677,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
-        <a href="./index.html" data-go="act"><img class="identity-mark" src="./wapas-mark.svg" alt="" width="40" height="40"><strong>Wapas</strong></a>
+        <a href="./" data-go="act"><img class="identity-mark" src="./wapas-mark.svg" alt="" width="40" height="40"><strong>Wapas</strong></a>
         <p data-i18n="desk.footerIntro">Help with UPI and card fraud, in English and Hindi.</p>
       </div>
       <nav class="footer-links" aria-labelledby="footerTools">
@@ -651,6 +714,6 @@
   <!-- Styles the landing page does not need. In <body> so they never delay first paint;
        placed before the module so scripts only run once they have loaded. -->
   <link rel="stylesheet" href="./rest.css?v=split1">
-  <script type="module" src="./app.js?v=desk3"></script>
+  <script type="module" src="./app.js?v=showcase4"></script>
 </body>
 </html>

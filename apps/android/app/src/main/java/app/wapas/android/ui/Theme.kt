@@ -15,8 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * The website's "print desk" look (wapas/web/styles.css): stock paper, ink text, forest-green actions, a lime
- * highlighter and a sage receipt press. Risk colours stay the token values (see Risk.kt). Always light.
+ * Light surfaces and forest-green actions match the Wapas website. Risk colours retain their own tokens.
  */
 data class WapasPalette(
     val bg: Color, val surface: Color, val fill: Color,
@@ -28,11 +27,11 @@ data class WapasPalette(
 )
 
 val LightPalette = WapasPalette(
-    bg = Color(0xFFF5F4EC), surface = Color(0xFFFFFFFF), fill = Color(0xFFEEEDE3),
-    ink = Color(0xFF14251F), ink2 = Color(0xFF35423C), ink3 = Color(0xFF6E6E73),
-    separator = Color(0xFFDDD7CC),
-    primary = Color(0xFF174B3A), primaryPressed = Color(0xFF10392C), primarySoft = Color(0xFFE7EFD9), onPrimary = Color.White,
-    brand = Color(0xFF174B3A),
+    bg = Color(0xFFF7FAF6), surface = Color(0xFFFFFFFF), fill = Color(0xFFEDF5EF),
+    ink = Color(0xFF102920), ink2 = Color(0xFF355447), ink3 = Color(0xFF4D685B),
+    separator = Color(0xFFD6E4DA),
+    primary = Color(0xFF176449), primaryPressed = Color(0xFF104832), primarySoft = Color(0xFFE4F2E8), onPrimary = Color.White,
+    brand = Color(0xFF176449),
     danger = Color(0xFF812F23), dangerSoft = Color(0xFFFBEDEA),
     warn = Color(0xFF8A4A06), warnSoft = Color(0xFFFDF1D6),
     ok = Color(0xFF1F7A55), okSoft = Color(0xFFE4F3EE),
@@ -40,13 +39,13 @@ val LightPalette = WapasPalette(
 
 /** Values copied from the website's print-desk stylesheet. */
 object Press {
-    val ink = Color(0xFF14251F)
-    val green = Color(0xFF174B3A)
-    val lime = Color(0xFFD1F65C)
-    val stock = Color(0xFFF5F4EC)
-    val sage = Color(0xFFC9DDAC)
-    val rule = Color(0xFFB8C1AD)
-    val line = Color(0xFFDDD7CC)
+    val ink = Color(0xFF102920)
+    val green = Color(0xFF176449)
+    val lime = Color(0xFFD6F480)
+    val stock = Color(0xFFF7FAF6)
+    val sage = Color(0xFFDCEADE)
+    val rule = Color(0xFFA9C6B3)
+    val line = Color(0xFFD6E4DA)
     val brick = Color(0xFF812F23)
     val pink = Color(0xFFF9C9BF)
     val paper = Color(0xFFFFFDF0)
@@ -67,7 +66,7 @@ data class Accent(val deep: Color, val main: Color, val glow: Color, val soft: C
 }
 
 object Accents {
-    private val Desk = Accent(Press.ink, Press.green, Press.lime, Color(0xFFE7EFD9))
+    private val Desk = Accent(Press.ink, Press.green, Press.lime, Color(0xFFE4F2E8))
     val Home = Desk
     val Check = Desk
     val Lookup = Desk
@@ -78,7 +77,7 @@ object Accents {
 val LocalAccent = compositionLocalOf { Accents.Home }
 
 object Space { val s1 = 4.dp; val s2 = 8.dp; val s3 = 12.dp; val s4 = 16.dp; val s5 = 24.dp; val s6 = 32.dp }
-object Radius { val sm = 7.dp; val md = 16.dp; val lg = 20.dp }
+object Radius { val sm = 9.dp; val md = 16.dp; val lg = 22.dp }
 val MinTouch = 48.dp
 
 private fun typography(p: WapasPalette) = Typography(

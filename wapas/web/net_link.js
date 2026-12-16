@@ -61,7 +61,7 @@ export function initNetworkLink({ lang, show }) {
       banner(lang() === "hi"
         ? "इस रिकवरी केस को अपनी नेटवर्क घटना से जोड़ने के लिए इस ब्राउज़र को W.A.P.A.S. नेटवर्क से जोड़ें। रिकवरी इसके बिना भी चलती है।"
         : "To link this recovery case to your network incident, pair this browser with the W.A.P.A.S. Network. Recovery works without it.",
-      "./network.html");
+      "./network");
     }
     if (wantsRecovery) show("report");
   }

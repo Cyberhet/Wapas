@@ -314,10 +314,23 @@ async function main() {
       await p.waitForFunction(() => /^0 reported/.test(document.querySelector("#cache-info")?.textContent ?? ""));
       const rules = await swEval(() => chrome.declarativeNetRequest.getDynamicRules());
       assert.equal(rules.length, 0);
-      // logout (this device)
+      // Refill the cache so logout must clear actual data and active rules.
+      const feed = await p.evaluate(async () =>
+        new Promise((resolve) => chrome.runtime.sendMessage({ type: "sync", full: true }, resolve)));
+      assert.ok(feed.ok);
+      assert.ok((await swEval(() => chrome.declarativeNetRequest.getDynamicRules())).length > 0);
       const logout = p.locator("#devices li", { hasText: "this browser" }).locator("button");
       await logout.click();
       await p.waitForSelector("#privacy-unpaired:not([hidden])");
+      const after = await swEval(async () => ({
+        rules: await chrome.declarativeNetRequest.getDynamicRules(),
+        storage: await chrome.storage.local.get(["account", "feed", "lastFullSync"]),
+      }));
+      assert.equal(after.rules.length, 0);
+      assert.equal(after.storage.account, undefined);
+      assert.equal(after.storage.lastFullSync, undefined);
+      assert.equal(after.storage.feed.cursor, null);
+      assert.deepEqual(after.storage.feed.items, {});
       const devs = await api("GET", "/v1/devices", null, accounts[0].device_token);
       assert.ok(!devs.data.devices.some((d) => d.platform === "extension"), "extension device not revoked");
       await p.close();

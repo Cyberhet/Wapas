@@ -128,6 +128,8 @@
     <string name="pair_button">कोड से जोड़ें</string>
     <string name="create_account">नया खाता बनाएँ</string>
     <string name="device_line">यह डिवाइस: %1$s</string>
+    <string name="link_to_sync">सहेजी गई सूची सिंक करने के लिए इस फ़ोन को खाते से जोड़ें।</string>
+    <string name="unpair_clears_feed">इससे इस फ़ोन पर सहेजी गई चेतावनी सूची हट जाएगी।</string>
     <string name="unpair">इस फ़ोन को अलग करें</string>
     <string name="alerts_title">आपके डिवाइसों की गतिविधि</string>
     <string name="alerts_empty">अभी कोई अलर्ट नहीं।</string>
