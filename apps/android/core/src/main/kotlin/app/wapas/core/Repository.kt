@@ -141,6 +141,96 @@ class WapasRepository(
         return authenticatedCall { api.report(req, idempotencyKey) }
     }
 
+    /**
+     * Submits a community report with an optional private screenshot attached via the existing
+     * `POST /v1/incidents` and `POST /v1/incidents/{id}/evidence` endpoints.
+     * When [screenshot] and [alreadyUploadedIncidentId] are both null, executes [report] unchanged.
+     */
+    suspend fun submitReportWithOptionalScreenshot(
+        indicator: Indicator,
+        category: String,
+        note: String? = null,
+        existingIncidentId: String? = null,
+        alreadyUploadedIncidentId: String? = null,
+        alreadyCreatedNewIncident: Boolean = false,
+        screenshot: ScreenshotPayload? = null,
+        related: List<Indicator>? = null,
+        reportIdempotencyKey: String = java.util.UUID.randomUUID().toString(),
+        incidentIdempotencyKey: String = java.util.UUID.randomUUID().toString(),
+        evidenceIdempotencyKey: String = java.util.UUID.randomUUID().toString(),
+    ): ReportSubmissionResult {
+        if (screenshot == null && alreadyUploadedIncidentId == null) {
+            return when (val r = report(indicator, category, note, existingIncidentId, related, reportIdempotencyKey)) {
+                is ApiResult.Ok -> ReportSubmissionResult.Success(r.value, screenshotAttached = false, incidentId = existingIncidentId)
+                else -> ReportSubmissionResult.ReportFailed(r)
+            }
+        }
+
+        val v = Normalize.indicator(indicator.type, indicator.value) ?: indicator.value
+        var targetIncidentId = alreadyUploadedIncidentId
+        var createdNewIncident = alreadyCreatedNewIncident
+
+        if (targetIncidentId == null && screenshot != null) {
+            val valid = ScreenshotEvidence.validate(screenshot.bytes, screenshot.mimeType)
+            if (valid !is ScreenshotEvidence.Validation.Valid) {
+                return ReportSubmissionResult.EvidenceFailed(ApiResult.Err(400, "invalid_image", "Invalid screenshot image."))
+            }
+            if (existingIncidentId != null) {
+                targetIncidentId = existingIncidentId
+                createdNewIncident = false
+            } else {
+                val inc = authenticatedCall {
+                    api.createIncident(
+                        IncidentRequest(
+                            title = "Report evidence: ${indicator.type} $v".take(200),
+                            sourcePlatform = Platform.ANDROID,
+                            indicators = listOf(Indicator(indicator.type, v)),
+                            occurredAt = stamp(),
+                        ),
+                        incidentIdempotencyKey,
+                    )
+                }
+                if (inc !is ApiResult.Ok) return ReportSubmissionResult.EvidenceFailed(inc)
+                targetIncidentId = inc.value.incidentId
+                createdNewIncident = true
+            }
+
+            val b64 = java.util.Base64.getEncoder().encodeToString(screenshot.bytes)
+            val evd = authenticatedCall {
+                api.addEvidence(
+                    targetIncidentId,
+                    EvidenceRequest(
+                        kind = "screenshot",
+                        origin = "original",
+                        contentBase64 = b64,
+                        mimeType = valid.mimeType,
+                        capturedAt = stamp(),
+                        sourcePlatform = Platform.ANDROID,
+                    ),
+                    evidenceIdempotencyKey,
+                )
+            }
+            if (evd !is ApiResult.Ok) {
+                if (createdNewIncident) {
+                    runCatching { api.deleteIncident(targetIncidentId) }
+                }
+                return ReportSubmissionResult.EvidenceFailed(evd)
+            }
+        }
+
+        val rep = report(indicator, category, note, targetIncidentId, related, reportIdempotencyKey)
+        if (rep !is ApiResult.Ok) {
+            return ReportSubmissionResult.ReportFailedAfterEvidence(rep, targetIncidentId!!, createdNewIncident)
+        }
+        if (rep.value.duplicate) {
+            if (createdNewIncident && targetIncidentId != null) {
+                runCatching { api.deleteIncident(targetIncidentId) }
+            }
+            return ReportSubmissionResult.Success(rep.value, screenshotAttached = false, incidentId = null)
+        }
+        return ReportSubmissionResult.Success(rep.value, screenshotAttached = true, incidentId = targetIncidentId)
+    }
+
     suspend fun privacy(): Privacy? {
         privacyCache?.let { return it }
         if (!isPaired) return null

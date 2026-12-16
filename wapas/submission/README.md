@@ -1,6 +1,6 @@
 # Wapas — final competition submission kit
 
-This folder is a **final-review kit only**. It does not change the application, redeploy it, push the repository, or submit to the competition.
+> **Archive.** This is the earlier recovery-only submission. See the [v2 product README](../../README.md) for the current Android, Chrome, web, and Network experience.
 
 Project: **Wapas**  
 Team: **CaffeineComplete**  
@@ -8,13 +8,13 @@ Competition: **Campus to Cloud Hackathon — AWS × Techfest, IIT Bombay**
 Authorised submitter: **Kirtan**  
 Live URL: <https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/>
 
-Development is frozen. Production runs `6757d535e39544243c43b3e3aecafc22f44a478a`; this documentation/evidence checkpoint changes no application functionality.
+At this checkpoint the deployment ran `6757d535e39544243c43b3e3aecafc22f44a478a`; this documentation/evidence checkpoint changes no application functionality.
 
 ## Documents
 
 | # | Deliverable | File |
 |---|---|---|
-| 1 | Professional, submission-ready README | [`../README.md`](../README.md) |
+| 1 | Archived repository README | [`08_REPOSITORY_README.md`](final-package/08_REPOSITORY_README.md) |
 | 2 | Clean repository structure and reproducible setup | [`11_REPOSITORY_STRUCTURE_AND_SETUP.md`](11_REPOSITORY_STRUCTURE_AND_SETUP.md) (also in README) |
 | 3 | Final idea brief | [`01_IDEA_BRIEF.md`](01_IDEA_BRIEF.md) |
 | 4 | Bharat Impact | [`02_BHARAT_IMPACT.md`](02_BHARAT_IMPACT.md) |

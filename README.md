@@ -1,100 +1,107 @@
-<img src="wapas/web/wapas-mark.svg" alt="" width="64" height="64">
+# W.A.P.A.S. Network
 
-# Wapas
+**Check a message on Android. Get a warning in Chrome. Build a case on the web.**
 
-**A recovery workspace for people dealing with UPI or card fraud in India.** Wapas helps you prepare a bank call, check a suspicious message, organise payment evidence and build a complaint in English or Hindi. Start with what you remember. You can correct details as you go.
+Wapas helps people in India deal with UPI and card fraud. Check a suspicious message or link before acting on it. If money has already gone missing, the web workspace helps you gather the records, work out what to do next, and prepare a complaint for your bank.
 
-![Wapas home page with an interactive sample receipt](wapas/docs/images/home.png)
+**[Try the interactive demo](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/#product-demo)** · [Open Network](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/network) · [Get the apps](#get-the-apps) · [Run locally](#run-locally)
 
-## If money has just gone missing
+> [!IMPORTANT]
+> **Money just gone missing?** Contact your bank using the number in its app or on your card. Report financial cyber fraud by calling **1930** or visiting the [National Cyber Crime Reporting Portal](https://cybercrime.gov.in/).
 
-Contact your bank using the number in its app or on your card. You can also report financial cyber fraud on **1930** or through the [National Cyber Crime Reporting Portal](https://cybercrime.gov.in/). Reporting goes through those official channels. Opening a case in Wapas creates your own working file.
+![Wapas v2 homepage with options to check a suspicious message, start recovery, or run the interactive demo](docs/images/v2/home.png)
 
-## Why use Wapas alongside your bank?
+## Follow one suspicious message
 
-| When you need to… | What Wapas gives you |
+The [homepage demo](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/#product-demo) takes one fake KYC message through four screens. It runs in the browser, so you can try it without installing either app.
+
+| Step | What you’ll see |
 | --- | --- |
-| Make the first call | Choose an unfamiliar debit, a payment made under pressure, or a follow-up call. Read the matching script and copy or download the complaint number and next follow-up date with it. |
-| Understand a possible outcome | Compare reporting dates and change the payment details in the calculator. The versioned rules produce a conditional estimate. Your bank investigates the payment and handles the complaint. |
-| Put a case together | Enter details, paste a message or read a screenshot in the browser. Review the suggested fields before using them. The workspace connects each transaction with its evidence and deadlines. |
-| Respond to the bank | Review the reply, see what information is missing and prepare a follow-up. Download the complaint packet or add deadlines to your calendar. |
+| **Android · Check the text** | Run the sample through the message checker. The result points out the threat to close the account, the lookalike link, and the request for an OTP. |
+| **Network · Add reports** | Add reports from simulated accounts and watch the link move from **Unverified report** to **Suspicious** to **High risk**. The tour keeps these reports in the page. |
+| **Chrome · Open the sample link** | See the warning page and why it would appear. Wapas checks the sample URL without opening the destination. |
+| **Web recovery · Pick up the case** | See the dashboard preview, then select **Open the sample case** to work through synthetic evidence in the recovery workspace. |
 
-## Everything on the home page
+The message and URL checks use the same rules API as the clients. The report counter and dashboard feed are simulations. The sample case runs in the actual recovery workspace. [How to run the demo and pair real clients](docs/demo-guide.md)
 
-| Tool | What it does for you |
+<details>
+<summary>Watch the four-step tour</summary>
+
+![Wapas v2 tour showing the Android check, simulated Network reports, Chrome warning, and web dashboard](docs/images/v2/tour.gif)
+
+</details>
+
+## What each part does
+
+### Android
+
+Share a suspicious text or paste it into the app. You can also look up a phone number, URL, or UPI ID. The app can check messages offline using its local rules and saved feed. With call-screening and notification permissions, Wapas can warn about an incoming number while the call still rings. Save a message as an incident if you want to open it on the paired website. [Android setup and permissions](apps/android/README.md)
+
+### Chrome extension
+
+Open the popup to check the current site. A paired extension syncs warnings from Network and can intercept top-level requests to entries in its high-risk feed. Other warnings use best-effort URL checks. The warning explains what triggered it. If you’ve lost money, you can save the page as an incident and continue on the web. [Extension setup and permissions](apps/extension/README.md)
+
+### Network
+
+Check a message on the website without creating an account. Create an account and pair devices when you want their alerts and incidents in one dashboard. A report adds a claim about a link or another identifier. An incident is the record you keep for your own case. Corroborating reports can raise a shared warning level. [Network API and data model](docs/network/BACKEND.md)
+
+![Network dashboard showing a paired phone, browser extension, and synthetic Android incident](docs/images/v2/network-dashboard.png)
+
+### Web recovery
+
+Use **Start recovery** to find the official reporting options. Then add what you know, such as the payment amount, transaction reference, bank alert, and complaint acknowledgement. You can check a screenshot in the browser, correct extracted text, and leave details unknown while you find them.
+
+The rules engine compares the facts with the applicable RBI rules and shows possible next steps, reporting deadlines, and what evidence is missing. If the bank replies, review it alongside your case and prepare a follow-up. You can download a complaint and calendar reminders, or export an Evidence Capsule from a linked incident. You submit the complaint through the official channels. The bank decides the outcome. [Recovery workflow and rule packs](wapas/README.md)
+
+![Wapas v2 web recovery workspace with a labelled synthetic case](docs/images/v2/web-recovery.png)
+
+## Get the apps
+
+| Client | How to start |
 | --- | --- |
-| **Call 1930 · Report fraud** | Always on the first screen. On phones, a bar with **Call 1930** and **Start recovery** follows you once you scroll. |
-| **Inspect the receipt** | A sample debit slip prints in. Tap Reference, Time or Amount to see exactly what to save from your bank alert. |
-| **What changes if you wait?** | Step through reporting days and watch the amount you can claim change, then open the calculator for your own amount, date and situation. |
-| **What to say to your bank** | A call script for three situations, notes for the complaint number and follow-up date, and a copy or download in English or Hindi. |
-| **Your bank vs. with Wapas** | Side by side: what the bank handles, and the gaps Wapas fills. |
-| **Stop the next debit** | Five things to do in the first minutes. Tick **Block your card and UPI** and the card on screen turns to *blocked*. |
-| **“Not genuine.” Is that enough?** | Shows how Wapas checks a bank's reply against what RBI says it must contain. |
-| **Who sent that message?** | Paste a follow-up SMS or call script. Wapas marks the words that give a scam away, on your phone, without sending anything. |
-| **How to build your case** | The eight documents a recovery needs, grouped by step. Open one to see what Wapas writes for you. |
-| **Questions people ask first** | Straight answers: what to do first, whether the money comes back, OTPs, privacy, and what to do after a rejection. |
+| **Android 10+** | Install the **0.6.0** APK. Open the app to check a sample message. [Download Android APK](https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/WAPAS-android-0.6.0.apk) |
+| **Chrome** | Unzip **0.2.0**. Go to `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**. Select the folder containing `manifest.json`. [Download Chrome extension](https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/wapas-extension-0.2.0.zip) |
+| **Web and Network** | Open the web workspace or check a message in Network. To connect an installed client, create a Network account and choose **Connect a device**. Use a fresh, single-use code for each client. [Web workspace](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/) · [Network dashboard](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/network) |
 
-Every screen works in English and Hindi, has a larger-text switch, works with a keyboard alone, and stays still when your device asks for reduced motion.
+The published clients connect to the live service. The latest visual changes in the Android and extension source can be tried by building from the repo. The published APK and ZIP use their earlier client builds. [Downloads and checksums](https://github.com/ThatKJ/Wapas/releases/tag/apps-2026-12-16) · [Deployment status](docs/network/STATUS.md)
 
-## Try a case in two minutes
+## How it fits together
 
-1. Select **Inspect the receipt**. Switch between reference, time and amount to see what to keep from a bank alert.
-2. Open **Estimate your recovery**. Select a reporting day, then change the amount or circumstances in the calculator.
-3. In **What to say to your bank**, choose a reason for calling. Expand the notes to add a complaint number and follow-up date. **Download .txt** gives you the script and your notes together.
-4. Select **See a sample case** to explore a populated workspace. To start with your own facts, use **Tell us what happened** on the home page. The language and text-size controls are in the header.
+```mermaid
+flowchart LR
+    Android[Android app] --> API[API Gateway · Mumbai]
+    Chrome[Chromium extension] <--> API
+    Web[Web recovery and Network] <--> API
+    API --> Lambda[Python Lambda]
+    Lambda --> Data[DynamoDB · cases, devices and reports]
+    Lambda --> Evidence[Private S3 · evidence]
+    Lambda --> Logs[CloudWatch · logs]
+```
+
+Android, the extension, and the website use the same API. The TypeScript recovery engine runs in the browser, and the Python engine runs on the server. Both use the same rule fixtures. Screenshot OCR stays in the browser. Saving or sharing a case, generating shared warnings, and pairing devices use the backend. Evidence Capsule hashes let you check whether an export matches the records stored by Wapas. [API contract](packages/contracts/NETWORK_API.md) · [Recovery engine](wapas/docs/ENGINE_CONTRACT.md) · [AWS SAM template](wapas/infra/template.yaml)
 
 ## Run locally
 
-The checkout includes the browser app and compiled engine. For a local preview with the API, you need Python 3.11 or later. From the repository root:
+With **Python 3.11+**, run the web and Network apps from the repository root:
 
 ```sh
 cd wapas
 python3 scripts/stage_public.py
-python3 scripts/dev_server.py 8786
+python3 scripts/dev_server.py 8765
 ```
 
-Open [Wapas on this computer](http://127.0.0.1:8786/). The preview binds to loopback and uses in-memory case storage with the default environment. Re-run the staging command after changing frontend files. Restart the server after changing Python code or the public asset list.
+Use [Home](http://127.0.0.1:8765/) for the interactive demo or recovery, and [Network](http://127.0.0.1:8765/network) for message checks and pairing. The preview uses in-memory storage, which clears when the server restarts. The compiled browser engine is included.
 
-For engine development, use Node.js 24 and run these commands inside `wapas/`:
+From the repository root, run the cross-device API test:
 
 ```sh
-npm ci
-npm run typecheck
-npm test
-npm run build:engine
-npm run stage:public
+python3 tests/integration/demo_flow.py
 ```
 
-For the browser journeys, install Playwright in a virtual environment:
+It starts its own local server, exercises the phone report, browser feed, web incident, recovery case and evidence export, and reports **26/26 checks passed** on a successful run. [Development commands](wapas/README.md) · [Client setup and verification](docs/demo-guide.md)
 
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install playwright requests pyyaml boto3
-python -m playwright install chromium
-npm run test:browser
-npm run test:guide
-npm run test:bank-call
-npm run test:workspace-journey
-npm run test:visual
-```
+## Project status
 
-## Where things live
+The web and Network v2 experience is deployed on AWS. The deployment record reports **73/73 live API checks**, **16/16 feature checks**, **16/16 Network journey checks**, and **26/26 cross-device API checks**. These are engineering results on synthetic data. [Deployment and test evidence](docs/network/STATUS.md)
 
-| Path | Purpose |
-| --- | --- |
-| [Browser app](wapas/web/) | Landing page, bilingual guide, case workspace and evidence tools. |
-| [Rule engine](wapas/engine/) | TypeScript source, dated rule packs, fixtures and tests. The build produces the browser copy. |
-| [Backend](wapas/backend/) | Python engine, case API, reminders and the explicit list of public files. |
-| [Browser journeys](wapas/tests/) | End-to-end flows, keyboard checks and responsive layout coverage. |
-| [Infrastructure](wapas/infra/) | SAM template for the AWS deployment. Cloud integrations require their own configuration. |
-| [Engine contract](wapas/docs/ENGINE_CONTRACT.md) · [Guided recovery](wapas/docs/GUIDED_RECOVERY.md) | How confirmed facts, dates and evidence become a recovery plan. |
-
-## Privacy and limits
-
-- The bank-call sheet stays in the current tab. Copying or downloading puts a copy under your control. Reloading clears the sheet.
-- Screenshot OCR runs in the browser and may download its reading software and language data. Review the extracted amount, date and reference against the original.
-- Pasted messages can be sent to the API to suggest fields. Saving or sharing a case also uses the backend. The in-app **Privacy** screen explains those choices.
-- The calculator applies the rule pack for the transaction date and the facts supplied. Its result is an estimate. Wapas cannot freeze an account, file the official report on your behalf or guarantee repayment.
-
-Built by team **Caffeine** for Campus to Cloud, AWS × Techfest IIT Bombay: Kirtan ([@ThatKJ](https://github.com/ThatKJ)), Ishan ([@ishan-one8](https://github.com/ishan-one8)), Het ([@Cyberhet](https://github.com/Cyberhet)) and Aryan ([@aryangetsreal](https://github.com/aryangetsreal)).
+Built by **Team Caffeine** for Campus to Cloud, sponsored by AWS at Techfest, IIT Bombay. [Kirtan](https://github.com/ThatKJ) · [Ishan](https://github.com/ishan-one8) · [Het](https://github.com/Cyberhet) · [Aryan](https://github.com/aryangetsreal)

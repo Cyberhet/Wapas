@@ -9,6 +9,11 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +23,17 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
@@ -237,16 +253,35 @@ private fun FloatingNav(vm: MainViewModel, modifier: Modifier) {
 @Composable
 fun ReportDialog(vm: MainViewModel) {
     val draft = vm.reportDraft ?: return
-    var category by remember(draft) { mutableStateOf("other") }
-    var note by remember(draft) { mutableStateOf("") }
+    var category by remember(draft.idempotencyKey) { mutableStateOf("other") }
+    var note by remember(draft.idempotencyKey) { mutableStateOf("") }
     val done = vm.reportResult
+    val p = LocalPalette.current
+
+    val openDocFallback = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        vm.selectReportScreenshot(uri)
+    }
+    val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        vm.selectReportScreenshot(uri)
+    }
+    fun launchPicker() {
+        try {
+            pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        } catch (_: Exception) {
+            openDocFallback.launch(arrayOf("image/png", "image/jpeg", "image/webp"))
+        }
+    }
+
     AlertDialog(
-        containerColor = LocalPalette.current.surface,
+        containerColor = p.surface,
         shape = RoundedCornerShape(Radius.lg),
-        onDismissRequest = { vm.dismissReport() },
+        onDismissRequest = { if (!vm.reportBusy) vm.dismissReport() },
         title = { Text(stringResource(R.string.report_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Space.s2)) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Space.s2),
+            ) {
                 Text("${draft.indicator.type}: ${draft.indicator.value}", style = MaterialTheme.typography.bodyLarge)
                 if (!vm.paired) {
                     Body(stringResource(R.string.need_account))
@@ -268,6 +303,15 @@ fun ReportDialog(vm: MainViewModel) {
                     }
                     WapasField(value = note, onValueChange = { note = it.take(500) }, placeholder = stringResource(R.string.report_note), singleLine = false)
                     Fine(stringResource(R.string.report_note_private))
+
+                    HorizontalDivider(color = p.separator, modifier = Modifier.padding(vertical = Space.s1))
+
+                    ScreenshotAttachmentSection(
+                        vm = vm,
+                        onPick = ::launchPicker,
+                        onRetry = { vm.submitReport(category, note, includeScreenshot = true) },
+                        onSendWithout = { vm.submitReport(category, note, includeScreenshot = false) },
+                    )
                 }
             }
         },
@@ -275,15 +319,182 @@ fun ReportDialog(vm: MainViewModel) {
             if (!vm.paired) {
                 PlainButton(stringResource(R.string.go_to_network), { vm.dismissReport(); vm.tab = Tab.Network })
             } else if (done == null) {
-                PlainButton(stringResource(R.string.report_submit), { vm.submitReport(category, note) }, enabled = !vm.reportBusy)
+                PlainButton(
+                    stringResource(R.string.report_submit),
+                    { vm.submitReport(category, note, includeScreenshot = true) },
+                    enabled = !vm.reportBusy && !vm.reportScreenshotProcessing,
+                )
             } else {
                 PlainButton(stringResource(R.string.done), { vm.dismissReport() })
             }
         },
         dismissButton = {
-            if (done == null) PlainButton(stringResource(R.string.cancel), { vm.dismissReport() }, color = LocalPalette.current.ink2)
+            if (done == null) {
+                PlainButton(stringResource(R.string.cancel), { vm.dismissReport() }, color = p.ink2, enabled = !vm.reportBusy)
+            }
         },
     )
+}
+
+@Composable
+private fun ScreenshotAttachmentSection(
+    vm: MainViewModel,
+    onPick: () -> Unit,
+    onRetry: () -> Unit,
+    onSendWithout: () -> Unit,
+) {
+    val p = LocalPalette.current
+    val shot = vm.reportScreenshot
+
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.evidence_heading),
+            style = MaterialTheme.typography.titleSmall,
+            color = p.ink,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(
+            stringResource(R.string.evidence_optional),
+            style = MaterialTheme.typography.bodySmall,
+            color = p.ink3,
+        )
+    }
+
+    when {
+        vm.reportScreenshotProcessing -> {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(Radius.sm))
+                    .background(p.fill)
+                    .padding(Space.s3),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.s3),
+            ) {
+                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = p.primary)
+                Text(stringResource(R.string.evidence_processing), style = MaterialTheme.typography.bodyMedium, color = p.ink)
+            }
+        }
+        shot == null -> {
+            val dashColor = Press.rule
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = MinTouch)
+                    .clip(RoundedCornerShape(Radius.sm))
+                    .background(p.fill)
+                    .drawBehind {
+                        val stroke = Stroke(
+                            width = 1.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f), 0f),
+                        )
+                        val r = Radius.sm.toPx()
+                        drawRoundRect(color = dashColor, cornerRadius = CornerRadius(r, r), style = stroke)
+                    }
+                    .clickable(enabled = !vm.reportBusy, onClick = onPick)
+                    .padding(horizontal = Space.s3, vertical = Space.s3),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.s3),
+            ) {
+                Box(
+                    Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Press.sage.copy(alpha = 0.7f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null, tint = p.primary, modifier = Modifier.size(20.dp))
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.evidence_add), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = p.primary)
+                    Text(stringResource(R.string.evidence_formats), style = MaterialTheme.typography.bodySmall, color = p.ink3)
+                }
+                Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.evidence_add), tint = p.ink2, modifier = Modifier.size(20.dp))
+            }
+        }
+        else -> {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(Radius.sm))
+                    .background(p.fill)
+                    .border(1.dp, p.separator, RoundedCornerShape(Radius.sm))
+                    .padding(Space.s3),
+                verticalArrangement = Arrangement.spacedBy(Space.s2),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Space.s3),
+                ) {
+                    Image(
+                        bitmap = shot.preview.asImageBitmap(),
+                        contentDescription = stringResource(R.string.evidence_heading),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .border(1.dp, p.separator, RoundedCornerShape(8.dp)),
+                    )
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        val fmt = when (shot.mimeType) {
+                            "image/png" -> "PNG"
+                            "image/webp" -> "WebP"
+                            else -> "JPG"
+                        }
+                        val sizeLabel = if (shot.sizeBytes >= 1024 * 1024) {
+                            String.format("%.1f MB", shot.sizeBytes / (1024f * 1024f))
+                        } else {
+                            "${(shot.sizeBytes / 1024).coerceAtLeast(1)} KB"
+                        }
+                        Text(stringResource(R.string.evidence_meta, fmt, sizeLabel), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = p.ink)
+                        Text(stringResource(R.string.evidence_pending_review), style = MaterialTheme.typography.bodySmall, color = p.ink3)
+                    }
+                }
+                if (vm.reportBusy) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth(), color = p.primary, trackColor = p.separator)
+                    Text(stringResource(R.string.evidence_uploading), style = MaterialTheme.typography.bodySmall, color = p.ink2)
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.s2)) {
+                        PlainButton(stringResource(R.string.evidence_replace), onPick, color = p.primary)
+                        PlainButton(stringResource(R.string.evidence_remove), { vm.removeReportScreenshot() }, color = p.ink2)
+                    }
+                }
+            }
+        }
+    }
+
+    vm.reportScreenshotError?.let { err ->
+        Text(err, style = MaterialTheme.typography.bodySmall, color = p.danger)
+    }
+
+    vm.reportError?.let { err ->
+        Column(verticalArrangement = Arrangement.spacedBy(Space.s1)) {
+            Text(
+                if (vm.reportEvidenceUploadFailed) stringResource(R.string.evidence_upload_failed) else err,
+                style = MaterialTheme.typography.bodySmall,
+                color = p.danger,
+            )
+            if (vm.reportEvidenceUploadFailed && !vm.reportBusy) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.s2)) {
+                    PlainButton(stringResource(R.string.evidence_retry), onRetry, color = p.primary)
+                    PlainButton(stringResource(R.string.evidence_send_without), onSendWithout, color = p.ink2)
+                }
+            }
+        }
+    }
+
+    Row(
+        Modifier.padding(top = Space.s1),
+        horizontalArrangement = Arrangement.spacedBy(Space.s2),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Icon(Icons.Outlined.Lock, contentDescription = null, tint = p.ink3, modifier = Modifier.padding(top = 2.dp).size(14.dp))
+        Fine(stringResource(R.string.evidence_privacy))
+    }
 }
 
 @Composable

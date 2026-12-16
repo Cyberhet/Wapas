@@ -1,7 +1,12 @@
 # W.A.P.A.S. for Android
 
-Native Kotlin + Jetpack Compose client for the W.A.P.A.S. Network (`packages/contracts/NETWORK_API.md`).
-It has no WebView wrapper. Styling comes from `packages/design-tokens/tokens.json`. The app runs in English and Hindi (`values/`, `values-hi/`; on Android 13+ you can choose the app language in system settings).
+The Android client checks suspicious messages, links, and UPI IDs and can hand a saved incident to the web workspace. It uses Kotlin and Jetpack Compose, supports English and Hindi, and targets the shared Wapas API. [Network contract](../../packages/contracts/NETWORK_API.md)
+
+## Install and pair
+
+Install the **Android 0.6.0** APK on Android 10 or newer. The published build uses the live AWS service. To link it to the web workspace, open Network on the phone and enter a fresh code from **Connect a device** on the web dashboard. [APK and checksum](https://github.com/ThatKJ/Wapas/releases/tag/apps-2026-12-16) · [Network dashboard](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/network) · [Full v2 walkthrough](../../docs/demo-guide.md)
+
+The redesigned Android screens are in the repository source. Build an APK from this directory to try them. [Release status](../../docs/network/STATUS.md)
 
 ## Modules
 
@@ -11,34 +16,36 @@ It has no WebView wrapper. Styling comes from `packages/design-tokens/tokens.jso
 | `app/` | Android app: Compose UI, `CallScreeningService`, Keystore-encrypted token, JobScheduler feed sync, notifications | Android Gradle Plugin and AndroidX from Google Maven |
 | `compilecheck/` | Only with `-Pwapas.coreOnly=true`. Type-checks **all** of `app/src/main/java`: platform code against `android.jar`, and Compose UI against the JetBrains Compose 1.7.3 desktop artifacts, with `R`/`BuildConfig` generated from `app/src/main/res` plus small stubs for androidx.activity/lifecycle. It exists for machines that cannot reach Google Maven. | Maven Central only |
 
-## Build
+## Build from source
+
+Use JDK 17 or newer, Android SDK 35, and Build Tools 35.0.1. Configure the SDK in Android Studio or set `sdk.dir` in `local.properties`. The Gradle wrapper is included.
+
+From the repository root:
 
 ```sh
 cd apps/android
-echo "sdk.dir=/opt/android-sdk" > local.properties          # gitignored
-./gradlew assembleDebug                                     # → app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleDebug -Pwapas.apiBaseUrl=http://192.168.1.5:8765   # real phone on LAN (debug allows cleartext only for 10.0.2.2/localhost; use https or adb reverse + localhost)
+./gradlew assembleDebug
 ```
-- Toolchain: AGP 8.7.3, Kotlin 2.0.21, Compose BOM 2024.12.01, compileSdk/targetSdk 35, build-tools 35.0.1, minSdk 29, JDK 17+ (tested with 21), Gradle 8.14.3 (wrapper included).
-- Base URLs come from `BuildConfig.API_BASE_URL` / `WEB_BASE_URL`. Debug defaults to `http://10.0.2.2:8765`, release to `https://wapas.example` (a placeholder). You can override both at build time (`-Pwapas.apiBaseUrl`, `-Pwapas.webBaseUrl`) or in the app (Network → Settings).
-- Cleartext: `src/debug/res/xml/network_security_config.xml` allows it only for `10.0.2.2`, `localhost` and `127.0.0.1`. Release is HTTPS-only.
-- **Google Maven must be reachable.** `maven.google.com` redirects to `dl.google.com`. If that host is blocked, use the core-only build:
+
+The output is `app/build/outputs/apk/debug/app-debug.apk`. The debug build defaults to `http://10.0.2.2:8765` for an emulator running alongside the local web/API server. For a USB-connected phone, run `adb reverse tcp:8765 tcp:8765` and set the debug app’s API address to `http://127.0.0.1:8765` in Network settings. Debug cleartext is limited to the emulator host and loopback.
 
 ```sh
-gradle :core:test :compilecheck:compileKotlin -Pwapas.coreOnly=true
+./gradlew assembleRelease
 ```
+
+The release build defaults to the Mumbai AWS HTTPS endpoint. At build time you can override the base with `-Pwapas.apiBaseUrl=…` and `-Pwapas.webBaseUrl=…`. A release build without a configured keystore uses the debug key for local sideload testing. [Build configuration](app/build.gradle.kts) · [Local server setup](../../docs/demo-guide.md#use-a-local-backend)
 
 ## Tests
 
 ```sh
-gradle :core:test -Pwapas.coreOnly=true                                   # unit + integration
-gradle :core:test -Pwapas.coreOnly=true -Dwapas.devServer=http://127.0.0.1:8766
+./gradlew :core:test -Pwapas.coreOnly=true
+./gradlew :core:test -Pwapas.coreOnly=true -Dwapas.devServer=http://127.0.0.1:8766
 ```
 - `NormalizeTest`, `ContractTest`: normalisation rules and the enums/fixtures read from `packages/contracts/network.json`.
 - `LocalRulesTest`: offline rules, OTP redaction, and how feed statuses force `high`.
 - `FeedAndUpiTest`: feed merge/downgrade/removal, call-number matching, file store, and `upi://` parsing.
 - `RepositoryTest` (MockWebServer): auth header, `Idempotency-Key`, `source_platform: android`, incremental `since=` sync, offline fallbacks, and the privacy-gated `warning_shown` alert.
-- `DevServerIntegrationTest`: runs against the real dev server (`cd wapas && python3 scripts/dev_server.py 8766`). It creates an account, analyses the demo SMS, reports (and replays the idempotency key), looks up, syncs the feed, lists alerts, creates an incident and unpairs. It also checks that client normalisation equals the server's on 17 cases. If the server is unreachable, the test is skipped.
+- `DevServerIntegrationTest`: runs against the real dev server on port 8766. From `wapas/`, stage assets with `python3 scripts/stage_public.py` and start it with `python3 scripts/dev_server.py 8766`. It creates an account, analyses the demo SMS, reports (and replays the idempotency key), looks up, syncs the feed, lists alerts, creates an incident and unpairs. It also checks that client normalisation equals the server's on 17 cases. If the server is unreachable, the test is skipped.
 
 ## Permissions
 
