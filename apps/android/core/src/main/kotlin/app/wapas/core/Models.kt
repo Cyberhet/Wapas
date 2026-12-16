@@ -200,6 +200,8 @@ data class EvidenceRequest(
     val kind: String,
     val origin: String,
     val content: String? = null,
+    @SerialName("content_base64") val contentBase64: String? = null,
+    @SerialName("mime_type") val mimeType: String? = null,
     @SerialName("captured_at") val capturedAt: String? = null,
     @SerialName("source_platform") val sourcePlatform: String = Platform.ANDROID,
 )

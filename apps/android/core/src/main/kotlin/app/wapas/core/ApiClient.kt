@@ -98,6 +98,8 @@ class ApiClient(
     suspend fun addEvidence(incidentId: String, req: EvidenceRequest, idempotencyKey: String = UUID.randomUUID().toString()) =
         post("/v1/incidents/$incidentId/evidence", WapasJson.encodeToString(EvidenceRequest.serializer(), req), Evidence.serializer(), idempotencyKey = idempotencyKey)
 
+    suspend fun deleteIncident(incidentId: String) = delete("/v1/incidents/$incidentId")
+
     // --- plumbing ---
     private fun url(path: String) = base.newBuilder().addPathSegments(path.trimStart('/')).build()
 

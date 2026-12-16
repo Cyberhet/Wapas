@@ -1,6 +1,7 @@
 package app.wapas.android.ui
 
 import android.app.Application
+import android.net.Uri
 import android.os.Build
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +12,9 @@ import app.wapas.android.R
 import app.wapas.android.platform.FeedSync
 import app.wapas.android.platform.Graph
 import app.wapas.android.platform.ProtectionStatus
+import app.wapas.android.platform.ScreenshotLoadResult
+import app.wapas.android.platform.ScreenshotProcessor
+import app.wapas.android.platform.SelectedScreenshot
 import app.wapas.core.Alert
 import app.wapas.core.ApiResult
 import app.wapas.core.CheckOutcome
@@ -19,7 +23,9 @@ import app.wapas.core.Indicator
 import app.wapas.core.IndicatorType
 import app.wapas.core.LookupOutcome
 import app.wapas.core.Normalize
+import app.wapas.core.ReportSubmissionResult
 import app.wapas.core.RiskLevel
+import app.wapas.core.ScreenshotPayload
 import app.wapas.core.UpiPayment
 import app.wapas.core.UpiUri
 import app.wapas.core.WapasRepository
@@ -28,8 +34,15 @@ import java.util.UUID
 
 enum class Tab { Home, Check, Lookup, Network, Help }
 
-/** A pending "Report to the network" dialog. The idempotency key is fixed per dialog so retries never double-count. */
-data class ReportDraft(val indicator: Indicator, val idempotencyKey: String = UUID.randomUUID().toString())
+/** A pending "Report to the network" dialog. Idempotency keys are fixed per dialog so retries never double-count. */
+data class ReportDraft(
+    val indicator: Indicator,
+    val idempotencyKey: String = UUID.randomUUID().toString(),
+    val incidentIdempotencyKey: String = UUID.randomUUID().toString(),
+    val evidenceIdempotencyKey: String = UUID.randomUUID().toString(),
+    val uploadedIncidentId: String? = null,
+    val createdNewIncident: Boolean = false,
+)
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     init { Graph.ensure(app) }
@@ -158,27 +171,138 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var reportResult by mutableStateOf<String?>(null)
         private set
+    var reportError by mutableStateOf<String?>(null)
+        private set
+    var reportScreenshot by mutableStateOf<SelectedScreenshot?>(null)
+        private set
+    var reportScreenshotProcessing by mutableStateOf(false)
+        private set
+    var reportScreenshotError by mutableStateOf<String?>(null)
+        private set
+    var reportEvidenceUploadFailed by mutableStateOf(false)
+        private set
 
     fun startReport(indicator: Indicator) {
         reportResult = null
+        reportError = null
+        reportScreenshot = null
+        reportScreenshotProcessing = false
+        reportScreenshotError = null
+        reportEvidenceUploadFailed = false
         reportDraft = ReportDraft(indicator)
     }
 
     fun dismissReport() {
         reportDraft = null
         reportResult = null
+        reportError = null
+        reportScreenshot = null
+        reportScreenshotProcessing = false
+        reportScreenshotError = null
+        reportEvidenceUploadFailed = false
     }
 
-    fun submitReport(category: String, note: String) {
-        val d = reportDraft ?: return
-        if (reportBusy) return
-        reportBusy = true
+    fun selectReportScreenshot(uri: Uri?) {
+        if (uri == null || reportBusy) return
+        reportScreenshotProcessing = true
+        reportScreenshotError = null
+        reportEvidenceUploadFailed = false
+        reportError = null
         viewModelScope.launch {
-            val r = repo.report(d.indicator, category, note, incidentId = incidentInfo?.first, idempotencyKey = d.idempotencyKey)
-            reportResult = when (r) {
-                is ApiResult.Ok -> if (r.value.duplicate) str(R.string.report_duplicate) else str(R.string.report_done)
-                is ApiResult.Err -> if (r.httpStatus == 401) str(R.string.err_unauthorized) else if (r.httpStatus == 429) str(R.string.err_rate_limited) else r.message
-                is ApiResult.Offline -> str(R.string.err_offline)
+            when (val res = ScreenshotProcessor.process(getApplication(), uri)) {
+                is ScreenshotLoadResult.Ok -> {
+                    reportScreenshot = res.screenshot
+                    reportDraft = reportDraft?.copy(
+                        uploadedIncidentId = null,
+                        createdNewIncident = false,
+                        evidenceIdempotencyKey = UUID.randomUUID().toString(),
+                    )
+                }
+                is ScreenshotLoadResult.Err -> {
+                    reportScreenshotError = str(
+                        when (res.reason) {
+                            ScreenshotLoadResult.Reason.UNSUPPORTED_FORMAT -> R.string.evidence_err_format
+                            ScreenshotLoadResult.Reason.TOO_LARGE -> R.string.evidence_err_size
+                            ScreenshotLoadResult.Reason.CORRUPTED -> R.string.evidence_err_invalid
+                            ScreenshotLoadResult.Reason.UNREADABLE -> R.string.evidence_err_unreadable
+                        },
+                    )
+                }
+            }
+            reportScreenshotProcessing = false
+        }
+    }
+
+    fun removeReportScreenshot() {
+        if (reportBusy) return
+        reportScreenshot = null
+        reportScreenshotError = null
+        reportEvidenceUploadFailed = false
+        reportError = null
+        reportDraft = reportDraft?.copy(
+            uploadedIncidentId = null,
+            createdNewIncident = false,
+            evidenceIdempotencyKey = UUID.randomUUID().toString(),
+        )
+    }
+
+    private fun formatReportError(r: ApiResult<*>): String = when (r) {
+        is ApiResult.Err -> if (r.httpStatus == 401) str(R.string.err_unauthorized) else if (r.httpStatus == 429) str(R.string.err_rate_limited) else r.message
+        is ApiResult.Offline -> str(R.string.err_offline)
+        is ApiResult.Ok -> ""
+    }
+
+    fun submitReport(category: String, note: String, includeScreenshot: Boolean = true) {
+        val d = reportDraft ?: return
+        if (reportBusy || reportScreenshotProcessing) return
+        if (!includeScreenshot) {
+            removeReportScreenshot()
+        }
+        val activeDraft = reportDraft ?: return
+        val screenshot = if (includeScreenshot) reportScreenshot else null
+        val payload = screenshot?.let { ScreenshotPayload(it.bytes, it.mimeType) }
+
+        reportBusy = true
+        reportError = null
+        reportEvidenceUploadFailed = false
+        viewModelScope.launch {
+            when (
+                val res = repo.submitReportWithOptionalScreenshot(
+                    indicator = activeDraft.indicator,
+                    category = category,
+                    note = note,
+                    existingIncidentId = incidentInfo?.first,
+                    alreadyUploadedIncidentId = if (includeScreenshot) activeDraft.uploadedIncidentId else null,
+                    alreadyCreatedNewIncident = if (includeScreenshot) activeDraft.createdNewIncident else false,
+                    screenshot = payload,
+                    reportIdempotencyKey = activeDraft.idempotencyKey,
+                    incidentIdempotencyKey = activeDraft.incidentIdempotencyKey,
+                    evidenceIdempotencyKey = activeDraft.evidenceIdempotencyKey,
+                )
+            ) {
+                is ReportSubmissionResult.Success -> {
+                    reportResult = when {
+                        res.response.duplicate && screenshot != null ->
+                            "${str(R.string.report_duplicate)}\n\n${str(R.string.report_duplicate_no_evidence)}"
+                        res.response.duplicate -> str(R.string.report_duplicate)
+                        res.screenshotAttached -> str(R.string.report_done_with_evidence)
+                        else -> str(R.string.report_done)
+                    }
+                }
+                is ReportSubmissionResult.EvidenceFailed -> {
+                    reportEvidenceUploadFailed = true
+                    reportError = formatReportError(res.error)
+                }
+                is ReportSubmissionResult.ReportFailedAfterEvidence -> {
+                    reportDraft = activeDraft.copy(
+                        uploadedIncidentId = res.uploadedIncidentId,
+                        createdNewIncident = res.createdNewIncident,
+                    )
+                    reportError = formatReportError(res.error)
+                }
+                is ReportSubmissionResult.ReportFailed -> {
+                    reportError = formatReportError(res.error)
+                }
             }
             reportBusy = false
             refreshStatus()
