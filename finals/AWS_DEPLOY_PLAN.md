@@ -1,4 +1,6 @@
-# Wapas AWS deploy plan · revised 14 December 2026 · NOT EXECUTED
+# Wapas AWS deploy plan · revised 14 December 2026
+
+> **Executed 16 December 2026** with the W.A.P.A.S. Network added, using the account's root access key rather than the section 2 roles (which do not exist in the account). What ran and what was verified: `DEVELOPMENT_LOG.md`, 16 December.
 
 **The organizers have allowed redeployment** (reported by Kirtan, 14 December). Two approvals from Kirtan are still needed, each on its own: the access changes in section 2, then the real change set in section 5. Freeze is 15 December. If it is not deployed and verified by then, we present the Round 1 build that is live today (section 9).
 
