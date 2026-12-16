@@ -88,15 +88,15 @@ def main() -> int:
                 note(f"{width}px", "English-first default was not applied")
             selector = page.locator("#langToggle")
             for code, hero, nav in (
-                ("hi", "पैसे कट गए?", "कैसे काम करता है"),
-                ("mr", "पैसे गेले?", "हे कसे काम करते"),
-                ("kn", "ಹಣ ಕಳೆದುಕೊಂಡಿದ್ದೀರಾ?", "ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ"),
-                ("en", "Money gone?", "How it works"),
+                ("hi", "धोखाधड़ी पहचानें।", "कैसे काम करता है"),
+                ("mr", "फसवणूक ओळखा.", "हे कसे काम करते"),
+                ("kn", "ವಂಚನೆಯನ್ನು ಗುರುತಿಸಿ.", "ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ"),
+                ("en", "Spot the scam.", "How it works"),
             ):
                 selector.select_option(code)
                 page.reload(wait_until="networkidle")
                 assert page.locator("html").get_attribute("lang") == code
-                assert page.locator('[data-i18n="landing.h1"]').text_content() == hero
+                assert page.locator('[data-i18n="showcase.headline"]').text_content() == hero
                 assert page.locator('.main-nav [data-i18n="nav.how"]').text_content() == nav
                 bounds = selector.bounding_box()
                 assert bounds and bounds["height"] >= 44 and bounds["x"] + bounds["width"] <= width

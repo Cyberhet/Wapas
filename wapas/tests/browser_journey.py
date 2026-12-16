@@ -82,6 +82,13 @@ def main(argv: list[str] | None = None) -> int:
                     note(label, "Form fallback route is missing")
                 if "How to build your case" not in page.locator("#how").inner_text():
                     note(label, "Five-step landing section is missing")
+                demo = page.locator("#product-demo")
+                demo.get_by_role("tab", name="Android", exact=True).press("End")
+                demo.get_by_role("button", name="Open the sample case").click()
+                page.wait_for_selector("#screen-workspace:not([hidden])")
+                page.reload(wait_until="networkidle")
+                if page.locator("#resumeBanner").is_visible():
+                    note(label, "Opening homepage sample created a recovery draft")
             page.locator("#toIntake").click()
             page.wait_for_timeout(100)
             report[label].append({"step": "intake", "screenshot": shot(page, f"{label}-02-intake")})

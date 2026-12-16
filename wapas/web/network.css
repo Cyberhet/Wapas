@@ -1,15 +1,14 @@
 /* W.A.P.A.S. Network command centre. Colours, type, spacing and motion come from
    packages/design-tokens/tokens.json (mirrored here as custom properties). */
-/* Same "print desk" look as the recovery website (styles.css): paper stock, deep green ink,
-   lime marks, heavy Helvetica headlines. Light only, like the main site. */
+/* Light surfaces and forest-green actions match the main website. */
 :root {
   color-scheme: light;
-  --bg: #F5F4EC; --surface: #FFFFFF; --surface2: #F0EEE3;
-  --ink: #14251F; --ink2: #35423C; --ink3: #5E665F;
-  --rule: #D6D0C2; --rule-soft: #E6E1D5;
-  --primary: #174B3A; --primary-hover: #0F3A2C; --primary-soft: #E7EFD9; --on-primary: #FFFDF0;
-  --lime: #D1F65C;
-  --brand-deep: #14251F; --brand: #174B3A; --focus: #174B3A;
+  --bg: #F7FAF6; --surface: #FFFFFF; --surface2: #EDF5EF;
+  --ink: #102920; --ink2: #355447; --ink3: #4D685B;
+  --rule: #A9C6B3; --rule-soft: #D6E4DA;
+  --primary: #176449; --primary-hover: #104832; --primary-soft: #E4F2E8; --on-primary: #FFFFFF;
+  --lime: #D6F480;
+  --brand-deep: #102920; --brand: #176449; --focus: #176449;
   --danger: #812F23; --danger-bg: #FBEDEA;
   --warn: #8A4A06; --warn-bg: #FCEFD9;
 
@@ -28,8 +27,8 @@
   --head: 'Helvetica Neue', Helvetica, Arial, 'Noto Sans Devanagari', sans-serif;
   --display: var(--head);
   --mono: ui-monospace, 'SF Mono', 'Roboto Mono', Menlo, monospace;
-  --r-sm: 7px; --r-md: 14px; --r-lg: 20px; --r-pill: 7px;
-  --elev-card: 0 1px 0 rgba(19,35,63,.05), 0 14px 32px -18px rgba(19,35,63,.35), 0 0 0 1px #E6E1D5;
+  --r-sm: 9px; --r-md: 16px; --r-lg: 22px; --r-pill: 10px;
+  --elev-card: 0 1px 0 rgba(19,35,63,.05), 0 14px 32px -18px rgba(19,35,63,.35), 0 0 0 1px #D6E4DA;
   --elev-overlay: 0 18px 48px rgba(19,35,63,.18);
   --t-base: 200ms; --ease: cubic-bezier(.2,.8,.2,1);
   --tap: 48px;
@@ -71,7 +70,7 @@ main:focus { outline: none; }
 .net-card:focus { outline: none; }
 .net-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
 .net-grid { display: grid; gap: 16px; }
-.net-grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.net-grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .net-grid-side { grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); align-items: start; }
 @media (max-width: 600px) { .net-header { position: static; } }
 @media (max-width: 800px) { .net-grid-side { grid-template-columns: 1fr; } h1 { font-size: 26px; } }
