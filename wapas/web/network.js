@@ -2,6 +2,7 @@
 // (packages/contracts/NETWORK_API.md). Shows real backend data only: no sample
 // numbers, no statistics that the server did not return.
 
+import { renderAppsBand } from "./apps_band.js?v=1";
 const TOKEN_KEY = "wapas-net-device";      // {token, account_id, device_id}
 const LANG_KEY = "wapas-language";          // shared with the recovery app
 const FEED_KEY = "wapas-net-feed";          // last feed response, shown when offline
@@ -70,6 +71,27 @@ const S = {
   "signin.pairBody": ["On that device choose “Connect a device” and type the 8-character code here.", "उस डिवाइस पर “डिवाइस जोड़ें” चुनें और 8 अक्षरों का कोड यहाँ लिखें।"],
   "signin.code": ["Pair code", "जोड़ने का कोड"],
   "signin.pair": ["Pair this browser", "यह ब्राउज़र जोड़ें"],
+  "flow.kicker": ["How the network works", "नेटवर्क कैसे काम करता है"],
+  "flow.title": ["One report.", "एक रिपोर्ट।"],
+  "flow.titleEnd": ["Every linked device warned.", "हर जुड़ा डिवाइस सावधान।"],
+  "flow.lede": ["When separate people report the same number, link or UPI ID, every linked phone and browser warns before you answer, open or pay.", "जब अलग-अलग लोग एक ही नंबर, लिंक या UPI ID की रिपोर्ट करते हैं, तो हर जुड़ा फ़ोन और ब्राउज़र जवाब देने, खोलने या भुगतान करने से पहले चेतावनी देता है।"],
+  "flow.in1": ["A report from a phone", "एक फ़ोन से रिपोर्ट"],
+  "flow.in2": ["Another from a browser", "एक ब्राउज़र से दूसरी"],
+  "flow.l1": ["Unverified", "असत्यापित"],
+  "flow.l1s": ["one account", "एक खाता"],
+  "flow.l2": ["Suspicious", "संदिग्ध"],
+  "flow.l2s": ["separate accounts · devices warned", "अलग-अलग खाते · डिवाइस सावधान"],
+  "flow.l3": ["High risk", "उच्च जोखिम"],
+  "flow.l3s": ["three or more accounts", "तीन या अधिक खाते"],
+  "flow.o1": ["Phone: reported link", "फ़ोन: रिपोर्ट किया गया लिंक"],
+  "flow.o2": ["Chrome: page stopped", "Chrome: पेज रोका गया"],
+  "flow.o3": ["Dashboard: new alert", "डैशबोर्ड: नया अलर्ट"],
+  "flow.p1": ["Who reported stays private", "रिपोर्ट करने वाला गोपनीय रहता है"],
+  "flow.p1b": ["Only the number, link or UPI ID is shared with other devices, never who reported it.", "दूसरे डिवाइस के साथ सिर्फ़ नंबर, लिंक या UPI ID साझा होता है, यह कभी नहीं कि रिपोर्ट किसने की।"],
+  "flow.p2": ["One report is not enough", "एक रिपोर्ट काफ़ी नहीं"],
+  "flow.p2b": ["A single account’s report stays unverified. Devices are warned only after separate accounts report the same thing.", "एक खाते की रिपोर्ट असत्यापित रहती है। डिवाइस को चेतावनी तभी मिलती है जब अलग-अलग खाते एक ही चीज़ की रिपोर्ट करें।"],
+  "flow.p3": ["You stay in control", "नियंत्रण आपके हाथ में"],
+  "flow.p3b": ["Withdraw a report, export your data or delete your account and its data whenever you want.", "जब चाहें रिपोर्ट वापस लें, अपना डेटा निर्यात करें या खाता और उसका डेटा मिटाएँ।"],
   "apps.title": ["Get the apps", "ऐप डाउनलोड करें"],
   "apps.body": ["The Android app and the Chrome extension connect to this same network. Both are free downloads from this project's GitHub release.",
     "Android ऐप और Chrome एक्सटेंशन इसी नेटवर्क से जुड़ते हैं। दोनों इस प्रोजेक्ट के GitHub रिलीज़ से मुफ़्त डाउनलोड होते हैं।"],
@@ -417,6 +439,7 @@ function applyI18n() {
   $$("[data-n]").forEach((el) => { el.textContent = t(el.dataset.n); });
   $$("[data-n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.nAria)));
   $("#netLang").value = state.lang;
+  $$("[data-apps-band]").forEach((el) => renderAppsBand(el, state.lang, { webHref: el.dataset.webHref || "#network-access" }));
   syncCheckLabel();
 }
 

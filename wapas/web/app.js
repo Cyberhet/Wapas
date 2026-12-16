@@ -8,6 +8,8 @@ import { initShelf, renderShelf } from "./shelf.js";
 import { initStage } from "./stage.js?v=press2";
 import { initNetworkLink } from "./net_link.js?v=2";
 import { initShowcase } from "./showcase.js?v=wx1";
+import { initHow } from "./how.js?v=1";
+import { renderAppsBand } from "./apps_band.js?v=1";
 
 /* English first. The language choice is persisted in this browser only.
    Engine outputs stay canonical; only their presentation is translated. */
@@ -67,6 +69,55 @@ const I18N = {
   en: {
     "wx.tools.title": "Money already gone? Start with these.",
     "wx.tools.lede": "Free tools that work in your browser, in English and Hindi. Nothing you type here leaves this page unless you choose to save a case.",
+    "how.title": "From panic to a plan",
+    "how.titleEnd": "in five steps.",
+    "how.lede": "Wapas walks you from the first phone call to a complaint your bank has to answer. You confirm every fact, and every result shows the rule behind it.",
+    "how.s1.title": "Report it, fast",
+    "how.s1.when": "Minute 0",
+    "how.s1.body": "Call 1930, call your bank and report at cybercrime.gov.in. Wapas lists all three and ticks them off with you. The sooner you report, the better the chance the money can still be stopped.",
+    "how.s1.calling": "Calling the cyber crime helpline",
+    "how.s1.c1": "Called 1930 · wrote down the number",
+    "how.s1.c2": "Called the bank · card and UPI blocked",
+    "how.s1.c3": "Filed at cybercrime.gov.in",
+    "how.s2.title": "Add what you have",
+    "how.s2.when": "Minute 5",
+    "how.s2.body": "Paste the bank SMS or upload a screenshot. Wapas picks out the amount, the time and the reference, and you confirm each one before it is used.",
+    "how.s2.sms": "Rs 24,999.00 debited from A/c XX4821 on 14-12-26 21:42 by UPI ref 435188201197. Not you? Call 1800 1234.",
+    "how.s2.amount": "Amount",
+    "how.s2.time": "When",
+    "how.s2.timeV": "14 Dec, 9:42 pm",
+    "how.s2.ref": "UPI reference",
+    "how.s3.title": "Answer a few questions",
+    "how.s3.when": "Minute 8",
+    "how.s3.body": "Plain questions, one at a time, about what happened and what you have already done. “Not sure” is always an answer.",
+    "how.s3.qn": "Question 3 of 6",
+    "how.s3.q": "When did you first tell your bank?",
+    "how.s3.o1": "Same day",
+    "how.s3.o2": "Next day",
+    "how.s3.o3": "Later",
+    "how.s4.title": "See what the rules say",
+    "how.s4.when": "Minute 10",
+    "how.s4.body": "Wapas applies the RBI’s 2017 rules to your own dates and shows each rule it used. It is a rule-based check, not AI, and it is not a promise of a refund.",
+    "how.s4.z0": "Days 0–3",
+    "how.s4.z0s": "You may lose nothing",
+    "how.s4.z1": "Days 4–7",
+    "how.s4.z1s": "Your loss is capped",
+    "how.s4.z2": "After 7",
+    "how.s4.z2s": "Bank’s own policy",
+    "how.s4.pin": "You told the bank on day 1",
+    "how.s4.cite": "RBI circular, 6 July 2017 · limiting customer liability",
+    "how.s4.tag": "Rule-based · not AI",
+    "how.s5.title": "Walk in with a case",
+    "how.s5.when": "Minute 12",
+    "how.s5.body": "Get the complaint for your bank, your call notes, a dated timeline and reminders for every deadline. If the bank does not answer in 30 days, the letter to the RBI Ombudsman is ready too.",
+    "how.s5.d1": "Complaint to your bank",
+    "how.s5.d2": "1930 call sheet",
+    "how.s5.d3": "Evidence timeline",
+    "how.s5.d4": "Letter to the Ombudsman",
+    "how.s5.ics": "Reminders added to your calendar",
+    "how.start": "Start my case",
+    "how.sample": "Try a sample case",
+    "how.shelf": "Every document Wapas writes for you",
     "wx.badge": "Live on AWS · rule-based checks · English and हिन्दी",
     "wx.watch": "See how it works",
     "wx.proof.android": "Android app",
@@ -630,6 +681,55 @@ const I18N = {
   hi: {
     "wx.tools.title": "पैसे कट चुके हैं? इनसे शुरू करें।",
     "wx.tools.lede": "मुफ़्त टूल जो आपके ब्राउज़र में हिन्दी और English में चलते हैं। जब तक आप केस सहेजना न चुनें, यहाँ लिखी कोई बात इस पेज से बाहर नहीं जाती।",
+    "how.title": "घबराहट से योजना तक",
+    "how.titleEnd": "पाँच कदमों में।",
+    "how.lede": "Wapas पहली फ़ोन कॉल से लेकर उस शिकायत तक आपके साथ चलता है जिसका जवाब बैंक को देना ही होता है। हर तथ्य आप पक्का करते हैं, और हर नतीजे के पीछे का नियम दिखता है।",
+    "how.s1.title": "तुरंत रिपोर्ट करें",
+    "how.s1.when": "मिनट 0",
+    "how.s1.body": "1930 पर कॉल करें, अपने बैंक को कॉल करें और cybercrime.gov.in पर रिपोर्ट करें। Wapas तीनों की सूची देता है और आपके साथ उन्हें पूरा करता है। जितनी जल्दी रिपोर्ट करेंगे, पैसे रुकने की संभावना उतनी बेहतर होगी।",
+    "how.s1.calling": "साइबर क्राइम हेल्पलाइन पर कॉल",
+    "how.s1.c1": "1930 पर कॉल किया · नंबर लिख लिया",
+    "how.s1.c2": "बैंक को कॉल किया · कार्ड और UPI बंद",
+    "how.s1.c3": "cybercrime.gov.in पर शिकायत दर्ज",
+    "how.s2.title": "जो है वह जोड़ें",
+    "how.s2.when": "मिनट 5",
+    "how.s2.body": "बैंक का SMS चिपकाएँ या स्क्रीनशॉट अपलोड करें। Wapas रकम, समय और रेफ़रेंस निकालता है, और इस्तेमाल से पहले आप हर एक को पक्का करते हैं।",
+    "how.s2.sms": "Rs 24,999.00 debited from A/c XX4821 on 14-12-26 21:42 by UPI ref 435188201197. Not you? Call 1800 1234.",
+    "how.s2.amount": "रकम",
+    "how.s2.time": "कब",
+    "how.s2.timeV": "14 दिसंबर, रात 9:42",
+    "how.s2.ref": "UPI रेफ़रेंस",
+    "how.s3.title": "कुछ सवालों के जवाब दें",
+    "how.s3.when": "मिनट 8",
+    "how.s3.body": "आसान सवाल, एक-एक करके: क्या हुआ और आप क्या कर चुके हैं। “पता नहीं” भी हमेशा एक जवाब है।",
+    "how.s3.qn": "सवाल 3 / 6",
+    "how.s3.q": "आपने बैंक को पहली बार कब बताया?",
+    "how.s3.o1": "उसी दिन",
+    "how.s3.o2": "अगले दिन",
+    "how.s3.o3": "बाद में",
+    "how.s4.title": "देखें नियम क्या कहते हैं",
+    "how.s4.when": "मिनट 10",
+    "how.s4.body": "Wapas आपकी अपनी तारीख़ों पर RBI के 2017 के नियम लागू करता है और इस्तेमाल हुआ हर नियम दिखाता है। यह नियम-आधारित जाँच है, AI नहीं, और पैसे लौटने का वादा नहीं है।",
+    "how.s4.z0": "दिन 0–3",
+    "how.s4.z0s": "शायद कुछ न गँवाना पड़े",
+    "how.s4.z1": "दिन 4–7",
+    "how.s4.z1s": "नुकसान की सीमा तय",
+    "how.s4.z2": "7 के बाद",
+    "how.s4.z2s": "बैंक की अपनी नीति",
+    "how.s4.pin": "आपने दिन 1 पर बैंक को बताया",
+    "how.s4.cite": "RBI परिपत्र, 6 जुलाई 2017 · ग्राहक की देनदारी सीमित करना",
+    "how.s4.tag": "नियम-आधारित · AI नहीं",
+    "how.s5.title": "केस लेकर जाएँ",
+    "how.s5.when": "मिनट 12",
+    "how.s5.body": "बैंक के लिए शिकायत, आपकी कॉल के नोट्स, तारीख़ों वाली टाइमलाइन और हर समय-सीमा के रिमाइंडर पाएँ। अगर बैंक 30 दिन में जवाब न दे, तो RBI लोकपाल को पत्र भी तैयार है।",
+    "how.s5.d1": "बैंक को शिकायत",
+    "how.s5.d2": "1930 कॉल शीट",
+    "how.s5.d3": "सबूतों की टाइमलाइन",
+    "how.s5.d4": "लोकपाल को पत्र",
+    "how.s5.ics": "रिमाइंडर आपके कैलेंडर में",
+    "how.start": "मेरा केस शुरू करें",
+    "how.sample": "नमूना केस आज़माएँ",
+    "how.shelf": "Wapas आपके लिए जो दस्तावेज़ लिखता है",
     "wx.badge": "AWS पर लाइव · नियम-आधारित जाँच · हिन्दी और English",
     "wx.watch": "देखें यह कैसे काम करता है",
     "wx.proof.android": "Android ऐप",
@@ -1400,6 +1500,7 @@ function makeEl(tag, className, text) {
 }
 
 const renderShowcase = initShowcase(t);
+initHow();
 
 function renderI18n() {
   document.documentElement.lang = state.lang;
@@ -1412,6 +1513,7 @@ function renderI18n() {
   $("#langToggle").value = state.lang;
   $("#langToggle").setAttribute("aria-label", languageLabels[state.lang]);
   renderShowcase();
+  renderAppsBand($("#app-downloads"), state.lang === "hi" ? "hi" : "en", { webHref: "./network" });
   renderSizeToggle();
   renderBankScript();
   $("#uploadPreview").alt = t("intake.previewAlt");
