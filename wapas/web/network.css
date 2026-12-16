@@ -1,56 +1,38 @@
 /* W.A.P.A.S. Network command centre. Colours, type, spacing and motion come from
    packages/design-tokens/tokens.json (mirrored here as custom properties). */
+/* Same "print desk" look as the recovery website (styles.css): paper stock, deep green ink,
+   lime marks, heavy Helvetica headlines. Light only, like the main site. */
 :root {
-  color-scheme: light dark;
-  --bg: #E6EEEB; --surface: #FFFFFF; --surface2: #F2F6F4;
-  --ink: #13233F; --ink2: #3B4963; --ink3: #5F6B82;
-  --rule: #BCCDC7; --rule-soft: #D5E1DD;
-  --primary: #4B33C4; --primary-hover: #3C27A6; --primary-soft: #ECE8FC; --on-primary: #FFFFFF;
-  --brand-deep: #0E281E; --brand: #215F45; --focus: #4B33C4;
-  --danger: #A3121F; --danger-bg: #FBE7E9;
-  --warn: #7A4A00; --warn-bg: #FCEFD9;
+  color-scheme: light;
+  --bg: #F5F4EC; --surface: #FFFFFF; --surface2: #F0EEE3;
+  --ink: #14251F; --ink2: #35423C; --ink3: #5E665F;
+  --rule: #D6D0C2; --rule-soft: #E6E1D5;
+  --primary: #174B3A; --primary-hover: #0F3A2C; --primary-soft: #E7EFD9; --on-primary: #FFFDF0;
+  --lime: #D1F65C;
+  --brand-deep: #14251F; --brand: #174B3A; --focus: #174B3A;
+  --danger: #812F23; --danger-bg: #FBEDEA;
+  --warn: #8A4A06; --warn-bg: #FCEFD9;
 
-  --s-unknown-fg: #3B4963; --s-unknown-bg: #EEF1F5;
-  --s-no_known_reports-fg: #3B4963; --s-no_known_reports-bg: #EEF1F5;
-  --s-unverified_report-fg: #7A4A00; --s-unverified_report-bg: #FCEFD9;
+  --s-unknown-fg: #35423C; --s-unknown-bg: #F0EEE3;
+  --s-no_known_reports-fg: #35423C; --s-no_known_reports-bg: #F0EEE3;
+  --s-unverified_report-fg: #8A4A06; --s-unverified_report-bg: #FCEFD9;
   --s-suspicious-fg: #9A3A00; --s-suspicious-bg: #FDE5D2;
-  --s-high_risk-fg: #A3121F; --s-high_risk-bg: #FBE7E9;
-  --s-verified_malicious-fg: #FFFFFF; --s-verified_malicious-bg: #8C0F1C;
-  --l-none_found-fg: #0A6B4B; --l-none_found-bg: #DDF1E8;
-  --l-low-fg: #3B4963; --l-low-bg: #EEF1F5;
+  --s-high_risk-fg: #812F23; --s-high_risk-bg: #FBEDEA;
+  --s-verified_malicious-fg: #FFFFFF; --s-verified_malicious-bg: #812F23;
+  --l-none_found-fg: #1F7A55; --l-none_found-bg: #E7EFD9;
+  --l-low-fg: #35423C; --l-low-bg: #F0EEE3;
   --l-medium-fg: #9A3A00; --l-medium-bg: #FDE5D2;
-  --l-high-fg: #A3121F; --l-high-bg: #FBE7E9;
+  --l-high-fg: #812F23; --l-high-bg: #FBEDEA;
 
   --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
-  --display: 'DIN Condensed', 'Bahnschrift Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  --head: 'Helvetica Neue', Helvetica, Arial, 'Noto Sans Devanagari', sans-serif;
+  --display: var(--head);
   --mono: ui-monospace, 'SF Mono', 'Roboto Mono', Menlo, monospace;
-  --r-sm: 8px; --r-md: 12px; --r-lg: 20px; --r-pill: 999px;
-  --elev-card: 0 1px 2px rgba(19,35,63,.06), 0 0 0 1px rgba(19,35,63,.06);
+  --r-sm: 7px; --r-md: 14px; --r-lg: 20px; --r-pill: 7px;
+  --elev-card: 0 1px 0 rgba(19,35,63,.05), 0 14px 32px -18px rgba(19,35,63,.35), 0 0 0 1px #E6E1D5;
   --elev-overlay: 0 18px 48px rgba(19,35,63,.18);
-  --t-base: 200ms; --ease: cubic-bezier(.2,.7,.2,1);
+  --t-base: 200ms; --ease: cubic-bezier(.2,.8,.2,1);
   --tap: 48px;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0B1424; --surface: #13233F; --surface2: #1A2C4C;
-    --ink: #EEF2F8; --ink2: #C3CCDB; --ink3: #93A0B6;
-    --rule: #33466A; --rule-soft: #22355A;
-    --primary: #A99BFF; --primary-hover: #C4BAFF; --primary-soft: #2B2466; --on-primary: #0B1424;
-    --brand: #6FCF9F; --focus: #C4BAFF;
-    --danger: #FF9AA4; --danger-bg: #4A0F17;
-    --warn: #FFD28A; --warn-bg: #3D2A0A;
-    --s-unknown-fg: #C3CCDB; --s-unknown-bg: #22355A;
-    --s-no_known_reports-fg: #C3CCDB; --s-no_known_reports-bg: #22355A;
-    --s-unverified_report-fg: #FFD28A; --s-unverified_report-bg: #3D2A0A;
-    --s-suspicious-fg: #FFB27A; --s-suspicious-bg: #47210A;
-    --s-high_risk-fg: #FF9AA4; --s-high_risk-bg: #4A0F17;
-    --s-verified_malicious-fg: #FFFFFF; --s-verified_malicious-bg: #B3172A;
-    --l-none_found-fg: #8FE0B9; --l-none_found-bg: #0F3326;
-    --l-low-fg: #C3CCDB; --l-low-bg: #22355A;
-    --l-medium-fg: #FFB27A; --l-medium-bg: #47210A;
-    --l-high-fg: #FF9AA4; --l-high-bg: #4A0F17;
-    --elev-card: 0 0 0 1px #33466A;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -58,7 +40,8 @@ html { font-size: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font); }
 body.hi { line-height: 1.65; }
 a { color: var(--primary); }
-h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; }
+h1, h2, h3 { line-height: 1.1; margin: 0 0 12px; font-family: var(--head); font-weight: 850; letter-spacing: -.035em; }
+h1 { letter-spacing: -.05em; }
 h1 { font-size: 32px; }
 h2 { font-size: 20px; }
 h3 { font-size: 16px; }
@@ -77,7 +60,7 @@ hr { border: 0; border-top: 1px solid var(--rule-soft); margin: 16px 0; }
 .net-header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .net-tabs { max-width: 1120px; margin: 0 auto; padding: 0 16px; display: flex; gap: 4px; overflow-x: auto; }
 .net-tabs a { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 16px; color: var(--ink2); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; font-weight: 500; }
-.net-tabs a[aria-current="page"] { color: var(--primary); border-bottom-color: var(--primary); }
+.net-tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--primary); font-weight: 700; }
 .net-tabs a:hover { color: var(--ink); }
 
 main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
@@ -108,11 +91,13 @@ textarea.net-input { resize: vertical; }
 .net-seg legend { font-weight: 500; margin-bottom: 4px; padding: 0; }
 .net-seg label { display: flex; gap: 8px; align-items: center; min-height: var(--tap); margin: 0; font-weight: 400; }
 
-.net-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tap); min-width: var(--tap); padding: 0 18px; border-radius: var(--r-pill); border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; font-weight: 500; text-decoration: none; cursor: pointer; margin-top: 12px; transition: background var(--t-base) var(--ease); }
+.net-btn { font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tap); min-width: var(--tap); padding: 0 18px; border-radius: var(--r-pill); border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; font-weight: 500; text-decoration: none; cursor: pointer; margin-top: 12px; transition: background var(--t-base) var(--ease); }
 .net-header .net-btn { margin-top: 0; }
 .net-btn:hover { background: var(--surface2); }
 .net-btn-primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .net-btn-primary:hover { background: var(--primary-hover); }
+.net-btn-primary::after { content: "↗"; color: var(--lime); font-weight: 700; }
+.net-btn-primary[data-noarrow]::after { content: none; }
 .net-btn-danger { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
 .net-btn-quiet { border-color: transparent; }
 .net-btn-small { margin-top: 0; }
@@ -162,3 +147,7 @@ textarea.net-input { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Signed-out note on account-only tabs */
+.net-notice { background: var(--primary-soft); border-left: 4px solid var(--primary); border-radius: var(--r-sm); padding: 12px 16px; color: var(--ink); max-width: 70ch; }
+.net-notice a { font-weight: 700; color: var(--primary); }

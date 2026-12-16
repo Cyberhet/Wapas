@@ -57,6 +57,9 @@ const S = {
     "Android: Android 10 या उससे नया फ़ोन चाहिए। फ़ोन पर फ़ाइल खोलें और पूछे जाने पर उस ऐप से इंस्टॉल की अनुमति दें। अभी Play Store पर नहीं है।"],
   "apps.extHow": ["Chrome: unzip the file, open chrome://extensions, turn on Developer mode, choose Load unpacked and pick the unzipped folder. Not on the Chrome Web Store yet.",
     "Chrome: फ़ाइल अनज़िप करें, chrome://extensions खोलें, Developer mode चालू करें, Load unpacked चुनें और अनज़िप किया फ़ोल्डर चुनें। अभी Chrome Web Store पर नहीं है।"],
+  "signin.needed": ["Dashboard, Incidents and Settings need a network account. Create one below in a few seconds. Check and Fraud intelligence work without one.",
+    "डैशबोर्ड, घटनाएँ और सेटिंग्स के लिए नेटवर्क खाता चाहिए। नीचे कुछ सेकंड में बनाएँ। जाँच और धोखाधड़ी जानकारी बिना खाते के चलती हैं।"],
+  "signin.tryCheck": ["Check a message now", "अभी कोई संदेश जाँचें"],
   "signin.emergency": ["You do not need an account for emergency help. Lost money? Call 1930 or report at cybercrime.gov.in now.",
     "आपातकालीन मदद के लिए खाते की ज़रूरत नहीं। पैसे गए? अभी 1930 पर कॉल करें या cybercrime.gov.in पर शिकायत करें।"],
   "signin.created": ["Network account created for this browser.", "इस ब्राउज़र के लिए नेटवर्क खाता बन गया।"],
@@ -462,6 +465,7 @@ function route() {
   const needsSignIn = AUTH_TABS.has(tab) && !state.session;
   $$(".net-panel").forEach((p) => { p.hidden = true; });
   const panel = needsSignIn ? $("#panel-signin") : $(`#panel-${tab}`);
+  $("#signinNeeded").hidden = !needsSignIn;
   panel.hidden = false;
   if (state.session && tab === "dashboard") { void loadDashboard(); startPolling(); } else stopPolling();
   if (state.session && tab === "incidents") void loadIncidents();
