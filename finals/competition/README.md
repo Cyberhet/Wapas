@@ -1,6 +1,6 @@
 # Wapas finale package · Team Caffeine · 17 December 2026
 
-**This folder is the only source for the finale.** Anything elsewhere that disagrees with it is out of date.
+> **Archive.** This folder describes the December recovery-only submission. For the current Android, Chrome, web, and Network product, use the [v2 README](../../README.md), the [current demo](../../docs/demo-guide.md), and the [release status](../../docs/network/STATUS.md).
 
 | # | Need | File |
 |---|---|---|

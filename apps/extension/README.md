@@ -1,8 +1,12 @@
 # W.A.P.A.S. browser extension (Chromium, Manifest V3)
 
-A small security layer that uses the W.A.P.A.S. Network API v1 (`packages/contracts/NETWORK_API.md`).
-UI strings are in English and Hindi (`chrome.i18n`, source in `scripts/messages.mjs`). Styles are generated from
-`packages/design-tokens/tokens.json` at build time (`tokens.css`).
+The Wapas Chromium extension checks the current site, syncs the shared risk feed, and can save a page as an incident for the web recovery workspace. It uses Manifest V3 and supports English and Hindi. [Network API](../../packages/contracts/NETWORK_API.md)
+
+## Install and pair
+
+Download the published **0.2.0** ZIP, unzip it, and open `chrome://extensions`. Enable **Developer mode**, select **Load unpacked**, and choose the folder containing `manifest.json`. The published ZIP uses the live AWS service. Generate a single-use code with **Connect a device** on the website and enter it in the popup. [Release and checksum](https://github.com/ThatKJ/Wapas/releases/tag/apps-2026-12-16) · [Network dashboard](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/network) · [Full v2 walkthrough](../../docs/demo-guide.md)
+
+The refreshed popup and warning page are available in source builds. [Release status](../../docs/network/STATUS.md)
 
 ## What it does
 | Module | How |
@@ -11,7 +15,7 @@ UI strings are in English and Hindi (`chrome.i18n`, source in `scripts/messages.
 | **Interstitial** | Shows the network status label exactly as the API gives it (`unknown` / `no_known_reports` are never shown as safe), the rule-based level, reasons, and when the cache was generated and last synced. Buttons: Go back, Report, "I lost money" (creates an incident with `page_metadata` + `url` evidence, then opens `<web>/?incident=<id>#recover`), and an informed override: a tick box, then "Continue anyway", which adds a DNR **session** allow rule for that tab + domain only. No override is offered for `verified_malicious`. |
 | **Financial Intent Firewall** | The content script asks the service worker whether the page's domain is `suspicious`+ in the cache or has a high rule-based risk. Only then does it look for password/OTP/UPI PIN/card fields (by type/autocomplete/name attributes) or payment wording. It shows a closed-shadow-DOM banner and holds the first submit of a form with sensitive fields. **It never reads or stores field values** (the E2E test checks this). |
 | **Popup** | Current site: a live `GET /v1/indicators/lookup` when the popup opens, otherwise the cached status. Also: report (`POST /v1/reports`, `source_platform: extension`, `Idempotency-Key`), pause/resume, pairing code (`POST /v1/devices/pair`) or create account, last sync / offline state, dashboard link, and "I lost money". |
-| **Privacy Control Centre** (options) | Module toggles, pause, API base URL (default `http://127.0.0.1:8765`) and website URL (defaults to the API origin), `log_encounters` / `share_reports` (`PUT /v1/privacy`), clear cache, device list with revoke and logout (`DELETE /v1/devices/{id}`). |
+| **Privacy Control Centre** (options) | Module toggles, pause, API base URL (live for the published ZIP, local for a development build) and website URL (defaults to the API origin), `log_encounters` / `share_reports` (`PUT /v1/privacy`), clear cache, device list with revoke and logout (`DELETE /v1/devices/{id}`). |
 | **Alerts** | When a warning is shown and the account has `log_encounters` on, it posts `warning_shown` to `POST /v1/alerts`, at most once per domain and surface every 10 min. |
 
 Not included in this version: web-meeting deepfake detection.
@@ -28,19 +32,27 @@ Account needed: the feed endpoint requires a device token, so network warnings s
 
 Privacy: the extension never sends your browsing history. Live lookups happen only when you open the popup. Navigation checks use the local cache. Alerts are sent only for pages where a warning was shown, and only when `log_encounters` is on.
 
-## Build, test, package
-```bash
+## Build, test, and package
+
+Use Node.js 24. From the repository root:
+
+```sh
 cd apps/extension
-npm install
-npm run build          # → dist/ext (load unpacked from here)
-npm test               # build + unit tests (node --test) + manifest validation
+npm ci
+npm run build
+npm test
 npm run typecheck
-npm run package        # → dist/wapas-extension.zip
-# E2E (real backend + real Chromium with the unpacked extension):
-(cd ../../wapas && npm run build:engine && npm run stage:public && python3 scripts/dev_server.py 8767) &
-WAPAS_API=http://127.0.0.1:8767 npm run test:e2e
 ```
-Use a freshly started backend for each E2E run: account creation is rate-limited per IP, and repeated runs against one server get HTTP 429. The E2E runner uses `CHROME_PATH` or `/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`. Branded Chrome ignores `--load-extension`, so use Chromium or Chrome for Testing. The sandbox has no internet, so `https://example.com/` and the rule-based-risk test page are served through Playwright routing. The phish domain is routed too, as a control: it is still redirected by DNR, which shows that routing does not bypass the extension.
+
+Load `dist/ext` as an unpacked extension. A development build defaults to `http://127.0.0.1:8765`. Run `npm run package` to create `dist/wapas-extension.zip` with the hosted API as its default. Set `WAPAS_DEFAULT_API` before building if you need a different default. [Build script](scripts/build.mjs)
+
+For the browser test, start a fresh Wapas backend on port 8767 in a separate terminal. Point `CHROME_PATH` at a Chromium or Chrome for Testing executable that accepts unpacked extensions.
+
+```sh
+WAPAS_API=http://127.0.0.1:8767 CHROME_PATH=/path/to/chromium npm run test:e2e
+```
+
+The test uses a disposable local backend and routes sample URLs locally. [Backend setup](../../wapas/README.md) · [Test runner](tests/e2e/e2e.mjs)
 
 ## Layout
 `src/lib/` holds pure logic, unit-tested with Node's type stripping: `normalize.ts` (contract normalisation), `heuristics.ts`, `rules.ts` (DNR rules), `warning.ts` (status → action), `assess.ts`. `src/background.ts` is the service worker, `src/content.ts` the financial banner, and `src/{popup,options,interstitial}.ts` the pages. `static/` holds HTML, CSS and the manifest. `scripts/` holds the build, messages, manifest validation and package scripts.

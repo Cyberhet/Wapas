@@ -1,6 +1,9 @@
 # Wapas — final submission package
 
-Production application commit: `6757d535e39544243c43b3e3aecafc22f44a478a`  
+> **Archive.** This is the earlier recovery-only submission. See the [v2 product README](../../../README.md) for the current Android, Chrome, web, and Network experience.
+
+Application commit at the time: `6757d535e39544243c43b3e3aecafc22f44a478a`
+
 Documentation checkpoint: `28157b89790e467ac0aa39d7b1b7055149cff460`  
 Local branch: `wapas-final-submission`  
 Verified live URL: <https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/>
