@@ -260,10 +260,10 @@ textarea.net-input { resize: vertical; }
 .net-mainnav a:hover { background: var(--surface2); color: var(--ink); }
 .net-mainnav a[aria-current="page"] { background: var(--ink); color: #fff; font-weight: 650; }
 .net-header-actions { flex-wrap: nowrap; }
-.net-header .net-btn { min-height: 44px; border-radius: 999px; padding-inline: 18px; white-space: nowrap; }
+.net-header .net-btn { min-height: var(--tap); border-radius: 999px; padding-inline: 18px; white-space: nowrap; }
 .net-header .net-recovery-link { background: var(--ink); border-color: var(--ink); color: #fff; }
 .net-header .net-recovery-link:hover { background: #08170f; }
-.net-header .net-select { border-radius: 999px; min-height: 44px; }
+.net-header .net-select { border-radius: 999px; min-height: var(--tap); }
 .net-tabs { max-width: 1360px; padding-inline: clamp(16px, 3vw, 38px); scroll-snap-type: x proximity; }
 .net-tabs a { scroll-snap-align: start; }
 @media (max-width: 1180px) { .net-mainnav a { padding: 0 9px; font-size: .875rem; } }
@@ -330,7 +330,7 @@ html[lang="hi"] .net-panel > h1 { letter-spacing: -.02em; line-height: 1.15; }
 .net-meter { height: 10px; margin: 14px 0 22px; border-radius: 99px; background: #e8eee5; overflow: hidden; }
 .net-meter span { display: block; height: 100%; width: calc(var(--v) * 1%); border-radius: inherit; background: linear-gradient(90deg, #6dbd4a, #e3b341 55%, #b42318);
   background-size: calc(10000% / max(var(--v), 1)) 100%; animation: net-fill 1.1s cubic-bezier(.2, .8, .2, 1) both; }
-.net-meter[data-level="low"] span, .net-meter[data-level="none"] span { background: #6dbd4a; }
+.net-meter[data-meter="low"] span, .net-meter[data-meter="none"] span { background: #6dbd4a; }
 .net-signals li { padding: 6px 0; }
 .net-signals li[data-signal] { position: relative; list-style: none; margin-left: -18px; padding: 12px 14px 12px 40px; border-radius: 14px; background: #fff7f5; border: 1px solid #f4d2cc; margin-bottom: 8px; }
 .net-signals li[data-signal]::before { content: "!"; position: absolute; left: 12px; top: 12px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: #b42318; color: #fff; font-weight: 800; font-size: .75rem; }

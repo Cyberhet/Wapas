@@ -657,7 +657,7 @@ function renderCheck() {
         <span>${esc(t("check.risk"))}:</span> ${levelBadge(a.risk?.level)}
         <span class="net-muted">${esc(t("check.score", { n: a.risk?.score ?? 0 }))}</span>
       </div>
-      <div class="net-meter" aria-hidden="true" data-level="${esc(a.risk?.level || "")}"><span style="--v:${Math.max(0, Math.min(100, Number(a.risk?.score) || 0))}"></span></div>
+      <div class="net-meter" aria-hidden="true" data-meter="${esc(a.risk?.level || "")}"><span style="--v:${Math.max(0, Math.min(100, Number(a.risk?.score) || 0))}"></span></div>
       <h3>${esc(t("check.signals"))}</h3>
       ${signals.length ? `<ul class="net-signals">${signals.map((s) => `<li data-signal="${esc(s.id)}">${esc(hi() && s.label_hi ? s.label_hi : s.label)}${s.excerpt ? `<span class="net-excerpt">“${esc(s.excerpt)}”</span>` : ""}</li>`).join("")}</ul>`
         : `<p>${esc(t("check.noSignals"))}</p>`}
