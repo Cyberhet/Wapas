@@ -31,8 +31,13 @@ export interface Account {
   device_token: string;
 }
 
+/** Replaced at build time (scripts/build.mjs, WAPAS_DEFAULT_API); unit tests run the source directly. */
+declare const __WAPAS_DEFAULT_API__: string | undefined;
+export const DEFAULT_API_BASE: string =
+  typeof __WAPAS_DEFAULT_API__ === "string" ? __WAPAS_DEFAULT_API__ : "http://127.0.0.1:8765";
+
 export const DEFAULT_SETTINGS: Settings = {
-  apiBase: "http://127.0.0.1:8765",
+  apiBase: DEFAULT_API_BASE,
   webBase: "",
   paused: false,
   modules: { preClick: true, financial: true },

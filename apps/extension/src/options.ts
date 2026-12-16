@@ -1,4 +1,5 @@
 import { $, applyI18n, errorText, fmtTime, send, t } from "./ui.ts";
+import { DEFAULT_API_BASE } from "./lib/types.ts";
 
 function msg(sel: string, text: string, error = false): void {
   const el = $(sel);
@@ -86,7 +87,7 @@ $("#server-form").addEventListener("submit", async (e) => {
       return;
     }
   }
-  await send({ type: "saveSettings", patch: { apiBase: apiBase || "http://127.0.0.1:8765", webBase } });
+  await send({ type: "saveSettings", patch: { apiBase: apiBase || DEFAULT_API_BASE, webBase } });
   const f = await send<any>({ type: "sync", full: true });
   msg("#server-msg", f.last_error ? `${t("saved")} — ${t("sync_failed")} (${f.last_error})` : `${t("saved")} — ${t("sync_ok")}`, !!f.last_error);
   await load();

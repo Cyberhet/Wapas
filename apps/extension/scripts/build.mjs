@@ -14,6 +14,11 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(root, "static"), out, { recursive: true });
 
+// Default server for new installs. Local dev server unless built with WAPAS_DEFAULT_API (e.g. the AWS stage URL).
+const defaultApi = (process.env.WAPAS_DEFAULT_API || "http://127.0.0.1:8765").replace(/\/+$/, "");
+if (!/^https?:\/\//.test(defaultApi)) throw new Error(`WAPAS_DEFAULT_API must be an http(s) URL, got ${defaultApi}`);
+const define = { __WAPAS_DEFAULT_API__: JSON.stringify(defaultApi) };
+
 await build({
   entryPoints: ["background", "content", "popup", "options", "interstitial"].map((n) => join(root, "src", `${n}.ts`)),
   outdir: out,
@@ -23,9 +28,10 @@ await build({
   minify: false,
   sourcemap: false,
   logLevel: "warning",
+  define,
 });
 // Content scripts are classic scripts: rebuild content.js as an IIFE.
-await build({ entryPoints: [join(root, "src", "content.ts")], outfile: join(out, "content.js"), bundle: true, format: "iife", target: "chrome116", logLevel: "warning" });
+await build({ entryPoints: [join(root, "src", "content.ts")], outfile: join(out, "content.js"), bundle: true, format: "iife", target: "chrome116", logLevel: "warning", define });
 
 // tokens.css from the shared design tokens
 const tk = JSON.parse(readFileSync(tokensPath, "utf8"));
