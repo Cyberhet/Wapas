@@ -5,7 +5,7 @@ from xml.sax.saxutils import escape
 
 S = {
  "app_name": ("W.A.P.A.S.", "W.A.P.A.S."),
- "tagline": ("Collective Protection. Individual Privacy.", "सामूहिक सुरक्षा। व्यक्तिगत निजता।"),
+ "tagline": ("Warning, Analysis, Prevention & Assistance System", "चेतावनी, विश्लेषण, रोकथाम और सहायता प्रणाली"),
  "tab_home": ("Home", "होम"),
  "tab_check": ("Check", "जाँचें"),
  "tab_lookup": ("Look up", "खोजें"),
