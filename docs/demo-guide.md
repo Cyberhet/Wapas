@@ -19,7 +19,7 @@ You can also open [Network](https://p26f7xi088.execute-api.ap-south-1.amazonaws.
 
 ## Pair the installed apps
 
-1. Download the **Android 0.6.0 APK** and **Chrome 0.2.0 ZIP** from the [client release](https://github.com/ThatKJ/Wapas/releases/tag/apps-2026-12-16). Both published clients use the hosted API.
+1. Download the **Android 0.6.1 APK** and **Chrome 0.3.0 ZIP** from the [client release](https://github.com/ThatKJ/Wapas/releases/tag/apps-2026-12-16). Both published clients use the hosted API.
 2. Install the APK on Android 10 or newer. For Chrome, unzip the bundle, open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**. Select the folder containing `manifest.json`.
 3. In [Network](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/network), choose **Create network account**, then **Connect a device**. Make a separate code for the phone and extension. Codes are single-use and expire after ten minutes.
 4. Enter the codes in the respective clients. Check that the dashboard lists both devices. In the phone app, check a sample message and choose **Save as incident**. Open the saved incident in the paired web dashboard. **Start recovery** opens a recovery case, and **Export Evidence Capsule** downloads the incident evidence and hashes.

@@ -59,7 +59,7 @@ The rules engine compares the facts with the applicable RBI rules and shows poss
 
 | Client | How to start |
 | --- | --- |
-| **Android 10+** | Install the **0.6.0** APK. Open the app to check a sample message. [Download Android APK](https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/WAPAS-android-0.6.0.apk) |
+| **Android 10+** | Install the **0.6.1** APK. Open the app to check a sample message. [Download Android APK](https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/WAPAS-android-0.6.1.apk) |
 | **Chrome** | Unzip **0.2.0**. Go to `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**. Select the folder containing `manifest.json`. [Download Chrome extension](https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/wapas-extension-0.2.0.zip) |
 | **Web and Network** | Open the web workspace or check a message in Network. To connect an installed client, create a Network account and choose **Connect a device**. Use a fresh, single-use code for each client. [Web workspace](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/) · [Network dashboard](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/network) |
 

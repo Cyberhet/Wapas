@@ -5,7 +5,7 @@ The current product is the Android app, Chrome extension, and web recovery works
 | Surface | Current release |
 | --- | --- |
 | **Web and Network** | The four-step homepage tour, signed-out message check, linked-device dashboard, and redesigned recovery screens are live on AWS in Mumbai. The deployment includes the Network navigation fix for the AWS stage prefix. [Web](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/) · [Network](https://p26f7xi088.execute-api.ap-south-1.amazonaws.com/dev/network) · [Deployment log](https://github.com/ThatKJ/Wapas/commit/fe1773c0e600f27741ae40ddb9504b1511a52a2d) |
-| **Android** | The published Android 0.6.0 APK connects to the hosted API and supports Android 10 or newer. The refreshed Android UI is in source. The published APK is the earlier build. [APK and checksums](https://github.com/ThatKJ/Wapas/releases/tag/apps-2026-12-16) · [Build instructions](../../apps/android/README.md) |
+| **Android** | The published Android 0.6.1 APK connects to the hosted API and supports Android 10 or newer. It is built from `main` and includes the refreshed UI. [APK and checksums](https://github.com/ThatKJ/Wapas/releases/tag/apps-2026-12-16) · [Build instructions](../../apps/android/README.md) |
 | **Chrome extension** | The published extension 0.2.0 ZIP connects to the hosted API and loads unpacked. The refreshed popup and warning UI are in source. The published ZIP is the earlier build. [ZIP and checksums](https://github.com/ThatKJ/Wapas/releases/tag/apps-2026-12-16) · [Build instructions](../../apps/extension/README.md) |
 
 ## Verification recorded on 16 December 2026

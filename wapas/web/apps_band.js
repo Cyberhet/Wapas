@@ -2,7 +2,7 @@
    Downloads are the files in the GitHub release `apps-2026-12-16`; sizes and versions are those files'. */
 
 const RELEASE = "https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/";
-const APK = `${RELEASE}WAPAS-android-0.6.0.apk`;
+const APK = `${RELEASE}WAPAS-android-0.6.1.apk`;
 const ZIP = `${RELEASE}wapas-extension-0.3.0.zip`;
 
 const L = {
@@ -16,7 +16,7 @@ const L = {
   androidTitle: ["Android app", "Android ऐप"],
   androidBody: ["Warns you when a reported number calls, and checks any message, link or UPI ID you share to it.",
     "रिपोर्ट किया गया नंबर कॉल करे तो चेतावनी देता है, और आप जो भी मैसेज, लिंक या UPI ID भेजें उसे जाँचता है।"],
-  androidMeta: ["v0.6.0 · 43 MB · Android 10 or newer", "v0.6.0 · 43 MB · Android 10 या नया"],
+  androidMeta: ["v0.6.1 · 43 MB · Android 10 or newer", "v0.6.1 · 43 MB · Android 10 या नया"],
   androidCta: ["Download the APK", "APK डाउनलोड करें"],
   a1: ["Open the downloaded file on your phone", "डाउनलोड की गई फ़ाइल फ़ोन पर खोलें"],
   a2: ["Allow installs from your browser when asked", "पूछे जाने पर ब्राउज़र से इंस्टॉल की अनुमति दें"],
