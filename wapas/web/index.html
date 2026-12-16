@@ -8,6 +8,7 @@
   <title>Wapas — UPI and card fraud help</title>
   <link rel="stylesheet" href="./styles.css?v=split1">
   <link rel="stylesheet" href="./showcase.css?v=3">
+  <link rel="stylesheet" href="./home.css?v=1">
   <link rel="icon" href="./wapas-mark.svg" type="image/svg+xml">
 </head>
 <body id="top" data-screen="act" data-view="landing">
@@ -61,6 +62,7 @@
       <!-- Report first. "Call 1930" is always one tap away; the button opens the rest. Never animated. -->
       <aside class="emergency-strip" aria-label="Emergency reporting">
         <div class="em-bar">
+          <span class="em-lead" data-i18n="wx.em.lead">Money just left your account? Report it now.</span>
           <a class="em-call" href="tel:1930"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4l2 5-2.5 1.5a15 15 0 0 0 6 6L15 14l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 3 5a1 1 0 0 1 1-1Z"/></svg><span data-i18n="landing.emergency.call" elementtiming="call1930">Call 1930</span></a>
           <button class="em-more" id="emMore" type="button" aria-expanded="false" aria-controls="emPanel"><span data-i18n="landing.emergency.more">Report fraud</span><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         </div>
@@ -77,78 +79,235 @@
         <button class="btn btn-primary" id="resumeCase" type="button" data-i18n="resume.button">Resume my case</button>
       </div>
 
-      <section class="hero showcase-hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="hero-category" data-i18n="showcase.category">UPI &amp; card fraud protection</p>
-          <h1 id="hero-title"><span data-i18n="showcase.headline">Spot the scam.</span> <em data-i18n="showcase.headlineEnd">Take your next step.</em></h1>
+      <section class="hero showcase-hero wx-hero" aria-labelledby="hero-title">
+        <div class="hero-copy wx-hero-copy">
+          <p class="wx-badge"><span class="wx-live" aria-hidden="true"></span><span data-i18n="wx.badge">Live on AWS · rule-based checks · English and हिन्दी</span></p>
+          <h1 id="hero-title"><span class="wx-h1-a" data-i18n="showcase.headline">Spot the scam.</span> <em class="wx-h1-b" data-i18n="showcase.headlineEnd">Take your next step.</em></h1>
           <p class="lede" data-i18n="showcase.intro">Check suspicious messages on Android, see risky link warnings in Chrome, and build your recovery case on the web.</p>
           <div class="hero-actions">
             <button class="btn btn-primary button primary" id="toGuide" type="button"><span data-i18n="landing.cta.guide">Tell us what happened</span><span class="cta-arrow" aria-hidden="true">↗</span></button>
-            <a class="showcase-demo-link" href="#product-demo"><span data-i18n="showcase.nav">Interactive demo</span> <span aria-hidden="true">↘</span></a>
+            <a class="wx-ghost" href="#product-demo"><span class="wx-play" aria-hidden="true"></span><span data-i18n="wx.watch">See how it works</span></a>
           </div>
-          <button class="btn btn-quiet hero-form-link" id="toIntake" type="button" data-i18n="landing.cta.form">Fill in the form</button>
+          <p class="wx-alt">
+            <button class="btn btn-quiet hero-form-link" id="toIntake" type="button" data-i18n="landing.cta.form">Fill in the form</button>
+            <span aria-hidden="true">·</span>
+            <button class="wx-textlink" type="button" data-go="demo" data-i18n="landing.cta.secondary">Try a sample case</button>
+          </p>
+          <ul class="wx-proof">
+            <li><span class="wx-ico wx-ico-phone" aria-hidden="true"></span><span data-i18n="wx.proof.android">Android app</span></li>
+            <li><span class="wx-ico wx-ico-window" aria-hidden="true"></span><span data-i18n="wx.proof.chrome">Chrome extension</span></li>
+            <li><span class="wx-ico wx-ico-grid" aria-hidden="true"></span><span data-i18n="wx.proof.web">Web dashboard</span></li>
+          </ul>
         </div>
-        <section class="showcase-demo" id="product-demo" aria-labelledby="showcase-demo-title">
-          <header class="showcase-demo-header">
-            <div><p data-i18n="showcase.sample">Synthetic demo</p><h2 id="showcase-demo-title" data-i18n="showcase.demoTitle">Follow a suspicious message</h2></div>
-            <img src="./wapas-mark.svg" alt="" width="38" height="38">
-          </header>
-          <div class="showcase-tabs" role="tablist" aria-labelledby="showcase-demo-title">
-            <button type="button" role="tab" id="showcase-android-tab" aria-selected="true" aria-controls="showcase-android" data-i18n="showcase.android">Android</button>
-            <button type="button" role="tab" id="showcase-chrome-tab" aria-selected="false" aria-controls="showcase-chrome" tabindex="-1" data-i18n="showcase.chrome">Chrome</button>
-            <button type="button" role="tab" id="showcase-web-tab" aria-selected="false" aria-controls="showcase-web" tabindex="-1" data-i18n="showcase.web">Web recovery</button>
+
+        <!-- Decorative loop of the real product: a scam SMS is flagged on the phone and the same link is stopped in Chrome. -->
+        <div class="wx-hero-visual" aria-hidden="true">
+          <div class="wx-orbit"></div>
+          <div class="wx-win wx-hv-browser">
+            <div class="wx-win-bar"><i></i><i></i><i></i><span class="wx-url"><b class="wx-lock"></b>sbi-kyc-update.example/login</span><img src="./wapas-mark.svg" alt="" width="18" height="18"></div>
+            <div class="wx-hv-block">
+              <p class="wx-hv-eyebrow" data-i18n="wx.ext.eyebrow">Warning before this site opens</p>
+              <p class="wx-hv-title" data-i18n="wx.ext.title">Stop: this site may be a scam</p>
+              <p class="wx-hv-pill"><span data-i18n="wx.status.high_risk">High risk</span> · <span data-i18n="wx.hv.reports">3 reports</span></p>
+              <span class="wx-hv-btn" data-i18n="wx.ext.back">Go back</span>
+            </div>
           </div>
-          <div class="showcase-stage">
-            <section class="showcase-panel" id="showcase-android" role="tabpanel" aria-labelledby="showcase-android-tab" data-demo-panel="android">
-              <div class="showcase-interface showcase-phone">
-                <div class="showcase-interface-title"><span class="showcase-icon showcase-icon-phone" aria-hidden="true"></span><h3 data-i18n="showcase.checkMessage">Check a message</h3></div>
-                <p class="showcase-message" data-i18n="showcase.sms">Your SBI KYC is expiring. Update now at sbi-kyc-update.example or your account will be blocked. Share the OTP with our officer.</p>
-                <div class="showcase-result" role="status" aria-live="polite" hidden></div>
-                <button type="button" class="showcase-control" data-demo-check="android" data-i18n="showcase.runMessage">Run the message check</button>
+          <div class="wx-phone wx-hv-phone">
+            <div class="wx-phone-notch"></div>
+            <div class="wx-phone-status"><span>9:41</span><span class="wx-bars"></span></div>
+            <div class="wx-sms-head"><span class="wx-avatar">AD</span><b>AD-KYCUPD</b></div>
+            <div class="wx-bubble wx-hv-bubble" data-i18n="showcase.sms">Your SBI KYC is expiring. Update now at sbi-kyc-update.example or your account will be blocked. Share the OTP with our officer.</div>
+            <div class="wx-hv-sheet">
+              <div class="wx-hv-sheet-top"><img src="./wapas-mark.svg" alt="" width="22" height="22"><b>Wapas</b><span class="wx-chip-high" data-i18n="wx.status.high_risk">High risk</span></div>
+              <div class="wx-gauge" style="--v:100"><span>100</span></div>
+              <p data-i18n="wx.rule">Rule-based check · not AI</p>
+            </div>
+          </div>
+          <div class="wx-float wx-float-a"><span class="wx-dot-ok"></span><span data-i18n="wx.hv.alert">Alert sent to your dashboard</span></div>
+          <div class="wx-float wx-float-b"><span class="wx-dot-net"></span><span data-i18n="wx.hv.net">Reported by 3 separate accounts</span></div>
+        </div>
+      </section>
+
+      <!-- The interactive demo. Checks go to the real rule-based service; the network part is a local simulation and shares nothing. -->
+      <section class="showcase-demo wx-lab" id="product-demo" aria-labelledby="showcase-demo-title">
+        <header class="wx-lab-head">
+          <p class="wx-eyebrow" data-i18n="showcase.sample">Synthetic demo</p>
+          <h2 id="showcase-demo-title" data-i18n="wx.lab.title">One scam. Three devices. One network.</h2>
+          <p class="wx-lab-lede" data-i18n="wx.lab.lede">Follow one fake KYC message from a phone to a browser to your dashboard. The checks run on the real Wapas rules. Nothing you do here is shared or saved.</p>
+          <button type="button" class="wx-autoplay" id="wxAutoplay" aria-pressed="false"><span class="wx-play" aria-hidden="true"></span><span data-i18n="wx.lab.play">Play the whole story</span></button>
+        </header>
+
+        <div class="wx-lab-grid">
+          <div class="showcase-tabs wx-steps" role="tablist" aria-labelledby="showcase-demo-title">
+            <button type="button" role="tab" id="showcase-android-tab" aria-selected="true" aria-controls="showcase-android"><span class="wx-step-n" aria-hidden="true">01</span><span class="wx-step-t" data-i18n="showcase.android">Android</span><small aria-hidden="true" data-i18n="wx.step.android">A scam SMS arrives</small><i class="wx-step-bar" aria-hidden="true"></i></button>
+            <button type="button" role="tab" id="showcase-network-tab" aria-selected="false" aria-controls="showcase-network" tabindex="-1"><span class="wx-step-n" aria-hidden="true">02</span><span class="wx-step-t" data-i18n="wx.tab.network">Network</span><small aria-hidden="true" data-i18n="wx.step.network">People report it</small><i class="wx-step-bar" aria-hidden="true"></i></button>
+            <button type="button" role="tab" id="showcase-chrome-tab" aria-selected="false" aria-controls="showcase-chrome" tabindex="-1"><span class="wx-step-n" aria-hidden="true">03</span><span class="wx-step-t" data-i18n="showcase.chrome">Chrome</span><small aria-hidden="true" data-i18n="wx.step.chrome">The link is stopped</small><i class="wx-step-bar" aria-hidden="true"></i></button>
+            <button type="button" role="tab" id="showcase-web-tab" aria-selected="false" aria-controls="showcase-web" tabindex="-1"><span class="wx-step-n" aria-hidden="true">04</span><span class="wx-step-t" data-i18n="showcase.web">Web recovery</span><small aria-hidden="true" data-i18n="wx.step.web">Your dashboard and case</small><i class="wx-step-bar" aria-hidden="true"></i></button>
+          </div>
+
+          <div class="showcase-stage wx-stage">
+            <!-- 01 · Android -->
+            <section class="showcase-panel wx-panel" id="showcase-android" role="tabpanel" aria-labelledby="showcase-android-tab" data-demo-panel="android">
+              <div class="wx-device-col">
+                <div class="wx-phone wx-demo-phone" data-phone-state="inbox">
+                  <div class="wx-phone-notch" aria-hidden="true"></div>
+                  <div class="wx-phone-status" aria-hidden="true"><span>9:41</span><span class="wx-bars"></span></div>
+                  <div class="wx-phone-screen wx-screen-inbox">
+                    <div class="wx-sms-head"><span class="wx-avatar" aria-hidden="true">AD</span><b>AD-KYCUPD</b><small data-i18n="wx.phone.sms">Text message · now</small></div>
+                    <p class="wx-bubble showcase-message" data-i18n="showcase.sms">Your SBI KYC is expiring. Update now at sbi-kyc-update.example or your account will be blocked. Share the OTP with our officer.</p>
+                    <div class="wx-share" aria-hidden="true"><span data-i18n="wx.phone.share">Share to</span><span class="wx-share-app"><img src="./wapas-mark.svg" alt="" width="26" height="26">Wapas</span></div>
+                  </div>
+                  <div class="wx-phone-screen wx-screen-app">
+                    <div class="wx-app-top"><img src="./wapas-mark.svg" alt="" width="24" height="24"><b>Wapas</b><span data-i18n="wx.phone.checked">Message check</span></div>
+                    <div class="showcase-result wx-result" role="status" aria-live="polite" hidden></div>
+                  </div>
+                </div>
               </div>
-              <p class="showcase-caption" data-i18n="showcase.androidCaption">Preview the Android check. Only this sample is sent to the live Wapas rules API.</p>
-            </section>
-            <section class="showcase-panel" id="showcase-chrome" role="tabpanel" aria-labelledby="showcase-chrome-tab" data-demo-panel="chrome" hidden>
-              <div class="showcase-interface showcase-browser">
-                <div class="showcase-interface-title"><span class="showcase-icon showcase-icon-window" aria-hidden="true"></span><h3 data-i18n="showcase.linkCheck">Inspect a link before opening it</h3></div>
-                <p class="showcase-address" dir="ltr">sbi.co.in.verify-account.example/login</p>
-                <div class="showcase-result" role="status" aria-live="polite" hidden></div>
-                <button type="button" class="showcase-control" data-demo-check="chrome" data-i18n="showcase.runLink">Check the sample link</button>
+              <div class="wx-explain">
+                <p class="wx-kicker" data-i18n="wx.android.kicker">On the phone</p>
+                <h3 data-i18n="showcase.checkMessage">Check a message</h3>
+                <p data-i18n="wx.android.body">Share any SMS or WhatsApp message to the Wapas app. It reads the message against fixed rules and explains every warning sign. No AI decides the result.</p>
+                <button type="button" class="showcase-control wx-cta" data-demo-check="android"><span data-i18n="showcase.runMessage">Run the message check</span></button>
+                <button type="button" class="wx-next" data-next="1" hidden><span data-i18n="wx.android.next">Report it to the network</span> →</button>
+                <p class="showcase-caption" data-i18n="wx.android.caption">Only this sample message is sent, to the same rule-based check the app uses.</p>
               </div>
-              <p class="showcase-caption" data-i18n="showcase.chromeCaption">The live API checks the sample URL without visiting it. The installed extension also uses its saved warning list.</p>
             </section>
-            <section class="showcase-panel" id="showcase-web" role="tabpanel" aria-labelledby="showcase-web-tab" data-demo-panel="web" hidden>
-              <div class="showcase-interface showcase-workspace">
-                <div class="showcase-interface-title"><span class="showcase-icon showcase-icon-file" aria-hidden="true"></span><h3 data-i18n="showcase.caseTitle">Build a recovery case</h3></div>
-                <ul class="showcase-checklist">
+
+            <!-- 02 · Network (local simulation) -->
+            <section class="showcase-panel wx-panel" id="showcase-network" role="tabpanel" aria-labelledby="showcase-network-tab" data-demo-panel="network" hidden>
+              <div class="wx-device-col">
+                <div class="wx-net" data-reports="0">
+                  <svg class="wx-net-lines" viewBox="0 0 400 320" aria-hidden="true" preserveAspectRatio="none">
+                    <path class="wx-line" data-line="1" d="M70 60 C 140 80, 160 130, 200 160"/>
+                    <path class="wx-line" data-line="2" d="M330 60 C 260 80, 240 130, 200 160"/>
+                    <path class="wx-line" data-line="3" d="M200 300 C 200 250, 200 200, 200 160"/>
+                  </svg>
+                  <div class="wx-node wx-node-acct" data-node="1"><span class="wx-ico wx-ico-phone" aria-hidden="true"></span><b data-i18n="wx.net.you">Your phone</b></div>
+                  <div class="wx-node wx-node-acct" data-node="2"><span class="wx-ico wx-ico-user" aria-hidden="true"></span><b data-i18n="wx.net.b">Another account</b></div>
+                  <div class="wx-node wx-node-acct" data-node="3"><span class="wx-ico wx-ico-user" aria-hidden="true"></span><b data-i18n="wx.net.c">A third account</b></div>
+                  <div class="wx-node wx-node-core">
+                    <small dir="ltr">sbi-kyc-update.example</small>
+                    <strong class="wx-net-status" data-status="no_known_reports" data-i18n="wx.status.no_known_reports">No known reports</strong>
+                    <span class="wx-net-count"><b id="wxNetCount">0</b> <span data-i18n="wx.net.reports">reports</span></span>
+                  </div>
+                </div>
+              </div>
+              <div class="wx-explain">
+                <p class="wx-kicker" data-i18n="wx.net.kicker">On the W.A.P.A.S. Network</p>
+                <h3 data-i18n="wx.net.title">Reports from separate people, not one loud voice</h3>
+                <ol class="wx-ladder">
+                  <li data-at="1"><b data-i18n="wx.status.unverified_report">Unverified report</b><span data-i18n="wx.ladder.1">1 account. Kept private.</span></li>
+                  <li data-at="2"><b data-i18n="wx.status.suspicious">Suspicious</b><span data-i18n="wx.ladder.2">2 separate accounts. Sent to linked devices.</span></li>
+                  <li data-at="3"><b data-i18n="wx.status.high_risk">High risk</b><span data-i18n="wx.ladder.3">3 or more separate accounts.</span></li>
+                </ol>
+                <div class="wx-row">
+                  <button type="button" class="wx-cta" id="wxReport"><span data-i18n="wx.net.add">Add a report</span></button>
+                  <button type="button" class="wx-quiet" id="wxReset" data-i18n="wx.net.reset">Start again</button>
+                </div>
+                <button type="button" class="wx-next" data-next="2" hidden><span data-i18n="wx.net.next">Now open the link in Chrome</span> →</button>
+                <p class="showcase-caption" data-i18n="wx.net.caption">Simulation. Nothing is sent to the real network. Reports are claims, not proof, and no reporter's identity is ever shown.</p>
+              </div>
+            </section>
+
+            <!-- 03 · Chrome extension -->
+            <section class="showcase-panel wx-panel" id="showcase-chrome" role="tabpanel" aria-labelledby="showcase-chrome-tab" data-demo-panel="chrome" hidden>
+              <div class="wx-device-col">
+                <div class="wx-win wx-demo-browser" data-browser-state="idle">
+                  <div class="wx-win-tabs" aria-hidden="true"><span class="wx-win-tab"><img src="./wapas-mark.svg" alt="" width="14" height="14"><span class="wx-tab-title" data-i18n="wx.chrome.newtab">New tab</span></span></div>
+                  <div class="wx-win-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+                    <span class="wx-url showcase-address" dir="ltr"><b class="wx-lock" aria-hidden="true"></b><span id="wxUrl"></span><span class="wx-caret" aria-hidden="true"></span></span>
+                    <span class="wx-ext-btn" aria-hidden="true"><img src="./wapas-mark.svg" alt="" width="18" height="18"><b class="wx-ext-badge">!</b></span>
+                  </div>
+                  <div class="wx-win-body">
+                    <div class="wx-blank" data-i18n="wx.chrome.blank">Click the link in the message to open it.</div>
+                    <div class="wx-inter">
+                      <div class="wx-inter-top"><img src="./wapas-mark.svg" alt="" width="22" height="22"><b>W.A.P.A.S.</b><span data-i18n="wx.ext.eyebrow">Warning before this site opens</span></div>
+                      <h4 data-i18n="wx.ext.title">Stop: this site may be a scam</h4>
+                      <p class="wx-inter-target"><span data-i18n="wx.ext.going">You were about to open</span> <strong dir="ltr">sbi-kyc-update.example</strong></p>
+                      <div class="wx-inter-facts">
+                        <div><small data-i18n="wx.ext.netstatus">W.A.P.A.S. Network status</small><b class="wx-inter-status" id="wxInterStatus"></b></div>
+                        <div><small data-i18n="wx.ext.rule">Rule-based check</small><b class="showcase-result wx-inter-rule" role="status" aria-live="polite" hidden></b></div>
+                      </div>
+                      <ul class="wx-inter-reasons" id="wxInterReasons"></ul>
+                      <div class="wx-inter-actions"><span class="wx-btn-dark" data-i18n="wx.ext.back">Go back</span><span class="wx-btn-line" data-i18n="wx.ext.lost">I lost money — start recovery</span></div>
+                      <p class="wx-inter-note" data-i18n="wx.ext.disclaimer">Rule-based check and community reports. They can miss scams and can flag genuine sites.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="wx-explain">
+                <p class="wx-kicker" data-i18n="wx.chrome.kicker">In the browser</p>
+                <h3 data-i18n="showcase.linkCheck">Inspect a link before opening it</h3>
+                <p data-i18n="wx.chrome.body">The Chrome extension keeps the network's warning list on your computer. When a listed link is opened, the warning appears before the site loads, so the scam page never gets a chance.</p>
+                <button type="button" class="showcase-control wx-cta" data-demo-check="chrome"><span data-i18n="wx.chrome.open">Open the link</span></button>
+                <button type="button" class="wx-next" data-next="3" hidden><span data-i18n="wx.chrome.next">See it on your dashboard</span> →</button>
+                <p class="showcase-caption" data-i18n="wx.chrome.caption">The link is checked by the rules without visiting it. The warning page is a copy of the real extension's.</p>
+              </div>
+            </section>
+
+            <!-- 04 · Dashboard and recovery -->
+            <section class="showcase-panel wx-panel" id="showcase-web" role="tabpanel" aria-labelledby="showcase-web-tab" data-demo-panel="web" hidden>
+              <div class="wx-device-col">
+                <div class="wx-win wx-demo-dash">
+                  <div class="wx-win-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span class="wx-url" dir="ltr"><b class="wx-lock" aria-hidden="true"></b>wapas · network</span></div>
+                  <div class="wx-dash">
+                    <div class="wx-dash-devices">
+                      <p class="wx-dash-h" data-i18n="wx.dash.devices">Your devices</p>
+                      <p class="wx-dev"><span class="wx-ico wx-ico-phone" aria-hidden="true"></span><span>Android</span><em data-i18n="wx.dash.connected">Connected</em></p>
+                      <p class="wx-dev"><span class="wx-ico wx-ico-window" aria-hidden="true"></span><span>Chrome</span><em data-i18n="wx.dash.connected">Connected</em></p>
+                      <p class="wx-dev"><span class="wx-ico wx-ico-grid" aria-hidden="true"></span><span data-i18n="wx.dash.web">This browser</span><em data-i18n="wx.dash.connected">Connected</em></p>
+                    </div>
+                    <div class="wx-dash-feed">
+                      <p class="wx-dash-h" data-i18n="wx.dash.alerts">Alerts</p>
+                      <ul id="wxFeed">
+                        <li data-feed="1"><b class="wx-tag-red" data-i18n="wx.dash.warn">Warning shown</b><span dir="ltr">Chrome · sbi-kyc-update.example</span></li>
+                        <li data-feed="2"><b class="wx-tag-amber" data-i18n="wx.dash.match">Network match</b><span data-i18n="wx.dash.matchBody">A link you saw is now high risk</span></li>
+                        <li data-feed="3"><b class="wx-tag-green" data-i18n="wx.dash.report">Your report</b><span data-i18n="wx.dash.reportBody">Message from AD-KYCUPD · received</span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="wx-explain">
+                <p class="wx-kicker" data-i18n="wx.web.kicker">On the web</p>
+                <h3 data-i18n="showcase.caseTitle">Build a recovery case</h3>
+                <p data-i18n="wx.web.body">Every device you link reports to one private dashboard. If money has already gone, the same website builds your case for the bank: what to say, which RBI rules apply, and a packet you can print.</p>
+                <ul class="showcase-checklist wx-checks">
                   <li data-i18n="showcase.case1">Prepare what to tell your bank.</li>
                   <li data-i18n="showcase.case2">Review the evidence and timeline.</li>
                   <li data-i18n="showcase.case3">Check a bank reply and build a case packet.</li>
                 </ul>
-                <button type="button" class="showcase-control" data-go="demo" data-i18n="showcase.openCase">Open the sample case</button>
+                <div class="wx-row">
+                  <button type="button" class="showcase-control wx-cta" data-go="demo" data-i18n="showcase.openCase">Open the sample case</button>
+                  <a class="wx-quiet" href="./network" data-i18n="wx.web.dash">Open the dashboard</a>
+                </div>
+                <p class="showcase-caption" data-i18n="showcase.webCaption">Explore synthetic evidence in the real recovery workspace.</p>
               </div>
-              <p class="showcase-caption" data-i18n="showcase.webCaption">Explore synthetic evidence in the real recovery workspace.</p>
             </section>
           </div>
-        </section>
-      </section>
-
-      <section class="showcase-downloads" id="app-downloads" aria-labelledby="showcase-download-title">
-        <div class="showcase-download-intro"><h2 id="showcase-download-title" data-i18n="showcase.downloads">Use Wapas across your devices</h2><p data-i18n="showcase.downloadIntro">Install a client and pair it from the Network dashboard.</p></div>
-        <div class="showcase-download-grid">
-          <a class="showcase-download" href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/WAPAS-android-0.6.0.apk" rel="noopener">
-            <span class="showcase-icon showcase-icon-phone" aria-hidden="true"></span><span><strong data-i18n="showcase.androidDownload">Android app</strong><small data-i18n="showcase.apk">Download APK</small></span><span class="showcase-download-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="showcase-download" href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/wapas-extension-0.2.0.zip" rel="noopener">
-            <span class="showcase-icon showcase-icon-window" aria-hidden="true"></span><span><strong data-i18n="showcase.chromeDownload">Chrome extension</strong><small data-i18n="showcase.zip">Download ZIP</small></span><span class="showcase-download-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="showcase-download" href="./network">
-            <span class="showcase-icon showcase-icon-file" aria-hidden="true"></span><span><strong data-i18n="showcase.network">Network dashboard</strong><small data-i18n="showcase.pair">Pair and manage devices</small></span><span class="showcase-download-arrow" aria-hidden="true">↗</span>
-          </a>
         </div>
       </section>
 
-      <nav class="chapter-links" aria-label="Recovery tools">
+      <section class="showcase-downloads wx-downloads" id="app-downloads" aria-labelledby="showcase-download-title">
+        <div class="showcase-download-intro"><p class="wx-eyebrow" data-i18n="wx.dl.eyebrow">Free downloads</p><h2 id="showcase-download-title" data-i18n="showcase.downloads">Use Wapas across your devices</h2><p data-i18n="showcase.downloadIntro">Install a client and pair it from the Network dashboard.</p></div>
+        <div class="showcase-download-grid">
+          <a class="showcase-download" href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/WAPAS-android-0.6.0.apk" rel="noopener">
+            <span class="showcase-icon showcase-icon-phone" aria-hidden="true"></span><span><strong data-i18n="showcase.androidDownload">Android app</strong><small data-i18n="showcase.apk">Download APK</small><em data-i18n="wx.dl.android">Android 10 or newer · 0.6.0</em></span><span class="showcase-download-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="showcase-download" href="https://github.com/ThatKJ/Wapas/releases/download/apps-2026-12-16/wapas-extension-0.2.0.zip" rel="noopener">
+            <span class="showcase-icon showcase-icon-window" aria-hidden="true"></span><span><strong data-i18n="showcase.chromeDownload">Chrome extension</strong><small data-i18n="showcase.zip">Download ZIP</small><em data-i18n="wx.dl.chrome">Load unpacked in Chrome · 0.2.0</em></span><span class="showcase-download-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="showcase-download" href="./network">
+            <span class="showcase-icon showcase-icon-file" aria-hidden="true"></span><span><strong data-i18n="showcase.network">Network dashboard</strong><small data-i18n="showcase.pair">Pair and manage devices</small><em data-i18n="wx.dl.web">No name, phone number or email needed</em></span><span class="showcase-download-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+      <header class="wx-sec-head" id="recovery-tools">
+        <p class="wx-eyebrow" data-i18n="desk.tools">Recovery tools</p>
+        <h2 data-i18n="wx.tools.title">Money already gone? Start with these.</h2>
+        <p data-i18n="wx.tools.lede">Free tools that work in your browser, in English and Hindi. Nothing you type here leaves this page unless you choose to save a case.</p>
+      </header>
+      <nav class="chapter-links wx-tools" aria-label="Recovery tools">
         <a href="#recoveryScene"><span data-i18n="landing.link.estimate">Estimate your recovery</span><b aria-hidden="true">↘</b></a>
         <a href="#lockdown"><span data-i18n="landing.link.secure">Secure your account</span><b aria-hidden="true">↘</b></a>
         <a href="#scamcheck"><span data-i18n="nav.check">Check a message</span><b aria-hidden="true">↘</b></a>
@@ -443,15 +602,72 @@
       <div id="guideRoot"></div>
     </section>
 
-    <section class="screen" id="screen-report" hidden aria-labelledby="report-title">
-      <div class="page-head">
-        <h1 id="report-title" data-i18n="step.report">Report</h1>
+    <section class="screen wx-report" id="screen-report" hidden aria-labelledby="report-title">
+      <div class="wx-rp-head">
+        <p class="wx-eyebrow" data-i18n="wx.rp.step">Step 1 of 5 · Report</p>
+        <h1 id="report-title"><span data-i18n="wx.rp.title">Report it first.</span> <em data-i18n="wx.rp.titleEnd">Every hour counts.</em></h1>
         <p class="lede" data-i18n="step1.desc">Call 1930 and notify your bank. Record what you did.</p>
       </div>
-      <div class="actions">
-        <a class="btn btn-secondary" href="tel:1930" data-i18n="landing.emergency.call">Call 1930</a>
-        <a class="btn btn-secondary" href="https://cybercrime.gov.in" target="_blank" rel="noopener" data-i18n="landing.emergency.report">File online report</a>
-        <button class="btn btn-primary" type="button" data-go="intake" data-i18n="intake.next">Continue</button>
+      <div class="wx-rp-grid">
+        <ol class="wx-rp-actions">
+          <li class="wx-rp-card wx-rp-urgent" data-rp="call">
+            <span class="wx-rp-n" aria-hidden="true">1</span>
+            <div class="wx-rp-body">
+              <h2 data-i18n="wx.rp.callTitle">Call the national helpline, 1930</h2>
+              <p data-i18n="wx.rp.callBody">Tell them the amount, the time and the transaction reference. Write down the acknowledgement number they give you.</p>
+              <div class="wx-rp-do">
+                <a class="wx-rp-link wx-rp-link-red" href="tel:1930"><span data-i18n="landing.emergency.call">Call 1930</span></a>
+                <button type="button" class="wx-rp-tick" data-rp-done="call" aria-pressed="false"><span data-i18n="wx.rp.done">Mark as done</span></button>
+              </div>
+            </div>
+          </li>
+          <li class="wx-rp-card" data-rp="bank">
+            <span class="wx-rp-n" aria-hidden="true">2</span>
+            <div class="wx-rp-body">
+              <h2 data-i18n="wx.rp.bankTitle">Tell your bank and block card and UPI</h2>
+              <p data-i18n="wx.rp.bankBody">Use the number in your bank app or on the back of your card, never a number from a message. Ask for a complaint number.</p>
+              <div class="wx-rp-do">
+                <button type="button" class="wx-rp-tick" data-rp-done="bank" aria-pressed="false"><span data-i18n="wx.rp.done">Mark as done</span></button>
+              </div>
+            </div>
+          </li>
+          <li class="wx-rp-card" data-rp="online">
+            <span class="wx-rp-n" aria-hidden="true">3</span>
+            <div class="wx-rp-body">
+              <h2 data-i18n="wx.rp.onlineTitle">File the report online</h2>
+              <p data-i18n="wx.rp.onlineBody">On cybercrime.gov.in, the government's reporting portal. Keep the complaint number it shows at the end.</p>
+              <div class="wx-rp-do">
+                <a class="wx-rp-link" href="https://cybercrime.gov.in" target="_blank" rel="noopener"><span data-i18n="landing.emergency.report">File online report</span> ↗</a>
+                <button type="button" class="wx-rp-tick" data-rp-done="online" aria-pressed="false"><span data-i18n="wx.rp.done">Mark as done</span></button>
+              </div>
+            </div>
+          </li>
+        </ol>
+        <aside class="wx-rp-side">
+          <div class="wx-rp-progress" role="status" aria-live="polite">
+            <div class="wx-ring" style="--p:0"><b id="wxRpCount">0</b><span>/3</span></div>
+            <p id="wxRpLabel" data-i18n="wx.rp.progress0">Start with the call. It takes a few minutes.</p>
+          </div>
+          <div class="wx-rp-why">
+            <p class="wx-kicker" data-i18n="wx.rp.whyKicker">Why speed matters</p>
+            <p class="wx-rp-big">₹0</p>
+            <p data-i18n="wx.rp.why">If someone else took the money and you tell your bank within 3 working days of its alert, the RBI rules say you may lose nothing. Waiting longer can cost you part of it.</p>
+          </div>
+          <div class="wx-rp-keep">
+            <p class="wx-kicker" data-i18n="wx.rp.keepKicker">Keep these ready</p>
+            <ul>
+              <li data-i18n="landing.paper.amount">Amount</li>
+              <li data-i18n="wx.rp.keepTime">Date and time</li>
+              <li data-i18n="landing.paper.reference">Reference</li>
+              <li data-i18n="wx.rp.keepSms">The bank's SMS</li>
+            </ul>
+            <p class="wx-rp-otp" data-i18n="wx.rp.otp">Never share an OTP or PIN. Your bank will never ask for one, not even to send money back.</p>
+          </div>
+        </aside>
+      </div>
+      <div class="actions wx-rp-next">
+        <p data-i18n="wx.rp.nextHint">Done, or will do it right after? Next, Wapas reads your bank SMS or screenshot.</p>
+        <button class="btn btn-primary" type="button" data-go="intake"><span data-i18n="wx.rp.continue">Continue to evidence</span> <span aria-hidden="true">→</span></button>
       </div>
     </section>
 
@@ -714,6 +930,6 @@
   <!-- Styles the landing page does not need. In <body> so they never delay first paint;
        placed before the module so scripts only run once they have loaded. -->
   <link rel="stylesheet" href="./rest.css?v=split1">
-  <script type="module" src="./app.js?v=showcase4"></script>
+  <script type="module" src="./app.js?v=wx1"></script>
 </body>
 </html>

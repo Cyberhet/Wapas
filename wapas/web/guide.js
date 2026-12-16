@@ -2,7 +2,7 @@
 // engine itself; this file renders the plan, the current question and the recovery home.
 import * as G from "./engine/guide.js";
 import { waitingCost, twinFacts } from "./engine/workspace.js";
-import { continueFromGuide, actionTitle, actionDesc } from "./workspace.js?v=showcase1";
+import { continueFromGuide, actionTitle, actionDesc } from "./workspace.js";
 
 const KEY = "wapas-guide";          // sessionStorage: this tab only
 let ctx = null;                     // { t, lang, show, trDeadline }
