@@ -186,7 +186,7 @@ private val NavItems = listOf(
 @Composable
 private fun FloatingNav(vm: MainViewModel, modifier: Modifier) {
     val p = LocalPalette.current
-    val block by animateColorAsState(vm.tab.accent().main, tween(300), label = "navBlock")
+    val block by animateColorAsState(if (vm.tab == Tab.Help) Press.brick else Press.ink, tween(300), label = "navBlock")
     val idx = NavItems.indexOfFirst { it.tab == vm.tab }
     BoxWithConstraints(
         modifier
@@ -194,9 +194,9 @@ private fun FloatingNav(vm: MainViewModel, modifier: Modifier) {
             .padding(start = 14.dp, end = 14.dp, bottom = 10.dp)
             .fillMaxWidth()
             .floatShadow(Color.Unspecified, 18.dp, 22.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(26.dp))
             .background(Color.White)
-            .border(1.dp, p.separator, RoundedCornerShape(18.dp))
+            .border(1.dp, p.separator, RoundedCornerShape(26.dp))
             .padding(6.dp),
     ) {
         val slot = maxWidth / NavItems.size
@@ -206,14 +206,14 @@ private fun FloatingNav(vm: MainViewModel, modifier: Modifier) {
                 .offset(x = x + 3.dp)
                 .width(slot - 6.dp)
                 .height(62.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .background(block),
         )
         Row(Modifier.fillMaxWidth()) {
             NavItems.forEach { spec ->
                 val selected = vm.tab == spec.tab
                 val scale by animateFloatAsState(if (selected) 1.08f else 1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium), label = "nav")
-                val tint by animateColorAsState(if (selected) Press.cream else p.ink3, label = "navc")
+                val tint by animateColorAsState(if (selected) (if (spec.tab == Tab.Help) Color.White else Press.lime) else p.ink3, label = "navc")
                 Column(
                     Modifier
                         .weight(1f)

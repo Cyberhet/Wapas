@@ -224,14 +224,14 @@ fun PrimaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true, mo
     val a = LocalAccent.current
     val src = remember { MutableInteractionSource() }
     val live = enabled && !busy
-    val fill = color ?: a.main
+    val fill = color ?: (if (a.main == Press.green) Press.ink else a.main)
     val arrow = if (fill == Press.green || fill == Press.ink) Press.lime else Color.White.copy(alpha = 0.85f)
     Box(
         modifier
             .height(54.dp)
             .pressScale(src, 0.97f)
             .graphicsLayer { alpha = if (enabled) 1f else 0.42f }
-            .clip(RoundedCornerShape(Radius.sm))
+            .clip(CircleShape)
             .background(fill)
             .clickable(src, LocalIndication.current, enabled = live, role = Role.Button, onClick = onClick)
             .padding(horizontal = Space.s4),
@@ -255,12 +255,13 @@ fun SecondaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true, 
             .height(54.dp)
             .pressScale(src, 0.97f)
             .graphicsLayer { alpha = if (enabled) 1f else 0.45f }
-            .clip(RoundedCornerShape(Radius.sm))
-            .border(2.dp, color, RoundedCornerShape(Radius.sm))
+            .clip(CircleShape)
+            .background(Color.White)
+            .border(1.5.dp, if (color == Press.green) Color(0xFFC9D5C6) else color, CircleShape)
             .clickable(src, LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = Space.s4),
         contentAlignment = Alignment.Center,
-    ) { Text(text, color = color, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    ) { Text(text, color = if (color == Press.green) Press.ink else color, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
 /** Compact capsule for row trailing actions ("Allow", "Report"). */

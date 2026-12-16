@@ -77,7 +77,7 @@ object Accents {
 val LocalAccent = compositionLocalOf { Accents.Home }
 
 object Space { val s1 = 4.dp; val s2 = 8.dp; val s3 = 12.dp; val s4 = 16.dp; val s5 = 24.dp; val s6 = 32.dp }
-object Radius { val sm = 9.dp; val md = 16.dp; val lg = 22.dp }
+object Radius { val sm = 12.dp; val md = 22.dp; val lg = 28.dp }
 val MinTouch = 48.dp
 
 private fun typography(p: WapasPalette) = Typography(
