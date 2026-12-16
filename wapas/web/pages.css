@@ -429,3 +429,6 @@ body.hi .net-panel .net-flow-head h2 { line-height: 1.15; letter-spacing: -.01em
   .nf-warn { opacity: 1; transform: none; }
 }
 .nf-warn b { grid-row: span 2; align-self: center; }
+
+#screen-act #how .wx-how-cap { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; margin: 22px 0 0; color: rgba(255, 255, 255, .62); font-size: .95rem; font-weight: 600; }
+#screen-act #how .wx-how-cap i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(214, 244, 128, .5), transparent); }
