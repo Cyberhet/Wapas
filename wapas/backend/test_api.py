@@ -1260,10 +1260,30 @@ class OptimisticConcurrencyTest(unittest.TestCase):
 
     def test_patch_gives_up_with_409_under_persistent_contention(self):
         case_id, token = _make_case()
-        with patch.object(app, "_save_case", side_effect=app.CaseConflict()):
+        with patch.object(app, "_save_case", side_effect=app.CaseConflict()) as save, \
+                patch.object(app, "_conflict_backoff") as backoff:
             with self.assertRaises(app.ApiError) as cm:
                 app.route("PATCH", f"/cases/{case_id}", {"fault": "bank"}, _auth(token))
         self.assertEqual(cm.exception.status, 409)
+        self.assertEqual(save.call_count, app.PATCH_RETRIES)
+        self.assertEqual(backoff.call_count, app.PATCH_RETRIES - 1, "waits between tries, not after the last")
+
+    def test_patch_retries_after_a_conflict_and_keeps_the_edit(self):
+        case_id, token = _make_case()
+        real_save = app._save_case
+        calls = {"n": 0}
+
+        def flaky_save(case):
+            calls["n"] += 1
+            if calls["n"] <= 2:
+                raise app.CaseConflict()
+            return real_save(case)
+
+        with patch.object(app, "_save_case", side_effect=flaky_save), patch.object(app, "_conflict_backoff") as backoff:
+            status, facts = app.route("PATCH", f"/cases/{case_id}", {"fault": "bank"}, _auth(token))
+        self.assertEqual(status, 200)
+        self.assertEqual(facts["fault"], "bank")
+        self.assertEqual(backoff.call_count, 2)
 
 class ClientBudgetKeyTest(unittest.TestCase):
     def test_source_ip_beats_spoofable_header(self) -> None:
