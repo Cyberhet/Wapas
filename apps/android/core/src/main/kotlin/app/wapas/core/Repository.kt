@@ -33,61 +33,85 @@ class WapasRepository(
     fun credentials(): DeviceCredentials? = credentials.load()
     val isPaired get() = credentials.load() != null
 
-    fun feed(): FeedSnapshot = feedStore.load()
-    fun feedIndex(): FeedIndex = FeedIndex(feedStore.load())
+    fun feed(): FeedSnapshot = synchronized(feedStore) {
+        if (isPaired) feedStore.load() else FeedSnapshot()
+    }
+
+    fun feedIndex(): FeedIndex = FeedIndex(feed())
 
     private fun stamp() = now().truncatedTo(ChronoUnit.SECONDS).toString()
 
-    /**
-     * A 401 on an authenticated call means the server no longer accepts this device's token
-     * (revoked from another device, account deleted, or server data reset). Forget it locally so
-     * the app shows "not linked" instead of claiming a link that no longer works.
-     */
-    private fun <T> ApiResult<T>.forgetTokenOn401(): ApiResult<T> {
-        if (this is ApiResult.Err && httpStatus == 401 && credentials.load() != null) {
+    /** Only end the link that made the request, even if the user has since paired again. */
+    private fun clearLink(device: DeviceCredentials?) = synchronized(feedStore) {
+        if (credentials.load() == device) {
             credentials.clear()
             privacyCache = null
+            if (feedStore.load() != FeedSnapshot()) feedStore.save(FeedSnapshot())
         }
-        return this
+    }
+
+    private suspend fun <T> authenticatedCall(call: suspend () -> ApiResult<T>): ApiResult<T> {
+        val device = credentials.load()
+        val result = call()
+        if (result is ApiResult.Err && result.httpStatus == 401 && device != null) clearLink(device)
+        return result
     }
 
     // --- identity ---
     suspend fun createAccount(label: String): ApiResult<DeviceCredentials> =
-        api.createAccount(label).also { if (it is ApiResult.Ok) credentials.save(it.value) }
+        api.createAccount(label).also { if (it is ApiResult.Ok) saveLink(it.value) }
 
     suspend fun pair(code: String, label: String): ApiResult<DeviceCredentials> =
-        api.pair(code, label).also { if (it is ApiResult.Ok) credentials.save(it.value) }
+        api.pair(code, label).also { if (it is ApiResult.Ok) saveLink(it.value) }
 
-    /** Revoke this device's token on the server (best effort) and forget it locally. */
-    suspend fun unpair() {
-        credentials.load()?.let { api.logoutThisDevice(it.deviceId) }
-        credentials.clear()
+    private fun saveLink(device: DeviceCredentials) = synchronized(feedStore) {
+        // Legacy unlinked installs can still have a snapshot on disk.
+        if (feedStore.load() != FeedSnapshot()) feedStore.save(FeedSnapshot())
         privacyCache = null
+        credentials.save(device)
+    }
+
+    /** Revoke this device's token on the server (best effort) and clear the local link and feed. */
+    suspend fun unpair() {
+        val device = credentials.load()
+        try {
+            if (device != null) api.logoutThisDevice(device.deviceId)
+        } finally {
+            clearLink(device)
+        }
     }
 
     // --- feed ---
-    /** Incremental sync using the stored cursor. Keeps the old cache on failure. */
+    /** Keep the cache on transient failure. Discard responses from a link that has ended. */
     suspend fun syncFeed(): ApiResult<FeedSnapshot> {
-        val old = feedStore.load()
-        return when (val r = api.feed(old.cursor).forgetTokenOn401()) {
-            is ApiResult.Ok -> {
+        val (device, old) = synchronized(feedStore) {
+            val device = credentials.load() ?: return unlinked()
+            device to feedStore.load()
+        }
+        return when (val r = api.feed(old.cursor)) {
+            is ApiResult.Ok -> synchronized(feedStore) {
+                if (credentials.load() != device) return unlinked()
                 val merged = FeedIndex.merge(old, r.value, stamp())
                 feedStore.save(merged)
                 ApiResult.Ok(merged, r.httpStatus)
             }
-            is ApiResult.Err -> r
+            is ApiResult.Err -> {
+                if (r.httpStatus == 401) clearLink(device)
+                r
+            }
             is ApiResult.Offline -> r
         }
     }
 
+    private fun unlinked() = ApiResult.Err(401, "unauthorized", "Device is not linked.")
+
     // --- analysis ---
     suspend fun checkMessage(text: String, lang: String? = null): CheckOutcome {
-        val index = feedIndex()
         return when (val r = api.analyzeMessage(text, lang)) {
             is ApiResult.Ok -> CheckOutcome(r.value, offline = false)
-            is ApiResult.Offline -> CheckOutcome(LocalRules.analyze(text) { index.match(it) }, true, r.cause)
+            is ApiResult.Offline -> CheckOutcome(LocalRules.analyze(text, feedIndex()::match), true, r.cause)
             // Server error or rejected input: still give the local result, clearly labelled offline.
-            is ApiResult.Err -> CheckOutcome(LocalRules.analyze(text) { index.match(it) }, true, r.message)
+            is ApiResult.Err -> CheckOutcome(LocalRules.analyze(text, feedIndex()::match), true, r.message)
         }
     }
 
@@ -95,7 +119,7 @@ class WapasRepository(
         val value = Normalize.indicator(type, rawValue) ?: rawValue.trim()
         val r = api.lookup(type, value)
         if (r is ApiResult.Ok) return LookupOutcome(r.value, offline = false)
-        val snap = feedStore.load()
+        val snap = feed()
         val hit = FeedIndex(snap).match(type, value)
         val valid = Normalize.indicator(type, rawValue) != null
         val st = IndicatorStatus(
@@ -114,13 +138,13 @@ class WapasRepository(
                        related: List<Indicator>? = null, idempotencyKey: String = java.util.UUID.randomUUID().toString()): ApiResult<ReportResponse> {
         val v = Normalize.indicator(indicator.type, indicator.value) ?: indicator.value
         val req = ReportRequest(Indicator(indicator.type, v), category, Platform.ANDROID, note?.take(500)?.ifBlank { null }, incidentId, related)
-        return api.report(req, idempotencyKey).forgetTokenOn401()
+        return authenticatedCall { api.report(req, idempotencyKey) }
     }
 
     suspend fun privacy(): Privacy? {
         privacyCache?.let { return it }
         if (!isPaired) return null
-        val p = api.privacy().forgetTokenOn401().getOrNull() ?: if (isPaired) api.me().forgetTokenOn401().getOrNull()?.privacy else null
+        val p = authenticatedCall { api.privacy() }.getOrNull() ?: if (isPaired) authenticatedCall { api.me() }.getOrNull()?.privacy else null
         privacyCache = p
         return p
     }
@@ -129,12 +153,12 @@ class WapasRepository(
     suspend fun recordWarningShown(title: String, indicator: Indicator?, riskLevel: String?): Boolean {
         val p = privacy() ?: return false
         if (!p.logEncounters) return false
-        return api.postAlert(AlertRequest("warning_shown", Platform.ANDROID, indicator, riskLevel, title.take(200))).forgetTokenOn401() is ApiResult.Ok
+        return authenticatedCall { api.postAlert(AlertRequest("warning_shown", Platform.ANDROID, indicator, riskLevel, title.take(200))) } is ApiResult.Ok
     }
 
     suspend fun health(): ApiResult<Health> = api.health()
 
-    suspend fun alerts(): ApiResult<AlertList> = api.alerts().forgetTokenOn401()
+    suspend fun alerts(): ApiResult<AlertList> = authenticatedCall { api.alerts() }
 
     /**
      * Create an incident from a checked message and attach the message (OTP-like digits redacted)
@@ -142,7 +166,9 @@ class WapasRepository(
      */
     suspend fun createIncidentFromMessage(title: String, text: String, assessment: Assessment?): ApiResult<Incident> {
         val indicators = LocalRules.extractIndicators(text).take(20)
-        val inc = api.createIncident(IncidentRequest(title.take(200), null, Platform.ANDROID, indicators.ifEmpty { null }, stamp())).forgetTokenOn401()
+        val inc = authenticatedCall {
+            api.createIncident(IncidentRequest(title.take(200), null, Platform.ANDROID, indicators.ifEmpty { null }, stamp()))
+        }
         if (inc !is ApiResult.Ok) return inc
         val id = inc.value.incidentId
         api.addEvidence(id, EvidenceRequest("message_text", "original", LocalRules.redactOtp(text).take(20_000), stamp()))

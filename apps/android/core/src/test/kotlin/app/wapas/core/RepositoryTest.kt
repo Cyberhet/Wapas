@@ -1,8 +1,12 @@
 package app.wapas.core
 
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
+import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,6 +16,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.Instant
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class RepositoryTest {
     private lateinit var server: MockWebServer
@@ -89,6 +95,7 @@ class RepositoryTest {
     }
 
     @Test fun feedSyncIsIncremental() = runBlocking {
+        creds.save(DeviceCredentials("acc_1", "dev_1", "tok"))
         server.enqueue(json(200, """{"generated_at":"2026-12-15T15:00:00Z","cursor":"c1","indicators":[{"type":"phone","value":"+919876543210","status":"suspicious","report_count":2,"updated_at":"x"}]}"""))
         server.enqueue(json(200, """{"generated_at":"2026-12-15T15:30:00Z","cursor":"c2","indicators":[]}"""))
         repo.syncFeed()
@@ -102,6 +109,7 @@ class RepositoryTest {
     }
 
     @Test fun feedSyncFailureKeepsCache() = runBlocking {
+        creds.save(DeviceCredentials("acc_1", "dev_1", "tok"))
         feed.save(FeedSnapshot("g", "c9", "t", listOf(FeedIndicator("upi", "ab@okdemo", "suspicious", 2))))
         server.enqueue(json(500, """{"error":{"code":"internal","message":"boom"}}"""))
         assertTrue(repo.syncFeed() is ApiResult.Err)
@@ -109,13 +117,67 @@ class RepositoryTest {
         assertEquals("c9", repo.feed().cursor)
     }
 
-    @Test fun revokedTokenIsForgottenButCacheKept() = runBlocking {
+    @Test fun revokedTokenClearsSavedFeed() = runBlocking {
         creds.save(DeviceCredentials("acc_1", "dev_1", "tok"))
         feed.save(FeedSnapshot("g", "c9", "t", listOf(FeedIndicator("upi", "ab@okdemo", "suspicious", 2))))
         server.enqueue(json(401, """{"error":{"code":"unauthorized","message":"invalid or revoked token"}}"""))
         assertTrue(repo.syncFeed() is ApiResult.Err)
         assertFalse(repo.isPaired)
-        assertEquals(1, repo.feed().indicators.size)
+        assertEquals(FeedSnapshot(), feed.load())
+    }
+
+    @Test fun unlinkClearsTheFeedEvenIfServerRevocationFails() = runBlocking {
+        creds.save(DeviceCredentials("acc_1", "dev_1", "tok"))
+        feed.save(FeedSnapshot("g", "c9", "t", listOf(FeedIndicator("upi", "ab@okdemo", "suspicious", 2))))
+        server.enqueue(json(500, "{}"))
+
+        repo.unpair()
+
+        assertFalse(repo.isPaired)
+        assertEquals(FeedSnapshot(), feed.load())
+        assertNull(repo.feedIndex().match("upi", "ab@okdemo"))
+        val revoke = server.takeRequest()
+        assertEquals("DELETE", revoke.method)
+        assertEquals("/v1/devices/dev_1", revoke.path)
+    }
+
+    @Test fun relinkStartsFullSyncAndIgnoresLegacyUnlinkedSnapshot() = runBlocking {
+        feed.save(FeedSnapshot("g", "c9", "t", listOf(FeedIndicator("upi", "ab@okdemo", "suspicious", 2))))
+        assertEquals(FeedSnapshot(), repo.feed())
+        server.enqueue(json(201, """{"account_id":"acc_2","device_id":"dev_2","device_token":"tok2"}"""))
+        server.enqueue(json(200, """{"cursor":"fresh","indicators":[]}"""))
+
+        repo.pair("ABCD2345", "Pixel")
+        assertEquals("/v1/devices/pair", server.takeRequest().path)
+        assertEquals(FeedSnapshot(), feed.load())
+        assertTrue(repo.syncFeed() is ApiResult.Ok)
+        assertEquals("/v1/intel/feed", server.takeRequest().path)
+    }
+
+    @Test fun delayedSyncCannotRestoreFeedAfterUnlink() = runBlocking {
+        creds.save(DeviceCredentials("acc_1", "dev_1", "tok"))
+        val allowFeedResponse = CountDownLatch(1)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                if (request.path == "/v1/intel/feed") {
+                    check(allowFeedResponse.await(5, TimeUnit.SECONDS))
+                    return json(200, """{"cursor":"c1","indicators":[]}""")
+                }
+                return MockResponse().setResponseCode(204)
+            }
+        }
+
+        val sync = async { repo.syncFeed() }
+        try {
+            yield()
+            assertEquals("/v1/intel/feed", server.takeRequest(3, TimeUnit.SECONDS)?.path)
+            repo.unpair()
+        } finally {
+            allowFeedResponse.countDown()
+        }
+
+        assertTrue(sync.await() is ApiResult.Err)
+        assertEquals(FeedSnapshot(), feed.load())
     }
 
     @Test fun serverErrorKeepsToken() = runBlocking {
@@ -136,6 +198,7 @@ class RepositoryTest {
     }
 
     @Test fun analysisFallsBackOfflineWhenUnreachable() = runBlocking {
+        creds.save(DeviceCredentials("acc_1", "dev_1", "tok"))
         server.shutdown()
         feed.save(FeedSnapshot("2026-12-15T15:00:00Z", "c", "t", listOf(FeedIndicator("domain", "sbi-kyc-update.example", "suspicious", 2))))
         val out = repo.checkMessage(Contract.demo.getValue("sms"))
@@ -146,6 +209,7 @@ class RepositoryTest {
     }
 
     @Test fun lookupFallsBackToCacheWithHonestUnknown() = runBlocking {
+        creds.save(DeviceCredentials("acc_1", "dev_1", "tok"))
         server.shutdown()
         feed.save(FeedSnapshot("2026-12-15T15:00:00Z", "c", "t", listOf(FeedIndicator("upi", "ab@okdemo", "high_risk", 3))))
         val hit = repo.lookup("upi", "AB@okdemo")

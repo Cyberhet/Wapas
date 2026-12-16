@@ -166,10 +166,12 @@ fun NetworkSection(vm: MainViewModel, modifier: Modifier = Modifier) {
         }
         ListRow(
             stringResource(R.string.row_last_sync),
-            last ?: stringResource(R.string.never_synced),
+            last ?: stringResource(if (vm.paired) R.string.never_synced else R.string.link_to_sync),
             Icons.Outlined.CloudSync,
-        ) { PillButton(stringResource(R.string.sync_now), vm::syncNow, busy = vm.syncing) }
-        vm.syncError?.let { err ->
+        ) {
+            if (vm.paired) PillButton(stringResource(R.string.sync_now), vm::syncNow, busy = vm.syncing)
+        }
+        vm.syncError?.takeIf { vm.paired }?.let { err ->
             RowDivider()
             val hint = if (!isEmulator && Graph.prefs.apiBase.contains("10.0.2.2")) stringResource(R.string.emulator_address_hint, Graph.prefs.apiBase) else null
             ListRow(
@@ -386,7 +388,7 @@ fun NetworkScreen(vm: MainViewModel) {
         Section(header = stringResource(R.string.account_title), modifier = Modifier.appear(1)) {
             ListRow(stringResource(R.string.paired_yes), c?.let { stringResource(R.string.device_line, it.deviceId) }, Icons.Outlined.Link, p.ok, p.okSoft)
             RowDivider()
-            ListRow(stringResource(R.string.unpair), icon = Icons.AutoMirrored.Outlined.Logout, tint = p.danger, iconBg = p.dangerSoft,
+            ListRow(stringResource(R.string.unpair), stringResource(R.string.unpair_clears_feed), icon = Icons.AutoMirrored.Outlined.Logout, tint = p.danger, iconBg = p.dangerSoft,
                 titleColor = p.danger, onClick = vm::unpair, chevron = false)
         }
     } else {

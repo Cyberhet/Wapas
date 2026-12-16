@@ -138,6 +138,8 @@ S = {
  "pair_button": ("Link with code", "कोड से जोड़ें"),
  "create_account": ("Create new account", "नया खाता बनाएँ"),
  "device_line": ("This device: %1$s", "यह डिवाइस: %1$s"),
+ "link_to_sync": ("Link this phone to sync the saved list.", "सहेजी गई सूची सिंक करने के लिए इस फ़ोन को खाते से जोड़ें।"),
+ "unpair_clears_feed": ("This clears the saved warning list from this phone.", "इससे इस फ़ोन पर सहेजी गई चेतावनी सूची हट जाएगी।"),
  "unpair": ("Unlink this phone", "इस फ़ोन को अलग करें"),
  "alerts_title": ("Activity across your devices", "आपके डिवाइसों की गतिविधि"),
  "alerts_empty": ("No alerts yet.", "अभी कोई अलर्ट नहीं।"),

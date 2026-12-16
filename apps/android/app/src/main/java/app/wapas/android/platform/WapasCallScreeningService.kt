@@ -2,7 +2,6 @@ package app.wapas.android.platform
 
 import android.telecom.Call
 import android.telecom.CallScreeningService
-import app.wapas.core.FeedIndex
 import app.wapas.core.Indicator
 import app.wapas.core.IndicatorType
 import kotlinx.coroutines.CoroutineScope
@@ -26,7 +25,7 @@ class WapasCallScreeningService : CallScreeningService() {
         Graph.ensure(applicationContext)
         if (!Graph.prefs.callWarnings) return
         val hit = try {
-            FeedIndex(Graph.feedStore.load()).warningForPhone(number)
+            Graph.repository().feedIndex().warningForPhone(number)
         } catch (e: Exception) {
             null
         } ?: return

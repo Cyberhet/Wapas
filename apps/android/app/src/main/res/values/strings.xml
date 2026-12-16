@@ -128,6 +128,8 @@
     <string name="pair_button">Link with code</string>
     <string name="create_account">Create new account</string>
     <string name="device_line">This device: %1$s</string>
+    <string name="link_to_sync">Link this phone to sync the saved list.</string>
+    <string name="unpair_clears_feed">This clears the saved warning list from this phone.</string>
     <string name="unpair">Unlink this phone</string>
     <string name="alerts_title">Activity across your devices</string>
     <string name="alerts_empty">No alerts yet.</string>
